@@ -2,6 +2,8 @@
 
 Auxiliary files of the draft BIP `bip-sundial.md` (Sundial, P2SD). Everything here is MIT licensed, like the BIP.
 
+- `diagram/`: the protocol in one picture, on the worked example's heights (`sundial.png`, `sundial.svg`, and
+  `sundial.excalidraw` to open and edit at excalidraw.com).
 - `ref/`: reference code (`sundial_ref.py`), the deterministic vector generator (`make_vectors.py`), the vectors
   (`vectors.json`) and the replay script (`check_vectors.py`, 75 of 75 checks). Standard-library Python 3.
 - `bip_figures.py` / `bip_figures.out`: recomputes every figure printed in the BIP from the notes' bound functions.
