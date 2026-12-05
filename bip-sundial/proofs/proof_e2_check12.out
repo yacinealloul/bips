@@ -1,0 +1,31 @@
+C1  conditional form on four-atom laws
+    laws on the not-Fork atoms: 209; corrected bound violated on 0
+    first law where B / Pr[not Fork] fails: Pr[BAD | not Fork] = 1, B / Pr[not Fork] = 0
+    with Pr[not Fork and not LP0] = 0, Pr[BAD and not Fork] = Pr[BAD and not Fork_P and not Fork]: True
+  PASS  C1 the corrected conditional bound holds on every law; the division of B alone fails on some; the exception needs LP0 too
+C2  common weights, exact injective-table toys
+    N in 3..6, all j: Pr[Good'] <= (N - j + 1) / N, Pr[hit | Good'] <= 1 / (N - j + 1), product <= 1 / N: True
+    (N, j, J) with j < J where Pr[Good'] > (N - J + 1) / N: 31
+  PASS  C2 both factors hold with j = j(sigma); the J form of the second factor fails when j < J
+C3  record-target counts
+    N_e = 943,632; 64 N_e = 60,392,448; 64 m N_e = 120,784,896; log2(64 N_e) = 25.847865
+    record terms at Q = 2^128: classical 2^-166.152135, quantum 2^-35.152135
+  PASS  C3 N_e 943,632, 64 N_e 60,392,448 < 2^25.85, record terms -166.15 / -35.15
+C4  eps_TB exponent per N_A
+    budget I: c = -1243.252979590
+    budget II: c = -1139.252979590
+  PASS  C4 c = -1243.252979590 / -1139.252979590
+C5  Theorem F
+    B_F(2^128 + 1,237): I 2^-59.456893394, II 2^-59.456893394
+  PASS  C5 B_F = 2^-59.456893394 at both budgets
+C6  composed bound
+    budget I: 2^-23.972236621 at Q = 2^128; 2^-160.999999178 at Q = 1; max log2(B/Q) -151.972236621 at log2 Q = 128
+    budget II: 2^-15.974472112 at Q = 2^128; 2^-136.999999997 at Q = 1; max log2(B/Q) -136.999999997 at log2 Q = 0
+  PASS  C6 composed -23.972236621 / -15.974472112; max log2(B/Q) -151.972236621 / -136.999999997; criterion met
+C7  content binding
+    binding term alone, 2^16 targets: last certified integer 2^109 - 3: True
+    binding term alone, 2^24 targets: last certified integer 2^101 - 3: True
+    with the composed bound, budget I: last certified integer 2^109 - 2^66.027763
+    with the composed bound, budget II: last certified integer 2^109 - 2^74.025528
+  PASS  C7 2^109 - 3 and 2^101 - 3 for the binding term; about 2^66.03 / 2^74.03 below 2^109 with the composed bound
+7 of 7 checks pass

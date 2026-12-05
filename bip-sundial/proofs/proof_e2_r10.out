@@ -1,0 +1,19 @@
+F1  F3 at full size with the revision-4 index rule
+    signature 3441 bytes; keys 0 and 3 verify on their intents, key 0 fails on another intent: True
+    o = 4..255 rejected before any hash call: True; without the rule, o = 4 uses node tweaks [(1, 2), (2, 1)], of which [(1, 2), (2, 1)] carry no owner value (owner nodes [(1, 0), (1, 1), (2, 0)])
+  PASS  3,441-byte signatures verify; every o >= 4 is rejected with no hashing; without the rule o = 4 reaches node tweaks (1, 2) and (2, 1), outside every owner tweak
+F2  toy F3 (2-byte values, 16-bit digest): a forged o = 4 signature
+    preimage of R_fb at node tweak (2, 1) after 14462 trials (expected about 2^16): True; accepted without the index rule: True; with it: False
+  PASS  a toy o = 4 signature costs one preimage at a non-owner node tweak; the rule as written in revision 3 accepts it, the revision-4 rule rejects it
+F3  Theorem F (PROOF-E2-E2E.md 4.7), figures
+    budget I: log2 Adv(2^128) = -59.4569; log2 Adv(1) = -185.00; max log2 Adv/Q = -185.000
+    budget II: log2 Adv(2^128) = -59.4569; log2 Adv(1) = -169.00; max log2 Adv/Q = -169.000
+  PASS  2^-59.4569 at 2^128, 2^-185 (I) / 2^-169 (II) at Q = 1, criterion met: unchanged by revision 4
+W1  Lemma W step 4, tweak mode, exact toy: 2 wallets, tweaks {0,1}, entropy 4, roots 4, one label, values 4
+    p = Pr[G_seed] = 25/32; Pr[u_1 = u_2 | G_seed] = 9/25 (ideal 1/2); p Pr[. | G_seed] = 9/32; coupled (u, D') has exactly the ideal law: True; Pr[(u, D) = x and G_seed] <= Pr_ideal[x] for all 64 outcomes x: True
+  PASS  revision 3's equality P_right|G = Pr_ideal[E] fails in tweak mode (9/25 against 1/2); revision 4's coupling inequality holds for every event
+T1  the notes' bodies (revision records excluded)
+    missing: none; stale: none
+  PASS  every check-6 fix is in the note it concerns, and none of the passages check 6 listed remains
+
+5 of 5 checks pass

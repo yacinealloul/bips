@@ -1,0 +1,53 @@
+K1  Theorem 1-Q' (AC, one chain, D40, n_v = 40), recomputed from the printed statement
+    budget I : log2 B(2^128) = -24.529242; log2 B(1) = -161.000; crossover 2^140.2646
+    budget II: log2 B(2^128) = -16.530315; log2 B(1) = -137.000; crossover 2^136.2652
+  PASS  round-9 figures -24.529242 (I), -16.530315 (II); B(1) about 2^-161 / 2^-137; crossovers 2^140.26 / 2^136.27
+K2  Lemma W composition (E2E 3.3), s = k_in = 320, delta_R charged
+    budget I  sum form, Adv_fb = 0        : log2 B(2^128) = -23.973593; max log2 B(Q)/Q = -151.974; log-convex True
+    budget I  sum form, Adv_fb = Theorem F: log2 B(2^128) = -23.973593; max log2 B(Q)/Q = -151.974; log-convex True
+    budget I  max form, Adv_fb = 0        : log2 B(2^128) = -24.125560; max log2 B(Q)/Q = -152.126; log-convex True
+    budget I  max form, Adv_fb = Theorem F: log2 B(2^128) = -24.125560; max log2 B(Q)/Q = -152.126; log-convex True
+    budget II sum form, Adv_fb = 0        : log2 B(2^128) = -15.974477; max log2 B(Q)/Q = -137.000; log-convex True
+    budget II sum form, Adv_fb = Theorem F: log2 B(2^128) = -15.974477; max log2 B(Q)/Q = -137.000; log-convex True
+    budget II max form, Adv_fb = 0        : log2 B(2^128) = -16.126493; max log2 B(Q)/Q = -137.000; log-convex True
+    budget II max form, Adv_fb = Theorem F: log2 B(2^128) = -16.126493; max log2 B(Q)/Q = -137.000; log-convex True
+  PASS  sum form -23.973593 (I) / -15.974477 (II); max form -24.125560 / -16.126493; Theorem F moves no 6th decimal
+  PASS  per-query criterion met on a 1/4 grid, log-convex: max log2 B/Q -151.974 (I) and -137.000 (II), sum form
+  PASS  seed term alone: s >= 259 + log2 N_W, i.e. 291 bits at 2^32 wallets and 299 at 2^40
+K3  Theorem F (E2E 4.7)
+    budget I : log2 Adv(2^128) = -59.4569; log2 Adv(1) = -185.00; crossover 2^157.73; max log2 Adv/Q = -185.000
+    budget II: log2 Adv(2^128) = -59.4569; log2 Adv(1) = -169.00; crossover 2^157.73; max log2 Adv/Q = -169.000
+  PASS  2^-59.4569 at 2^128, 2^-185 (I) / 2^-169 (II) at Q = 1, crossover 2^157.73: printed figures reproduced
+K4  F3 revision 3 sizes and hashing
+    signature 3441 B, witness 3560 B, input 931 vB, 1-in/2-D40-out 1043.5 vB
+    worst-case chain steps 1230; digest input 185 B (2 Keccak-f), with a flag byte 186 B (2); chain input 86 B (1); key commitment input 3360 B (25); node input 123 B (1)
+    fallback-specific Keccak-f, exact worst case (chains, key commitment, 2 nodes, digest, leaf, branch): 1261
+  PASS  3,441 B, 3,560 B witness, 931.00 vB, 1,043.50 vB; worst case 1,230 steps; digest stays 2 blocks with a flag byte; exact worst case <= 1,276 Keccak-f
+K5  toy F3 (2-byte values, w = 16, h = 2) from the 4.5 text: key index o = 4
+    preimage of R_fb at node tweak (2, 1) found after 55977 trials (expected about 2^16)
+    validator without an index-range rule accepts: True; tweaks touched that carry an owner value: none
+    validator requiring o < 2^h accepts: False
+  PASS  a signature with o = 4 is accepted by the 4.5 rule as written, and no call of its verification is at a tweak with an owner value (outside Theorem F's case split); requiring o < 4 rejects it
+K6  Lemma W step 4 in v2 (tweak mode): exact toy, 2 wallets, tweak space 2, entropy space 4, root space 4
+    p = Pr[G_seed] = 25/32; Pr[u_1 = u_2 | G_seed] = 9/25; ideal Pr[u_1 = u_2] = 1/2; p * Pr[. | G_seed] = 9/32
+  PASS  G_seed depends on the tweaks, so P_right|G = Pr_ideal[E] is false for the admissible event 'u_1 = u_2'; the coupling form p P_right|G <= Pr_ideal[E] holds
+K7  ledger estimates at z = M_T + 1 (comparison only)
+    share 0.10: Poisson first below 2^-128 at M_T = 67; fixed deficit at M_T = 40; Poisson at M_T = 100: 2^-191.6
+    share 0.25: Poisson first below 2^-128 at M_T = 203; fixed deficit at M_T = 80; Poisson at M_T = 100: 2^-63.8
+  PASS  67 / 203 (Poisson) and 40 / 80 (fixed deficit)
+K8  ML-DSA rho search with two oracle calls per Grover iteration (ideal, no false positives)
+    one key: max log2 p(Q)/Q on a 1/8 grid = -128.465; many keys: criterion exceeded from about 2^108, 2^96, 2^88 calls at 2^20, 2^32, 2^40 keys
+  PASS  one key stays below the criterion (about -128.5); multi-key thresholds 2^108 / 2^96 / 2^88
+K9  constants and sensitivity
+    27 (q+2)^3 <= 216 (q+1)^3 < 632 (q+1)^3 for 0 <= q < 10^5: True (equality of the first pair at q = 0: True); budget II with N_I = 2^60 instead of 2^44: -16.530315 vs -16.530315 at 2^128, -137.000 vs -137.000 at Q = 1
+  PASS  632 is implied by the published form as read by the reviewer; counting every fallback-signed intent in N_I (even 2^60) moves no printed digit
+K10 text consistency (each line names a stale or contradictory passage found by this check)
+    - E2E 3.4 (R-c) still lets a discard read the wallet's coins; main 4.2 item 1 (rev 9) drops it
+    - main section 3 (DESC) says descriptors are stored with the backup; E2E 2.2 says the backup holds none
+    - main section 3 and QROM header/sources still point to E2E revision 2 or a recovery section 'being added'
+    - E2E 4.5 validation does not require o < 4 (only key generation states o < 4)
+    - main 2.2 lets a creation body be kept private; QROM 5.2 (c) S4' needs it to be a function of the transcript
+    - E2E 4.7 cites Hülsing-Rijneveld-Song for the tweak argument while 4.8 says the paper was not read
+  PASS  the six passages listed by this check are present as described (each is a finding in PROOF-E2-CHECK6.md)
+
+12 of 12 checks pass

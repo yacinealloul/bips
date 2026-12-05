@@ -1,0 +1,71 @@
+B1  the birth-descriptor space
+    allowed (P, tier) pairs: 11; pcodes (x Lambda): 22; shapes (Lambda x variant): 4; descriptors per index (2^24 birth epochs x 44): 2^29.459
+  PASS  11 (P, tier) pairs, 22 pcodes, 4 shapes, 2^29.459 descriptors per index
+B2  the coupling (route 1), exact toy: 3 descriptors, tuples uniform on 4 values, two creations under one index
+    policy pairs: 1296; laws equal: 1296
+  PASS  for every policy pair (81 x 16), (b, d1, tuple used, d2, tuple used) has exactly the coupled law
+B3  controls: grinding over descriptors, and the round-10 reviewer's F3 selection counterexample
+    grinding wallet: Pr[tuple used is even] = 7/8 (coupled law: 1/2)
+  PASS  a wallet that reads its tuples to choose the descriptor gets 7/8, not 1/2: the coupling needs BB2
+    F3 selection toy, N = 8: Pr[c_0 of the kept candidate = 0] = 3/16 (3/(2N) = 3/16; 1/N = 1/8)
+  PASS  the reviewer's selection policy gives 3/(2N) instead of 1/N (the same phenomenon as grinding)
+B4  W9's duplicate-salt rejection under birth binding
+    rejection against created slots: the accepted salt of slot 2 changes with the creation coin in 2 of 8 setup assignments
+  PASS  rejection against created slots makes the accepted salt depend on a later creation decision, so it is not a setup function (the coupling to AC needs W9 without it)
+    no rejection, salt space 4, 4 slots: Pr[three equal] = 13/64 <= C(N,3)/S^2 = 1/4 <= N^3/(2 S^2)
+    no rejection, salt space 3, 5 slots: Pr[three equal] = 17/27 <= C(N,3)/S^2 = 10/9 <= N^3/(2 S^2)
+    no rejection, salt space 5, 4 slots: Pr[three equal] = 17/125 <= C(N,3)/S^2 = 4/25 <= N^3/(2 S^2)
+  PASS  without rejection Pr[three equal] <= C(N_A, 3) 2^-256 < N_A^3 2^-257 (exact toys; C(N,3) <= N^3 / 6)
+B5  route 1: Theorem 1-Q / 1-Q' as printed, D40, n_v = 40 (crossover, log2 B(2^128), log2 B(1), max log2 B/Q)
+    SP two chains I : 2^140.4993; 2^-24.998645; 2^-161.000; -152.999
+    SP two chains II: 2^136.5000; 2^-16.999990; 2^-137.000; -137.000
+    AC two chains I : 2^140.4980; 2^-24.995919; 2^-161.000; -152.996
+    AC two chains II: 2^136.4999; 2^-16.999819; 2^-137.000; -137.000
+    AC one chain  I : 2^140.2646; 2^-24.529242; 2^-161.000; -152.529
+    AC one chain  II: 2^136.2652; 2^-16.530315; 2^-137.000; -137.000
+  PASS  route 1 leaves every displayed figure unchanged (crossovers to 4 decimals, -24.529242 / -16.530315, met)
+B6  route 2: one setup tuple per shape, N_A, N_T' and J times s
+    s = 2 AC two chains I : crossover 2^139.9987; B(2^128) 2^-23.9974; B(1) 2^-158.000; max log2 B/Q -151.997; with Lemma W -23.5281 / -151.528
+    s = 2 AC two chains II: crossover 2^135.9999; B(2^128) 2^-15.9999; B(1) 2^-134.000; max log2 B/Q -134.000; with Lemma W -15.5302 / -134.000
+    s = 2 AC one chain  I : crossover 2^139.7649; B(2^128) 2^-23.5298; B(1) 2^-158.000; max log2 B/Q -151.530; with Lemma W -23.1260 / -151.126
+    s = 2 AC one chain  II: crossover 2^135.7652; B(2^128) 2^-15.5303; B(1) 2^-134.000; max log2 B/Q -134.000; with Lemma W -15.1265 / -134.000
+    s = 4 AC two chains I : crossover 2^139.4991; B(2^128) 2^-22.9983; B(1) 2^-155.000; max log2 B/Q -150.998; with Lemma W -22.6586 / -150.659
+    s = 4 AC two chains II: crossover 2^135.5000; B(2^128) 2^-14.9999; B(1) 2^-131.000; max log2 B/Q -131.000; with Lemma W -14.6601 / -131.000
+    s = 4 AC one chain  I : crossover 2^139.2650; B(2^128) 2^-22.5300; B(1) 2^-155.000; max log2 B/Q -150.530; with Lemma W -22.2388 / -150.239
+    s = 4 AC one chain  II: crossover 2^135.2652; B(2^128) 2^-14.5303; B(1) 2^-131.000; max log2 B/Q -131.000; with Lemma W -14.2390 / -131.000
+    salt constant (s N_A)^3 2^-257 at budget II: s = 2: 2^-134; s = 4: 2^-131
+  PASS  route 2 meets the per-query criterion for s = 2 and s = 4, both budgets, with and without Lemma W
+B7  route 3: one setup tuple per full descriptor (salt constant only)
+    budget I : N_A x descriptors = 2^61.46; salt constant 2^-72.6
+    budget II: N_A x descriptors = 2^69.46; salt constant 2^-48.6
+  PASS  route 3 fails at Q = 1 (salt constant above 2^-128 at both budgets): the coupling is needed
+B8  the design of PROOF-E2-E2E.md revision 5 (t birth-bound, salt per index) through the coupling, c created births per index
+    c = 1 AC two chains I : crossover 2^140.4980; B(2^128) 2^-24.995919; B(1) 2^-161.000; max log2 B/Q -152.996
+    c = 1 AC two chains II: crossover 2^136.4999; B(2^128) 2^-16.999819; B(1) 2^-137.000; max log2 B/Q -137.000
+    c = 1 AC one chain  I : crossover 2^140.2646; B(2^128) 2^-24.529242; B(1) 2^-161.000; max log2 B/Q -152.529
+    c = 1 AC one chain  II: crossover 2^136.2652; B(2^128) 2^-16.530315; B(1) 2^-137.000; max log2 B/Q -137.000
+    c = 2 AC two chains I : crossover 2^140.4126; B(2^128) 2^-24.825197; B(1) 2^-161.000; max log2 B/Q -152.825
+    c = 2 AC two chains II: crossover 2^136.4149; B(2^128) 2^-16.829836; B(1) 2^-137.000; max log2 B/Q -137.000
+    c = 2 AC one chain  I : crossover 2^140.1093; B(2^128) 2^-24.218501; B(1) 2^-161.000; max log2 B/Q -152.219
+    c = 2 AC one chain  II: crossover 2^136.1097; B(2^128) 2^-16.219409; B(1) 2^-137.000; max log2 B/Q -137.000
+    c = 4 AC two chains I : crossover 2^140.2674; B(2^128) 2^-24.534848; B(1) 2^-161.000; max log2 B/Q -152.535
+    c = 4 AC two chains II: crossover 2^136.2701; B(2^128) 2^-16.540265; B(1) 2^-137.000; max log2 B/Q -137.000
+    c = 4 AC one chain  I : crossover 2^139.8897; B(2^128) 2^-23.779484; B(1) 2^-161.000; max log2 B/Q -151.779
+    c = 4 AC one chain  II: crossover 2^135.8901; B(2^128) 2^-15.780190; B(1) 2^-137.000; max log2 B/Q -137.000
+    c = 1 with a restore scan, printed bound + Pr[Spoof] (identical until Spoof) I : B(2^128) 2^-24.497071; with Lemma W 2^-23.947031 / -151.947
+    c = 1 with a restore scan, printed bound + Pr[Spoof] (identical until Spoof) II: B(2^128) 2^-16.498120; with Lemma W 2^-15.947898 / -137.000
+    RC0 as written (Lambda and variant in the birth), pre-sampled re-count, one chain I : crossover 2^140.2638; B(2^128) 2^-24.527598; B(1) 2^-161.000; max log2 B/Q -152.528; with Lemma W 2^-23.972237 / -151.972
+    RC0 as written (Lambda and variant in the birth), pre-sampled re-count, one chain II: crossover 2^136.2652; B(2^128) 2^-16.530308; B(1) 2^-137.000; max log2 B/Q -137.000; with Lemma W 2^-15.974472 / -137.000
+  PASS  c = 1 gives Theorem 1-Q' as printed (-24.529242 / -16.530315); with a restore scan, + Pr[Spoof] gives composed -23.947031 / -15.947898; the pre-sampled re-count (every case) gives -24.527598 / -16.530308, composed -23.972237 / -15.974472 (both as in that note's 5.6); all met; c = 2 and 4 meet the criterion
+F1  Fork definitions on an exhaustive toy ledger (one height; release at time 3)
+    runs: 4700; Fork r9 and not r10: 183; Fork r10 and not r9: 753; Fork r10 and not r11: 70; runs with availability and binding: 600
+  PASS  (a) revision 10 redefines Fork: the reviewer's private-body case is Fork under r9 only; a body created before and published after the release is Fork under r10 only
+  PASS  (b) every run that is Fork under r10 and not under r11 has another body published first, which r11 skips because it is invalid (the reviewer's garbage-body case)
+  PASS  (c) Fork under r11 implies Fork under r10 (r11 removes only the garbage-first cases)
+  PASS  (d) without body availability: Fork with the signer's header in the final chain, one valid body, no binding failure
+  PASS  (e) under availability and content binding, r11 Fork holds exactly when the final header differs
+T1  the notes' bodies (revision records excluded)
+    missing: none; stale: none
+  PASS  every revision-11 / revision-9 change is in the note it concerns, and none of the corrected passages remains
+
+16 of 16 checks pass

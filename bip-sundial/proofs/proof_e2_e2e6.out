@@ -1,0 +1,50 @@
+G1  two candidate programs of one label (shared subtree B): exact collision probability
+    N = 2: Pr[Prog1 = Prog2] = 3/4 = 2/N - 1/N^2; leaf collision 1/2 (B_treeown+), branch collision at distinct inputs 1/4 (union term); revision 5 charged 1/N = 1/2
+    N = 4: Pr[Prog1 = Prog2] = 7/16 = 2/N - 1/N^2; leaf collision 1/4 (B_treeown+), branch collision at distinct inputs 3/16 (union term); revision 5 charged 1/N = 1/4
+    N = 7: Pr[Prog1 = Prog2] = 13/49 = 2/N - 1/N^2; leaf collision 1/7 (B_treeown+), branch collision at distinct inputs 6/49 (union term); revision 5 charged 1/N = 1/7
+  PASS  G1 Pr[Prog1 = Prog2] = 2/N - 1/N^2 for N = 2..7; the leaf part is an owner tree collision and the rest is the union term, so revision 6's split covers it
+G2  sorted branch inputs: candidates per input and aliases across labels (exact toy)
+    4096 configurations: largest (matching pairs) / (2 m N_beta) over every input = 1; configurations with a cross-label alias 1276, of which without an owner output coincidence 0
+    budget I : 2 m N_beta = 2^27.46 candidates per input, N_A = 2^32.00; eps_S'^BB = 2^-288.000 (the N_A term)
+    budget II: 2 m N_beta = 2^27.46 candidates per input, N_A = 2^40.00; eps_S'^BB = 2^-280.000 (the N_A term)
+  PASS  G2 at most 2 m N_beta candidates per sorted input; every cross-label alias is an owner output coincidence (inside B_treeown+); eps_S'^BB keeps its N_A maximum
+G3  the pool coupling on an exact toy (one label, three births, leaf values in [3], branch answers in [2])
+    81 issuance policies (functions of the two answers): pool law = real masked law for 81; naive per-label Lemma D differs for 81
+    constant policy, Pr[leaf value of birth 1 is 1 and the pre-issuance answer at its branch point equals its root]: real 1/6, pool 1/6, naive 5/18
+  PASS  G3 the pre-sampled pool with a distinguished slot and a uniform bijection at issuance reproduces the real masked run exactly for every policy that reads only answers; revision 5's per-label Lemma D does not
+G4  Theorem RC: Pr[Spoof] with the exceptional events charged
+    budget I  terms at Q = 1: not Good' 2^-182.081841; B_salt 2^-161.000000; B_treeown+ 2^-204.081136; masked union N_X N_A N_beta 2^-n 2^-222.540568
+    budget I  revision 5 (projected, as printed): 2^-222.540568 at Q = 1, 2^-30.000000000 at 2^128, max log2(Pr/Q) -158.000000
+    budget I  revision 6 (charged)            : 2^-160.999999 at Q = 1, 2^-30.000000000 at 2^128, max log2(Pr/Q) -158.000000; convex True
+    budget I  at 2^128 the bound exceeds 2^-30 by a factor 1 + 2^-95.27
+    budget II terms at Q = 1: not Good' 2^-166.081841; B_salt 2^-137.000000; B_treeown+ 2^-188.081136; masked union N_X N_A N_beta 2^-n 2^-214.540568
+    budget II revision 5 (projected, as printed): 2^-214.540568 at Q = 1, 2^-22.000000000 at 2^128, max log2(Pr/Q) -150.000000
+    budget II revision 6 (charged)            : 2^-137.000000 at Q = 1, 2^-22.000000000 at 2^128, max log2(Pr/Q) -137.000000; convex True
+    budget II at 2^128 the bound exceeds 2^-22 by a factor 1 + 2^-95.27
+  PASS  G4 charged Spoof bound: about 2^-161 / 2^-137 at Q = 1 (the salt allowance dominates), slightly above 2^-30 / 2^-22 at Q = 2^128, max log2(Pr/Q) -158.0 / -137.0: criterion met
+G5  Lemma BB repaired: (BAD_rest or Spoof) and not Fork, then with Adv_fb, then composed with Lemma W
+    budget I  (BAD_rest or Spoof) and not Fork                       : 2^-160.999999 at Q = 1, 2^-24.527598 at 2^128, max log2(B/Q) -152.527598, convex True
+    budget I  the same plus Adv_fb^Q = B_F(Q + V_F)                  : 2^-160.999999 at Q = 1, 2^-24.527598 at 2^128, max log2(B/Q) -152.527598, convex True
+    budget I  composed with Lemma W (v1, s = k_in = 320)             : 2^-160.999999 at Q = 1, 2^-23.972237 at 2^128, max log2(B/Q) -151.972237, convex True
+    budget I  composed, if 2 N_A extra targets were needed           : 2^-160.999999 at Q = 1, 2^-23.852313 at 2^128, max log2(B/Q) -151.852313, convex True
+    budget I  fallback route: every potential leaf and root a target : 2^-160.999999 at Q = 1, 2^-2.540055 at 2^128, max log2(B/Q) -130.540055, convex True
+    budget I  honest-call route (not admissible, reference only)     : 2^-160.838529 at Q = 1, 2^-23.972237 at 2^128, max log2(B/Q) -151.972237, convex True
+    budget I  N_T' / N_A = 16: the targets of one label are its F3 subtree candidates (one Leaf40(0xC8) value each) plus a distinguished leaf and root, so N_T' fits while the mean number of candidates per label is at most 14
+    budget II (BAD_rest or Spoof) and not Fork                       : 2^-137.000000 at Q = 1, 2^-16.530308 at 2^128, max log2(B/Q) -137.000000, convex True
+    budget II the same plus Adv_fb^Q = B_F(Q + V_F)                  : 2^-137.000000 at Q = 1, 2^-16.530308 at 2^128, max log2(B/Q) -137.000000, convex True
+    budget II composed with Lemma W (v1, s = k_in = 320)             : 2^-137.000000 at Q = 1, 2^-15.974472 at 2^128, max log2(B/Q) -137.000000, convex True
+    budget II composed, if 2 N_A extra targets were needed           : 2^-137.000000 at Q = 1, 2^-15.854335 at 2^128, max log2(B/Q) -137.000000, convex True
+    budget II fallback route: every potential leaf and root a target : 2^-137.000000 at Q = 1, 2^5.459945 at 2^128, max log2(B/Q) -122.540055, convex True
+    budget II honest-call route (not admissible, reference only)     : 2^-136.838867 at Q = 1, 2^-15.974472 at 2^128, max log2(B/Q) -136.838867, convex True
+    budget II N_T' / N_A = 16: the targets of one label are its F3 subtree candidates (one Leaf40(0xC8) value each) plus a distinguished leaf and root, so N_T' fits while the mean number of candidates per label is at most 14
+  PASS  G5 the repaired Lemma BB keeps -24.527598 / -16.530308 and the composed -23.972237 / -15.974472 at Q = 2^128; every admissible row meets the criterion at both budgets
+  PASS  G5 the honest fallback route (no coupling) meets the criterion at budget I only: -130.54 / -122.54
+G6  rounding of the birthday exponents (upper bounds must round up)
+    budget I : Pr[not Good'] < 2^-182.081841, printed 2^-182.08 (revision 5 printed 2^-182.1, below the bound); B_treeown+ <= 2^-204.081136, printed 2^-204.08 (revision 5: 2^-204.1)
+    budget II: Pr[not Good'] < 2^-166.081841, printed 2^-166.08 (revision 5 printed 2^-166.1, below the bound); B_treeown+ <= 2^-188.081136, printed 2^-188.08 (revision 5: 2^-188.1)
+  PASS  G6 -182.081841 / -166.081841 and -204.081136 / -188.081136 are printed as -182.08 / -166.08 and -204.08 / -188.08 (rounded up); the revision-5 one-decimal values were below the bounds
+G7  the text of PROOF-E2-E2E.md revision 6 and PROOF-E2-QROM.md revision 10
+    missing: none; stale: none
+  PASS  G7 every round-11 recovery item is in the note it concerns, and none of the corrected passages remains
+
+8 of 8 checks pass

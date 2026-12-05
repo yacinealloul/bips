@@ -1,0 +1,49 @@
+D1  the round-13 A/B example: TV and AVT hold, the transcript does not determine body*
+    A's verdict after the opening = 0: body* = B; TV True, AVT True, AV True, CB True, Fork False, TD False
+    A's verdict after the opening = 1: body* = A; TV True, AVT True, AV True, CB False, Fork False, TD False
+    identical pre-opening transcripts: True; different body*: True
+    with A's verdict 0 public before the opening: TD True, body* = B read from the transcript
+    with A's verdict 1 public before the opening: TD True, body* = A read from the transcript
+  PASS  D1 TV, AVT and AV hold with no Fork in both runs, the pre-opening transcripts agree and body* differs (A or B); TD fails in both; with A's verdict public before the opening TD holds and fixes body*
+D2  the target search on body*: TV / AVT against TD (exhaustive over strategies; F(X) uniform on R values)
+    R = 4, 0 earlier candidates, 4 strategies: max Pr[F(X) in T*] = 1/4 (= (k + 1)/R: True); max Pr[F(X) in T* and TD] = 1/4 (<= |T*|/R = 1/4: True)
+    R = 4, 1 earlier candidates, 288 strategies: max Pr[F(X) in T*] = 1/2 (= (k + 1)/R: True); max Pr[F(X) in T* and TD] = 1/4 (<= |T*|/R = 1/4: True)
+    R = 4, 2 earlier candidates, 20736 strategies: max Pr[F(X) in T*] = 3/4 (= (k + 1)/R: True); max Pr[F(X) in T* and TD] = 1/4 (<= |T*|/R = 1/4: True)
+    R = 8, 0 earlier candidates, 8 strategies: max Pr[F(X) in T*] = 1/8 (= (k + 1)/R: True); max Pr[F(X) in T* and TD] = 1/8 (<= |T*|/R = 1/8: True)
+    R = 8, 1 earlier candidates, 16512 strategies: max Pr[F(X) in T*] = 1/4 (= (k + 1)/R: True); max Pr[F(X) in T* and TD] = 1/8 (<= |T*|/R = 1/8: True)
+    TV, AVT and AV hold on every run (B is published and judged valid before the opening); the final chain uses body*, so no run is in Fork
+  PASS  D2 under TV / AVT the target probability reaches (k + 1)/R with k earlier candidates whose verdicts come after the opening; on TD runs it stays at |T*|/R
+D3  TD on a two-height toy ledger (publication order with ties, validity and verdict timing per prefix)
+    45657 runs; TD holds on 9991; the transcript-only procedure returns the true body* at both heights on 9991 of 9991
+    TD runs grouped by pre-opening transcript: one body* per group: True (3644 groups)
+    transcripts with TV and AVT at both heights and more than one body*: 681
+    the procedure without the prefix clause (a verdict on another prefix counts) 'holds' and is wrong on 2006 runs
+    ties at which both bodies are valid on the prefix (first undefined without a tie rule): 5508
+    TD and AV imply AVT; AVT implies AV and TV (each height): True
+    placeholders established by TD: at height 1 by negative verdicts 4005, by absence 801; at height 2 above a placeholder 4806; at height 2 by negative verdicts 952
+  PASS  D3 under TD the transcript fixes body* (recursive prefix, deterministic order, placeholders); TV and AVT do not; the prefix clause and the tie rule are both needed; TD and AV imply AVT
+D4  R4: recipient settlement depth on the current active branch, former confirmations kept as history
+    10400 reorganisation runs, settlement threshold 6: counting former confirmations calls a spend settled without 6 confirmations on the active branch in 5760 runs (800 of them with the spend not on the active branch at all)
+    active-branch depth: settled only when on the active branch, never more than its blocks since the fork: True
+  PASS  D4 settlement depth must count confirmations on the current active branch; former confirmations are history
+D5  a final-chain fallback violation is contained in Forge^acc; the inclusion is strict
+    37448 event sequences (sign, mempool acceptance, acceptance in a final block, in a block later disconnected; two intents)
+    BAD(iii) in the final chain implies Forge^acc on 37448 of 37448; Forge^acc without BAD(iii): 10268 (only mempool acceptances: 992; no final block, some disconnected block: 7140)
+  PASS  D5 the final-chain fallback event is inside Forge^acc, which also counts mempool-only acceptances and acceptances in disconnected blocks
+D6  figures quoted in revision 14 (external review round 13's reproduced figures), 100 digits
+    I  RC        Q=1: 2^-160.999999350  Q=2^128: 2^-30.000000000  max log2(B/Q) -158.000000000 at Q = 2^128  as quoted: True
+    I  BB        Q=1: 2^-160.999999350  Q=2^128: 2^-24.527598014  max log2(B/Q) -152.527598014 at Q = 2^128  as quoted: True
+    I  composed  Q=1: 2^-160.999999178  Q=2^128: 2^-23.972236621  max log2(B/Q) -151.972236621 at Q = 2^128  as quoted: True
+    II RC        Q=1: 2^-136.999999997  Q=2^128: 2^-22.000000000  max log2(B/Q) -136.999999997 at Q = 2^0  as quoted: True
+    II BB        Q=1: 2^-136.999999997  Q=2^128: 2^-16.530308199  max log2(B/Q) -136.999999997 at Q = 2^0  as quoted: True
+    II composed  Q=1: 2^-136.999999997  Q=2^128: 2^-15.974472112  max log2(B/Q) -136.999999997 at Q = 2^0  as quoted: True
+    budget II composed at Q = 2^128: log2(B/Q) = -143.974472112
+    Theorem F, budget I: B_F(Q + 1,237) = 2^-185.000000 at Q = 1, 2^-59.456893394 at Q = 2^128
+    Theorem F, budget II: B_F(Q + 1,237) = 2^-169.000000 at Q = 1, 2^-59.456893394 at Q = 2^128
+    content binding, generic 8 (Q + 1)^2 2^16 / 2^256: reaches 1 near Q = 2^118.5; stops certifying the per-query criterion near Q = 2^109
+  PASS  D6 the round-13 figures quoted in revision 14 are recomputed (RC, BB, composed, Theorem F, budget II at 2^128, the content-binding crossovers)
+D7  text
+    missing: none; stale: none
+  PASS  D7 the revision-14 items are in the notes and the replaced passages are gone
+
+7 of 7 checks pass

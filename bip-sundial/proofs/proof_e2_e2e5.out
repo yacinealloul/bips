@@ -1,0 +1,63 @@
+V1  round-10 alternative-birth attack (D40, single chain, Lambda 1, P 6, M_T 3), label-only derivation
+    restored scan over e_0 in 80..103: matches [(90, 0)]
+    restored wallet's own spend of A' (epoch 101, released g_12 at 614, spent at 615): ok
+    attacker: g_3 from public g_12 equals A's g_3: True; theft spend of A at 621: ok
+  PASS  V1 the round-10 attack works against label-only derivation (unique match A', g_12 at 614, theft at 621)
+V2  RC0 birth binding: t = Der(QW1/e2addr, label || le24(e_0) || pcode || variant)
+    scan over 528 births (e_0 80..103, all 22 valid pcodes), chain holds only the attacker's 4 programs: matches []
+    after the payer funds A: matches [(100, 0)] (the issued birth)
+    the owner's chain for birth 90 ends in A's anchor G: False; its program equals A': False
+    for comparison, the same variants against label-only derivation: matches [(90, 0), (100, 9)]
+  PASS  V2 with birth binding no attacker-built program is recognised and the genuine A is, with its issued birth only
+V3  restore scan cost (single chain, D40), per label
+    valid pcodes 22; births per label per year 47,450; Der input 82 bytes (one Keccak-f); Keccak-f per birth 1024 to 1027
+    per label and year of history: label-only 96,954 Keccak-f; birth-bound 48,659,975 (x502); one fixed pcode (P 6, Lambda 1) 8,996,520
+    at 1e+06 Keccak-f/s: 49 s per label-year (all pcodes), 9.0 s (one pcode); 100 labels x 5 years: 6.8 h / 1.25 h
+    at 1e+07 Keccak-f/s: 5 s per label-year (all pcodes), 0.9 s (one pcode); 100 labels x 5 years: 0.7 h / 0.12 h
+  PASS  V3 births per label-year 47,450; birth binding costs about 1,026 Keccak-f per birth, about 500 times the label-only scan; no on-chain byte
+V4  outstanding records: rule W1' (records only for epochs <= view epoch + 1) and e_R = floor((h_R + W) / P) + 2
+    149,835 cases (P, M_T, W, h_R, pre-restore tips): violations 0; without W1' a pre-computed record for epoch 5 meets the restored wallet's first epoch 5
+  PASS  V4 under W1' and NV(W), the restored first epoch exceeds every pre-restore record and release epoch; without W1' a second owner record for one (coin, epoch) is possible
+V5  Lemma BB and Theorem RC: counts and the composed bound
+    budget I : eps_S' -288.000 -> -288.000 (re-count: unchanged max); coupling with unused births masked -287.000; J 2^66.00 -> 2^69.46, Pr[not Good'] 2^-189.0 -> 2^-182.1; chain targets per tweak m -> m N_beta = 2^26.46
+      Spoof alone: 2^-222.54 at Q = 1, 2^-30.000 at 2^128, max log2(S/Q) -158.000
+      rev 4 (reviewer's figure)                   : 2^-23.973593 at 2^128; 2^-161.000 at Q = 1; crossover 2^139.9868; max log2(B/Q) -151.974
+      rev 5 adopted: re-count + Spoof + F(Q + V_F): 2^-23.972237 at 2^128; 2^-161.000 at Q = 1; crossover 2^139.9861; max log2(B/Q) -151.972
+      coupling, leaf mass 2 N_A (corrected)       : 2^-23.829230 at 2^128; 2^-161.000 at Q = 1; crossover 2^139.9146; max log2(B/Q) -151.829
+      printed 1-Q' + Spoof added outside          : 2^-23.947031 at 2^128; 2^-161.000 at Q = 1; crossover 2^139.9735; max log2(B/Q) -151.947
+      Theorem 1-Q' alone at 2^128: printed 2^-24.529242; re-count with Spoof 2^-24.527598; corrected coupling 2^-24.355130
+    budget II: eps_S' -280.000 -> -280.000 (re-count: unchanged max); coupling with unused births masked -279.000; J 2^74.00 -> 2^77.46, Pr[not Good'] 2^-173.0 -> 2^-166.1; chain targets per tweak m -> m N_beta = 2^26.46
+      Spoof alone: 2^-214.54 at Q = 1, 2^-22.000 at 2^128, max log2(S/Q) -150.000
+      rev 4 (reviewer's figure)                   : 2^-15.974477 at 2^128; 2^-137.000 at Q = 1; crossover 2^135.9872; max log2(B/Q) -137.000
+      rev 5 adopted: re-count + Spoof + F(Q + V_F): 2^-15.974472 at 2^128; 2^-137.000 at Q = 1; crossover 2^135.9872; max log2(B/Q) -137.000
+      coupling, leaf mass 2 N_A (corrected)       : 2^-15.830072 at 2^128; 2^-137.000 at Q = 1; crossover 2^135.9150; max log2(B/Q) -137.000
+      printed 1-Q' + Spoof added outside          : 2^-15.947898 at 2^128; 2^-137.000 at Q = 1; crossover 2^135.9739; max log2(B/Q) -137.000
+      Theorem 1-Q' alone at 2^128: printed 2^-16.530315; re-count with Spoof 2^-16.530308; corrected coupling 2^-16.356140
+  PASS  V5 the re-count leaves eps_S' unchanged (the coupling doubles it); Spoof and every composed form meet the per-query criterion; the reviewer's -23.973593 / -15.974477 still reproduce for revision 4's design
+    movement of the headline at 2^128 (re-count / corrected coupling / Spoof outside): I +0.001356 / +0.144363 / +0.026561, II +0.000005 / +0.144406 / +0.026579 bits
+  PASS  V5 the adopted re-count gives -23.972237 / -15.974472 (moves less than 0.01 bit) and is the tightest of the three valid forms
+V6  Theorem F repairs
+    policy 'keep the first candidate whose c_0 has top bit 0': hit 3/32 = (3/2)/N with N = 16 (1/N = 1/16)
+    coupling with a tweak per position: same joint law True; one tweak for both positions: False (aux mass 7/9)
+    checksum <= 80 x 15 = 1200 = 0x4b0: leading checksum digit <= 4, so chain 80's walk has length >= 11; a digest with all message digits 15 gives message chains of length 0 (checksum 0 -> digits 0, 0, 0)
+    budget I : B_F(Q) -185.000 / -59.456893394; B_F(Q + 1236) -185.000 / -59.456893394 (Q = 1 / 2^128); max log2(B_F(Q + V_F)/Q) -185.000; convex True
+    budget II: B_F(Q) -169.000 / -59.456893394; B_F(Q + 1236) -169.000 / -59.456893394 (Q = 1 / 2^128); max log2(B_F(Q + V_F)/Q) -169.000; convex True
+    B_F(Q + V_F)/Q convex on a linear grid up to 2^128.2: True
+  PASS  V6 policy counterexample 3/(2N); coupling exact with per-position tweaks only; chain 80 walk >= 11; V_F = 1,236 calls; B_F(Q + V_F) meets the criterion and B_F(1), B_F(2^128) print the same
+V7  Lemma W
+    p P_guess|G over every one-call strategy: max 225/2048 <= N_W 2^-k_in + N_W 2^-s = 1/4
+    v2 counterexample (N_W 2^32, each input disclosed w.p. 2^-321, two calls): real 2^-289.00; revision 4's v2 bound 2^-314.53; revision 5's v2 bound 2^-284.00
+    max-form toy (root space 8, 16 inputs, reveal w.p. 1/16): guessing 31/256 < 1/8; adaptive hit 23/128 > 1/8; sum form 63/256 holds; without the reveal (pointwise premise) best hit 1/8 <= 1/8
+    budget I , s = k_in = 320: v1 2^-23.973593; v2 (rev 5) 2^-24.125560; v2 (rev 4, withdrawn) 2^-24.529233; v2 max log2(B/Q) -152.126
+    budget I , s = k_in = 256: v1 2^35.000000; v2 (rev 5) 2^34.000000; v2 (rev 4, withdrawn) 2^3.000207; v2 max log2(B/Q) -94.000
+    budget II, s = k_in = 320: v1 2^-15.974477; v2 (rev 5) 2^-16.126493; v2 (rev 4, withdrawn) 2^-16.530314; v2 max log2(B/Q) -137.000
+    budget II, s = k_in = 256: v1 2^43.000000; v2 (rev 5) 2^42.000000; v2 (rev 4, withdrawn) 2^3.003314; v2 max log2(B/Q) -86.000
+  PASS  V7 step 5's coupled bound holds on the toy; revision 4's v2 form is beaten by the reviewer's example and revision 5's is not; the max form fails on the toy and holds under the pointwise premise; v2 at 320 meets, at 256 does not
+V9  repeated restores and races between loss and funding (birth binding, real SHAKE256)
+    32 births per label, 2 labels; recomputation identical on two restores: True; 720 restores over all 5! orders of 5 funding events (2 genuine, 3 built from public fields), one restore after each event: bindings different from the issued births 0; frozen labels 0
+  PASS  V9 every restore, in every order of losses and fundings, binds exactly the issued births of the funded addresses, never a program built from public fields, and a later restore never changes a binding
+V8  the text of PROOF-E2-E2E.md revision 5
+    missing: none; stale: none
+  PASS  V8 revision 5 carries every round-10 item this note owns, and the withdrawn statements are gone
+
+10 of 10 checks pass

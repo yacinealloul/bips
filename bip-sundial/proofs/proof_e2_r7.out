@@ -1,0 +1,73 @@
+Z1  item 1: candidate key points under AC, the symmetric case (f hidden, g exposed)
+    release at i0 = 1: largest Good'-projected mass of one point 1/64 (bound (1 + L/N)/N = 11/64, coarse L/N = 3/8); largest per case: f exposed, g hidden 1/64, f hidden, g exposed 1/64
+    no release: largest Good'-projected mass of one point 9/32768 (bound (1 + L/N)/N = 11/64, coarse L/N = 3/8); largest per case: both hidden 9/32768
+  PASS  every candidate key point has Good'-projected mass <= (1 + L/N)/N and <= L/N, in both exposure patterns
+  PASS  the case revision 4 omitted (f_i hidden, g_{q(i,0)} exposed, i < i0) occurs with positive mass, at most 1/N
+    n_v = 40: key point m(1 + L/N)/N = 2^-319.00, coarse m L/N = 2^-309.00, record input 64 m L/N = 2^-303.00
+  PASS  both key-point bounds are below the record mass 64 m L 2^-n, so eps_S' = max(64 m L 2^-n, leaf) is unchanged
+Z2  item 2: Lemma L holds for the adversary's view, not for every register outside the owner's secrets
+    law of (c, answers) the same for every K: True; law of (c, H) the same for every K: False
+  PASS  the adversary's view (published c and every answer) is independent of the hidden key on Good
+  PASS  a private register, the table H with c = H(X_K), is correlated with K (the reviewer's example)
+    given (c, H) with c once in H, the posterior of K is a point mass: True
+Z3  item 3: the causal salt stop, exact toy
+    N = 7: Pr[hit charged before T_salt] = 11/56 (bound m/N = 2/7); Pr[hit at any address with that salt] = 3/14; Pr[more than 2 owner points at the tweak] = 1/8
+  PASS  before the causal stop a call is charged at most m/N = 2/N (expected leading addresses <= 2)
+  PASS  on runs with B_salt the tweak names 3 owner points, so 'm = 2' holds only on the prefix before T_salt
+Z4  item 5: the next accepted salt under W9, given the history
+  PASS  the accepted salt is uniform on the values outside the wallet's own earlier salts, whatever the root-blind discard rate (exact, salt space 8)
+    budget I: C(N_A, 3) p^2 = 2^-162.58 <= N_A^3 2^-257 = 2^-161.00
+    budget II: C(N_A, 3) p^2 = 2^-138.58 <= N_A^3 2^-257 = 2^-137.00
+  PASS  the triple bound C(N_A, 3) p^2 with p = 2^-128 / (1 - N_w 2^-128) stays below N_A^3 2^-257
+Z5  item 6: eligibility until first inclusion
+    60 (h*, C, first inclusion s0) cases: 'valid at every height' false in 36 (every s0 < h* + C); 'eligible at every height' true in 60
+  PASS  'valid at every height of (h*, h* + C]' fails whenever tx* confirms before h* + C
+  PASS  'eligible until first inclusion' holds in every case
+  PASS  L5a (i) (funding at or below h*) and L5b imply eligibility at every height of (h*, h* + C]
+Z6  item 8: the intent-collision constant
+    C' = 8 pi^2 / 3 = 26.3189 (< 27); general domain 24 C' = 64 pi^2 = 631.6547 (< 632)
+  PASS  Zhandry TR12-140 Cor. 7.5: pi^2 (2q)^3 / 3 = (8 pi^2 / 3) q^3 < 27 q^3
+  PASS  (q + 2)^3 <= 8 (q + 1)^3 for every integer q >= 0 (q + 2 <= 2 (q + 1)); checked to q = 10^5 and in the limit
+  PASS  so 27 (q + 2)^3 <= 216 (q + 1)^3: the round-6 form follows from the M <= 2N case
+  PASS  Zhandry 2015 Thm 3.1, general domain (its 3.3): 24 C' (q + 1)^3 = 64 pi^2 (q + 1)^3 < 632 (q + 1)^3
+  PASS  216 (q + 2)^3 is smaller than 632 (q + 1)^3 for large q, so revision 4's 216 was not justified for a large domain by the cited proof
+    D40 (b = 320), n_v = 40: crossover and bound at 2^128 with 216 (q+2)^3 / 632 (q+1)^3 / 27 (q+2)^3:
+      SP 2 chains budget I : 2^140.4993, 2^-24.9986 / 2^140.4993, 2^-24.9986 / 2^140.4993, 2^-24.9986
+      SP 2 chains budget II: 2^136.5000, 2^-17.0000 / 2^136.5000, 2^-17.0000 / 2^136.5000, 2^-17.0000
+      AC 2 chains budget I : 2^140.4980, 2^-24.9959 / 2^140.4980, 2^-24.9959 / 2^140.4980, 2^-24.9959
+      AC 2 chains budget II: 2^136.4999, 2^-16.9998 / 2^136.4999, 2^-16.9998 / 2^136.4999, 2^-16.9998
+      AC 1 chain budget I : 2^140.2646, 2^-24.5292 / 2^140.2646, 2^-24.5292 / 2^140.2646, 2^-24.5292
+      AC 1 chain budget II: 2^136.2652, 2^-16.5303 / 2^136.2652, 2^-16.5303 / 2^136.2652, 2^-16.5303
+  PASS  every D40 n_v = 40 row is unchanged to four decimals with 632 (q + 1)^3 (and with 27 (q + 2)^3)
+  PASS  per-query criterion still met on the six D40 rows with 632 (q + 1)^3 (endpoints, log-convexity)
+    intent term alone 632 Q^3 2^-512 reaches one at Q = 2^167.57
+  PASS  the intent term alone stays below one up to 2^167
+Z7  item 10: the optional whole-B salt keeps candidate-leaf prefix collisions
+    the answer at a candidate leaf of a created address depends on the hidden G_b: True; an answer other than l_a implies G_b = G_a: True
+  PASS  with equal prefixes the masked leaf answer reveals the uncreated address's hidden prefix (posterior 1)
+    n_v = 32, budget I: prefix-collision event N_A^2 2^-(2n+1) = 2^-449 (two chains), N_A^2 2^-(n+1) = 2^-193 (one chain)
+    n_v = 32, budget II: prefix-collision event N_A^2 2^-(2n+1) = 2^-433 (two chains), N_A^2 2^-(n+1) = 2^-177 (one chain)
+    n_v = 40, budget I: prefix-collision event N_A^2 2^-(2n+1) = 2^-577 (two chains), N_A^2 2^-(n+1) = 2^-257 (one chain)
+    n_v = 40, budget II: prefix-collision event N_A^2 2^-(2n+1) = 2^-561 (two chains), N_A^2 2^-(n+1) = 2^-241 (one chain)
+  PASS  at n_v = 40 the prefix-collision event is below 2^-240 at both budgets, so keeping it costs nothing
+Z8  item 9: the tree term is an upper bound, not the cost of a matching attack
+    budget I: bound crossover 2^140.50; search over 1 N_T' kept nodes about 2^142.00
+    budget I: bound crossover 2^140.50; search over 0.5 N_T' kept nodes about 2^142.50
+    budget I: bound crossover 2^140.50; search over 0.25 N_T' kept nodes about 2^143.00
+    budget II: bound crossover 2^136.50; search over 1 N_T' kept nodes about 2^138.00
+    budget II: bound crossover 2^136.50; search over 0.5 N_T' kept nodes about 2^138.50
+    budget II: bound crossover 2^136.50; search over 0.25 N_T' kept nodes about 2^139.00
+  PASS  even with no discarded candidate the attack estimate is 1.5 bits above the bound's crossover, more with discards: 'matches' is withdrawn, the generic vulnerability stays
+Z9  Theorem 2: latency at the earliest release, and one visible history with two outcomes
+    P =  6, M_T = 3: largest W for C = 1, 2, 3, 6: 2, 1, 0, none
+    P = 12, M_T = 3: largest W for C = 1, 2, 3, 6: 8, 7, 6, 3
+    P = 12, M_T = 6: largest W for C = 1, 2, 3, 6: 5, 4, 3, 0
+  PASS  at the earliest release the observable rule holds iff W + C <= P - M (checked against the validity rules)
+  PASS  P = 6, M = 3, C = 3 allows W = 0; P = 12, M = 3, C = 3 allows W = 6
+    P = 12, M = 3, C = 3: broadcaster sees 14; withheld blocks 0: L2 forces inclusion True; withheld blocks 7: L2 forces inclusion False
+  PASS  one visible history, two final chains: the spend confirms in one and may expire in the other (no assumption-free observable deadline)
+Z10 the two notes carry the round-8 corrections
+    missing phrases: none; stale phrases: none
+  PASS  every round-8 correction is named in the body of the note it concerns, and no corrected phrase remains
+
+27 of 27 checks pass

@@ -1,0 +1,56 @@
+Y1  finding 11: one wallet assumption (W10) for items 3 and 4 of 4.2
+    n_v = 32, q = 2^128: with W10 (both variants) 2^-120.9; revision 5 (L on item 3 only, one chain) 2^-116.9; union over e_0 in items 3 and 4: one chain 2^-111.0, two chains 2^-111.0
+    n_v = 40, q = 2^128: with W10 (both variants) 2^-184.9; revision 5 (L on item 3 only, one chain) 2^-180.9; union over e_0 in items 3 and 4: one chain 2^-175.0, two chains 2^-175.0
+  PASS  with W10 the hiding group is 2^-120.9 (n_v = 32) and 2^-184.9 (n_v = 40) in both chain variants
+  PASS  without W10 for e_0 (union in items 3 and 4): 2^-111.0 at n_v = 32, 2^-175.0 at n_v = 40 (the checker's 'about -111')
+    toy N = 5, L = 3: worst rule of the W10 kind 1/5 (= 1/N), rule reading the chain values 61/125 (= 1 - (1 - 1/N)^L = 0.488, L/N = 0.600)
+  PASS  toy: every e_0 rule that reads only public data hits with probability exactly 1/N
+  PASS  toy: a wallet that reads its new chain values to pick e_0 reaches about L/N (the factor L is real without W10)
+Y2  finding 13: Theorem 2 with an unobservable h_b and an observable margin W
+    223,020 (P, M, C, h_view, withheld d) cases, e = 0, d from -2 to 7
+    margin W = 0: claims 174,280; wrong with d <= W: 0; wrong with d = W + 1: 253
+    margin W = 1: claims 171,750; wrong with d <= W: 0; wrong with d = W + 1: 253
+    margin W = 2: claims 169,220; wrong with d <= W: 0; wrong with d = W + 1: 253
+    margin W = 3: claims 166,690; wrong with d <= W: 0; wrong with d = W + 1: 253
+    margin W = 4: claims 164,160; wrong with d <= W: 0; wrong with d = W + 1: 253
+    margin W = 5: claims 161,630; wrong with d <= W: 0; wrong with d = W + 1: 251
+    W = 0 rule ('check the network height') wrong cases by withheld d: d = 1: 253, d = 2: 506, d = 3: 759, d = 4: 1,012, d = 5: 1,265, d = 6: 1,516, d = 7: 1,765
+  PASS  the margin-W rule is never wrong while at most W final-chain blocks are unseen (W = 0 .. 5)
+  PASS  with W + 1 unseen blocks the margin-W rule is wrong in some case (W = 0 .. 5): W is load-bearing
+  PASS  the W = 0 rule is wrong in some case for every withholding d = 1 .. 7
+  PASS  L3 in closed form, max(h_b, (e+1)P + M - 1) + C <= (e+2)P - 1, equals the validity-set truth (sample rows)
+Y3  finding 9: tie rule of G_det and the size of T(X)
+    answering H when x is also B's unexposed point: view depends on z: True; answering A's exposed value: False
+  PASS  tie rule: answering by the exposed label keeps the view independent of the hidden value (Fact D on every branch)
+    target sets matched by one field: at most 1 with distinct keys, 2 with equal keys (B_coll)
+  PASS  |T(X)| <= 64 N_e outside B_coll, 64 m N_e on it (Lemma C as corrected)
+    B_rec at q = 2^128: 64 q N_e 2^-320 = 2^-166.2; unconditional 64 m q N_e 2^-320 = 2^-165.2
+Y4  findings 7 and 15: the displayed quantum bound, log-convexity of B(Q)/Q, the b = 256 rows
+  PASS  log2(B(Q)/Q) is convex in log2 Q on every row (second differences >= 0 on a 1/4 grid)
+  PASS  so its maximum over 1 <= Q <= 2^128 is at an endpoint on every row
+    b = 256 (formats O, D32), crossover budget I / II:
+      SP 2 chains, n_v = 32: 2^108.5000 / 2^104.5000
+      SP 2 chains, n_v = 40: 2^108.5000 / 2^104.5000
+      AC 2 chains, n_v = 32: 2^108.4986 / 2^104.4999
+      AC 2 chains, n_v = 40: 2^108.5000 / 2^104.5000
+      AC 1 chain, n_v = 32: 2^108.2652 / 2^104.2652
+      AC 1 chain, n_v = 40: 2^108.5000 / 2^104.5000
+  PASS  b = 256, n_v = 32: SP 2^108.50 / 2^104.50 but AC one chain 2^108.27 / 2^104.27 (the row must be given per model)
+    D40 (b = 320), n_v = 40: crossover / bound at 2^128 / max log2(B/Q):
+      SP 2 chains budget I : 2^140.4993 / 2^-24.9986 / -152.999
+      SP 2 chains budget II: 2^136.5000 / 2^-17.0000 / -137.000
+      AC 2 chains budget I : 2^140.4980 / 2^-24.9959 / -152.996
+      AC 2 chains budget II: 2^136.4999 / 2^-16.9998 / -137.000
+      AC 1 chain budget I : 2^140.2646 / 2^-24.5292 / -152.529
+      AC 1 chain budget II: 2^136.2652 / 2^-16.5303 / -137.000
+  PASS  the six D40 n_v = 40 rows equal the reviewer's round-7 table to four decimals
+  PASS  per-query criterion met on those six rows; not met on any n_v = 32 or b = 256 row
+    E2's own terms, n_v = 40: AC 1ch I: 2^142.776; AC 1ch II: 2^138.985; AC 2ch I: 2^145.529; AC 2ch II: 2^145.529; SP 2ch I: 2^145.575; SP 2ch II: 2^145.575
+Y5  findings 14 and 15: the two notes are in sync
+    body checked: PROOF-E2.md 1626 lines, PROOF-E2-QROM.md 906 lines (revision records excluded)
+    stale phrases in PROOF-E2.md: none; in PROOF-E2-QROM.md: none
+  PASS  no stale cross-reference phrase in either note
+  PASS  both notes name W10 and W9 for the owner's rules and the salt term
+  PASS  the optional whole-B-salt variant has one status word ('sketch') in both notes
+
+18 of 18 checks pass

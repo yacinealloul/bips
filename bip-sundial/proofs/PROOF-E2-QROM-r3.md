@@ -1,0 +1,907 @@
+# Sealed epochs (E2): Theorem 1-Q (quantum random oracle model), repaired
+
+Status: revision 3 of this file (2026-12-05), written by an AI agent. Revision 2 is kept unchanged in
+`PROOF-E2-QROM-r2.md`. Revision 3 answers the quantum items of the round-7 external review (`REVIEW-R7.md`): items 1
+(SP Lemma L), 2 (AC Lemma L'), 3 (counter range), 9 (S1' at equality), Lemma D, the constant 216 and item 10 (the
+headline figures); section 14 lists each item and what was done. **No human cryptographer has reviewed this file, its
+earlier revisions or the checks.** Revision 3 has not been checked by anyone, human or AI. Revision 2 called its Lemma L
+"proved", and the reviewer showed it was false as stated, so every "proved" below means "proved in this draft,
+unchecked".
+
+The file uses `PROOF-E2.md` (revision 4) for the specification (section 1), the ledger and the event Fork (2.2), the
+bad event BAD (2.4), Lemmas K(a), T, C and Ret, and Lemmas H and S with the review's hypotheses H1 to H3 and S1 to S5
+(5.2, 5.3). Review items 4 to 8 concern `PROOF-E2.md` and are not answered here.
+
+Two population models (section 2). **SP (static population):** every address is fixed before the adversary's first
+call. **AC (adaptive creation):** the salt-bearing part of every address (t_alpha, B_alpha, Lambda_alpha) is fixed at
+setup, as a deterministic wallet does, and e_0, P and the tier are chosen when the address is created, at any time.
+
+| Claim | Status |
+|---|---|
+| Claim Q2.1 of `PROOF-E2-r2.md` | **withdrawn** (false: round-6 counterexample) |
+| Lemma L of revision 2 (owner values hidden at a call are independent and uniform given the transcript, on every branch) | **withdrawn** (false: round-7 item 1, section 1.3; toy X1) |
+| Lemma L' of revision 2 (the same under AC) | **withdrawn** (false: round-7 item 2, section 1.3; toy X2) |
+| Lemma A: Aux coupled to the real experiment on the event Good (SP) | proved |
+| Lemma H, Good-projected form | proved (from `PROOF-E2.md` 5.2 plus a weighted Minkowski step) |
+| Lemma L (revision 3): conditional exchangeability on Good, SP | proved; exhaustive toys X1, X3 |
+| Corollary P (revision 3): Good-projected per-call mass <= 64 m 2^-n | proved |
+| Lemma S' with withdrawal at or before opening (w <= t) | proved from Zhandry's bound (cited, not re-derived) |
+| **Theorem 1-Q** (SP, section 0) | **proved** in this draft; unchecked |
+| Lemma A', Lemma L' (revision 3), Corollary P' under AC, with every candidate output in the injective table | proved; exhaustive toy X2 |
+| Lemma D (revision 3): chosen leaf value drawn at setup, under conditions D1 to D5, on Good' | proved; toy X5 |
+| **Theorem 1-Q'** (AC, section 9) | **proved** in this draft; unchecked; Lambda chosen at creation not covered |
+| Intent-collision constant 216 | **cited** (reviewer's derivation from Zhandry 2012 Thm 7.3 and Zhandry 2015; the last step not re-derived here); every verdict holds for any constant up to 2^60 |
+| 128 bits for this theorem's terms, D40 (b = 320), n_v = 40, SP, AC two chains, AC one chain | **met** (per-query criterion, section 6); end to end **not established** |
+| 128 bits, formats O and D32 (b = 256), or n_v = 32 | **not met** |
+| Optional variant: whole-B salt and explicit epoch index in key and member tweaks (section 7.2) | **sketch**; not the main construction |
+
+**How to read every figure.** "Crossover 2^x" is the number of oracle calls Q at which the **displayed upper bound**
+reaches one. It is not the cost of a known attack: the record term counts 64 N_e targets per call and the tree term
+counts N_T' targets (discarded generation candidates included), and neither union is a target set an attacker can
+realise. "Met" (section 6) means: B(Q) <= Q 2^-128 for every 1 <= Q <= 2^128, where B is the whole bound. At
+Q = 2^128 the D40 bound is still 2^-16.5 to 2^-25.0, so "met" does not mean "negligible at 2^128 calls".
+
+Check scripts (`python3 -I`, standard library): `proof_e2_qrom3.py` (new, 26 of 26; output `proof_e2_qrom3.out`),
+`proof_e2_qrom.py` (13 of 13), `proof_e2_r4.py` (14 of 14), and every other `proof_e2_*.py`, rerun unchanged (section 11).
+
+## 0. Result
+
+**Theorem 1-Q.** Status: proved under SP in this draft (revision 3 replaces the proof of revision 2's Lemma L, which was
+false as stated). For every quantum adversary of `PROOF-E2.md` 2.3 and an owner following Pi (W0 to W7), in format O,
+D32 or D40, either value profile and either chain variant, under assumption SP (section 2):
+
+    Pr[BAD and not Fork] <= ( sqrt(eps_G) + 2 Q sqrt(eps_S) )^2 + Adv_fb^Q + Pr[B_salt] + Pr[not Good] + Pr[B_treeown],
+
+    eps_S = 64 m 2^-n,
+    eps_G = 64 m Q 2^-n                       (a) a classical call inside the hidden set
+          + 8 (Q + 1)^2 m 2^-n               (b) chain second preimage
+          + 8 (Q + 1)^2 64 N_e 2^-320        (c) record search
+          + 8 (Q + 1)^2 N_T' 2^-b            (d) tree search (inherited from the output type)
+          + 216 (Q + N_I + 2)^3 2^-512       (e) intent collision (constant cited, section 5.2)
+    Pr[B_salt] <= N_A^3 2^-257,   Pr[not Good] < Z^2 2^-(n+1) with Z = N_A K,   Pr[B_treeown] <= N_T'^2 2^-(b+1),
+
+with n = 8 n_v, N = 2^n, m = 2 (addresses per salt outside B_salt), K = 2L + Lambda L + 3 <= 3,072,
+N_e <= 943,632 < 2^19.85, b the tree width (256 in formats O and D32, 320 in D40), N_A the owner addresses, N_T' the
+owner tree-hash evaluations (discarded candidates included), N_I the owner intents, and Q every oracle call made by
+anyone other than the owner (the adversary's quantum calls, relays' and validators' classical calls, and one call per
+chain value the adversary outputs, `PROOF-E2.md` 2.1). Good is the event that the owner-value table is injective
+(section 2); in revision 2 its complement was called B_coll and had the same bound. Adv_fb^Q is the forgery advantage
+of a Q-call quantum adversary against the post-quantum leaves under B. Excluded, as in the classical theorem: Fork (it
+suffices to exclude Fork_alpha, the releases at the spent coin's address), seeds below 256 bits (W6), trees with a
+classical leaf (W7). The bound on Pr[B_salt] assumes accepted salts are uniform and independent; the salt-generation
+policy is review item 8, answered in `PROOF-E2.md`, not here (section 10).
+
+**Theorem 1-Q'.** Status: proved under AC in this draft (section 9; revision 3 repairs Lemma L' and Lemma D). For the
+same adversaries, owner, formats and variants, under assumption AC:
+
+    Pr[BAD and not Fork] <= ( sqrt(eps_G') + 2 Q sqrt(eps_S') )^2 + Adv_fb^Q + Pr[B_salt] + Pr[not Good'],
+
+    eps_S' = max( 64 m L 2^-n , N_A 2^-2n )   (two chains);    max( 64 m L 2^-n , N_A 2^-n )   (one chain),
+    eps_G' = Q eps_S' + (b) + (c) + (d) + (e) + N_T'^2 2^-(b+1),
+    Pr[not Good'] < J^2 2^-(n+1),   J <= N_A 2^24 L + N_A K,
+
+with (b) to (e) as above and L = 1,023. Good' is the event that the owner-value table **including every candidate key
+output** is injective (section 9.2): J counts every candidate identity (alpha, e', i), e' < 2^24, i < L. At n_v = 40,
+Pr[not Good'] < 2^-189 (budget I) and < 2^-173 (budget II), the reviewer's figures.
+
+**Where the displayed bound reaches one** (`proof_e2_qrom3.out` X7; crossovers of the displayed upper bound):
+
+| | n_v = 32 (n = 256) | n_v = 40 (n = 320) |
+|---|---|---|
+| hiding term 2 Q sqrt(eps_S) alone, SP | 2^123.50 | 2^155.50 |
+| E2's own terms, SP | 2^123.27 | 2^145.57; bound at 2^128: 2^-35.15 |
+| E2's own terms, AC, two chains | 2^118.49 | 2^145.53; 2^-35.06 |
+| E2's own terms, AC, one chain, budget I / II | 2^111.00 / 2^107.00 | 2^142.78 / 2^138.985; 2^-29.55 / 2^-21.97 |
+| with the tree term, b = 256 (formats O, D32), budget I / II | 2^108.50 / 2^104.50 | 2^108.50 / 2^104.50 |
+| with the tree term, D40 (b = 320), SP, budget I / II | 2^123.27 | **2^140.4993 / 2^136.5000**; 2^-24.9986 / 2^-17.0000 |
+| D40, AC, two chains, budget I / II | 2^118.49 | **2^140.4980 / 2^136.4999**; 2^-24.9959 / 2^-16.9998 |
+| **D40, AC, one chain (the low-cost row), budget I / II** | 2^111.00 / 2^107.00 | **2^140.2646 / 2^136.2652**; 2^-24.5292 / 2^-16.5303 |
+
+The n_v = 40 D40 rows equal the reviewer's round-7 recomputation to four decimals (X7 (a)). Revision 3 changes no
+figure that shows: the only numeric change is the AC constant Pr[not Good'] (now J^2 2^-(n+1) instead of
+(N_A K)^2 2^-(n+1)), far below every other term at n_v = 40. At n_v = 32 it is 2^-125 (budget I) and 2^-109
+(budget II), above 2^-128: one more reason n_v = 32 fails. (Revision 2 printed 2^110.94 for the AC one-chain n_v = 32
+budget-I row; its own script gives 2^111.00, corrected here.)
+
+Budgets are those of `PROOF-E2.md` 4.3: budget I is N_A = 2^32, N_T' = 2^36, N_I = 2^40; budget II is N_A = 2^40,
+N_T' = 2^44, N_I = 2^44. Constants: B_salt 2^-161 (I), 2^-137 (II); not Good (SP) 2^-233.8 / 2^-217.8 at n_v = 40;
+not Good' (AC) 2^-189.0 / 2^-173.0 at n_v = 40; B_treeown 2^-249 / 2^-233 (b = 320). At budget II the salt constant
+2^-137 is the largest term at small Q.
+
+**Low-cost headline.** The single-chain D40 deployment that `PROOF-E2.md` prices at 190.82 vB (1 input, 2 D40 outputs)
+uses the AC one-chain row: crossovers of the displayed upper bound 2^140.2646 (budget I) and 2^136.2652 (budget II),
+not the two-chain figures 2^140.50 / 2^136.50 that revision 2 let it inherit. Accurate caption (the reviewer's): a
+modeled weight comparison for 1 input, 2 D40 outputs, batch-100 registration, no fee ladder, a 407 vB carrier, and the
+delayed path without retries or fallback; not a fee-percentage guarantee and not yet a "full 128-bit option".
+
+## 1. What was wrong, and the route chosen
+
+### 1.1 Round 6: the joint mask (`REVIEW-R6.md` item 2)
+
+Revision 2 of `PROOF-E2.md` answered every record-hash input with an independent function R while one of its member
+fields held a still-hidden owner key. Take hidden keys a and b and non-owner inputs (x, y, t) with x in a's member
+field and y in b's. Before a is exposed, (x, y, t) gets R if x = a or y = b; after a is exposed and while b is hidden,
+only if y = b. Comparing the answers at (a, y, t) before and after identifies b (the column that does not change). The
+attack costs about 2^(2n+1) calls, so it is not an efficient attack on E2; it refuted Claim Q2.1. Root cause: a mask
+joint over all owner keys of one input.
+
+### 1.2 The route: a per-key counter (unchanged since revision 1)
+
+Each record-hash input x carries a counter s_tau(x), the number of owner keys in x already exposed; the masked oracle
+answers a fresh value per counter value, and the true oracle once every key in x is exposed (section 3). Exposing a
+moves every input containing a to a fresh answer, so the set of changed answers is a function of a alone. Two other
+routes were weighed in revision 1 (a compressed-oracle argument, one key per record input) and not taken; the reasons
+are in `PROOF-E2-QROM-r2.md` 1.2.
+
+### 1.3 Round 7: the independence lemmas were false as stated (`REVIEW-R7.md` items 1 and 2)
+
+The counter mask survives round 7: the reviewer found no collision-free counterexample. But revision 2 stated Lemma L
+and Lemma L' **unconditionally** ("the hidden values are independent and uniform given the transcript, on every
+branch"), and both statements fail on branches where two owner values are equal.
+
+**Item 1 (SP), the reviewer's example.** Two addresses A and B with the same salt sigma (allowed: m = 2) and the same
+chain position L - 1. f^A_{L-1} = x is exposed and f^B_{L-1} = z is hidden. Revision 2's masked oracle answers the
+point (x, sigma, L-1) with A's next value F_A if z != x, and with R(x) if z = x (the point is then also B's unexposed
+owner point). An answer different from F_A therefore reveals z = x (toy X1: posterior exactly 1). This branch lies
+inside revision 2's B_coll, so no probability was missing from the final bound, but the lemma as stated is false.
+
+**Item 2 (AC), the reviewer's counterexample.** One address alpha, a single chain, Lambda = 1, so q(i, 0) = i + 1 and
+the candidate key of identity (alpha, e', i) is U(alpha, e', i) at the point (sigma || le24(e') || g_{i+1}). Take an
+origin e_0 >= 1, index i = L - 2, and e' = e_0 + L - 2, so that both (alpha, e', L - 2) and (alpha, e', L - 1) are
+candidate identities.
+
+1. a = U(alpha, e', L - 2) is the chosen key of epoch e'. b = U(alpha, e', L - 1) is an unchosen candidate, masked
+   from setup.
+2. While a is hidden, the owner publishes c = H_c(X_a) for a record whose member field is (a, sigma, e', op).
+3. The owner releases index L - 2 at level 0, giving g_{L-1}. Every identity with index <= L - 2 is now exposed,
+   a included. b's key point needs g_L, which stays hidden.
+4. The adversary computes a, rebuilds X_a and queries the masked record oracle.
+   - If b != a, X_a contains one identity, s = r = 1, and the answer is H(X_a) = c.
+   - If b = a, the field (a, sigma, e') also contains (alpha, e', L - 1), so r = 2 > s = 1, and the answer is
+     W(X_a, 1), independent of c.
+5. So G_c(X_a) != c implies b = a. On the colliding branch this happens with probability 1 - 2^-320, on the others
+   never: the posterior of b given a mismatch is concentrated at a (toy X2: exactly 1).
+
+Revision 2's AC collision event (section 9.2) covered t_alpha and the chain values only, not equalities between
+candidate outputs U(alpha, e', i), so this branch was **not** excluded there. The probability of b = a is about
+2^-n per pair, so the final inequality has room (the 64 m L 2^-n term is much larger), but Lemma L' was false. The
+reviewer notes a two-chain version after a suitable earlier release.
+
+**Why the earlier toys missed both.** T2 (`proof_e2_qrom.py`) and C4 (`proof_e2_check3.py`) skipped equal keys in a slot,
+and R4 (`proof_e2_r4.py`) enumerated permutations: all three tested the injective branch only. Rerun over all
+assignments, R4's toy leaks (X2: 4 groups).
+
+**Repair (revision 3).** Keep the simulator, define it on every branch, and change the lemma: on the event Good (the
+owner-value table is injective, and under AC it includes every candidate output), the hidden values are uniform
+**without replacement** given the transcript, and the view does not distinguish among consistent assignments
+(Lemma L, section 3). Lemma H is then applied to the Good-projected experiment, and the per-call mass keeps its
+revision-2 value, because p_Good / (N - Z + 1) <= 1 / N (Corollary P).
+
+## 2. Model, scope and the assumptions SP and AC
+
+Oracles, counts and the convention on output chain values are those of `PROOF-E2.md` 2.1, with quantum calls: the
+adversary queries any oracle in superposition (the oracles are domain-separated parts of one oracle); blocks, records,
+witnesses and releases are classical; validators' and relays' calls are classical, written as unitaries that copy their
+inputs into environment registers (deferred measurement). The owner's own evaluations are classical and are not
+counted in Q. Ledger, Fork, BAD and tx_o(I, j) are as in `PROOF-E2.md` 2.2, 2.4 and 1.4.
+
+**Well-formed record-hash inputs.** The record commitment is `SH("SE2/rec", byte(n) || members || I, 40)`. An Hc input
+x is **well-formed** if its length is exactly 1 + n (n_v + 16 + 3 + 36) + 64 bytes with n = its first byte and
+1 <= n <= 64; it then has n **member fields** (kappa', sigma', e', op') and an intent. The 64 lengths are distinct
+(`proof_e2_r4.out` R1). Every other Hc input has no member fields, is answered by H, is never in the hidden set and is
+outside the record search. Validators (V7) and the owner evaluate only well-formed inputs.
+
+**Owner objects and exposure.** For each owner address alpha: t_alpha, the chain values f_0 .. f_L and g_0 .. g_N, and
+the keys kappa_{alpha,i} (i < L). At time tau an object is **exposed** if it is F = f_L or G = g_0 (public), a chain
+value computable at tau (Lemma K(a)), or the key of a pair (alpha, i) computable at tau; otherwise it is **hidden**.
+t_alpha is never exposed. Exposure grows only at releases (and, under AC, creations), which are classical events, and
+which objects are exposed is decided by the release record alone, not by any value. **Owner points:** the top inputs
+(t_alpha || sigma) under the two Hs oracles, the chain points (f_i, sigma, i) under Step_f and (g_q, sigma, q) under
+Step_g, and the key points (sigma || le24(e_0 + i) || f_i || g_{q(i,0)}) under Hk. Each owner point is the point **of**
+the coordinate in its value field (t_alpha, f_i, g_q, or for a key point the key it computes). An owner point is
+**unexposed** while its coordinate's input value is hidden (for a key point: while its key is hidden), and a top point
+always. A member field (kappa', sigma', e') of a well-formed Hc input **contains** the owner key kappa_{alpha,e} if
+kappa' = kappa_{alpha,e}, sigma' = sigma_alpha and e' = e. The **hidden set** S(tau) is the set of unexposed owner
+points together with every well-formed Hc input that contains an owner key hidden at tau.
+
+**The owner-value table and the event Good (revision 3).** The table V lists Z coordinates, all n-bit strings: under
+SP, for every address t_alpha, f_0 .. f_L, g_0 .. g_N and the L keys, so Z = N_A K. Under AC it also lists every
+candidate output (section 9.2), Z = J. **Good** is the event that V is injective: its Z coordinates are pairwise
+distinct. With N = 2^n,
+
+    p_Good = Pr[Good] = (N)_Z / N^Z = prod_{j < Z} (1 - j / N) <= (N - Z + 1) / N,
+    Pr[not Good] <= Z (Z - 1) / (2N) < Z^2 2^-(n+1).
+
+The first inequality keeps only the last factor of the product; X6 checks it, and its two-coordinate form
+p_Good <= (N - Z + 1)(N - Z + 2) / N^2, exactly for every N <= 12.
+
+**Assumption SP (static population).** Before the adversary's first call, the owner fixes every address: t_alpha, the
+subtree B_alpha (hence sigma_alpha), e_0 and pcode, and so every leaf script and every owner tree node. The adversary
+may be given every public part (programs, F, G, B) at time 0. Records, intents, outpoints and release times stay
+adaptive. Sections 3 to 5 assume SP.
+
+**Assumption AC (adaptive creation), used in section 9.** Before the adversary's first call, the owner fixes, for each
+of its N_A address indices, t_alpha, B_alpha (hence sigma_alpha) and Lambda_alpha. At a later classical time of its
+choice, the **creation** of alpha, it chooses e_0 and the rest of pcode (P and the tier) and publishes the program. The
+owner's creation times and choices depend on the transcript and its own coins, never on the bits of hidden values.
+Records of alpha come after its creation. The adversary is given every B_alpha at time 0, and F_alpha, G_alpha from
+alpha's creation.
+
+**Assumption on secrets** (`PROOF-E2.md` 3): the t_alpha are independent uniform n-bit strings; the wallet seed's own
+guessing advantage is excluded (W6).
+
+**Setup events.** B_salt: three owner addresses share a salt, at most N_A^3 2^-257 **if accepted salts are uniform and
+independent** (generation policy: review item 8, `PROOF-E2.md`). The proof halts at setup if B_salt occurs; outside it
+a tweak (sigma, pos) or (sigma, e) names at most m = 2 addresses. B_treeown: two distinct owner tree-hash inputs with
+equal outputs, at most N_T'^2 2^-(b+1); under SP a setup event, under AC bounded inside the masked run (section 9.4).
+
+## 3. The auxiliary experiment and the masked run (SP)
+
+### Lemma A (unconditioned coupling). Status: proved.
+
+**Aux.** At setup, sample a table V of owner values, every entry independent and uniform. Sample H uniform. Let H* be H
+reprogrammed at the owner points: the top points to f_0 and g_N, (f_i, sigma, i) to f_{i+1}, (g_q, sigma, q) to
+g_{q-1}, and the key points to the keys. **Off Good** two coordinates can share an owner point; H* then takes the value
+of the coordinate that comes first in a fixed public order of coordinate names (address index, oracle, position). The
+record, intent and tree oracles are not reprogrammed. Everyone (owner, adversary, validators) uses H*.
+
+**Claim.** The real experiment and Aux give the same probability to every event X and Good:
+Pr_real[X and Good] = Pr_Aux[X and Good], hence Pr_real[X] <= Pr_Aux[X and Good] + Pr[not Good].
+
+*Proof.* Fix the setup data of SP. In the real experiment the owner's values are oracle outputs at the owner points,
+computed along the chains from t_alpha. If a candidate table v is injective, the owner points it determines are
+pairwise distinct (points of one oracle and one tweak differ in a value field; other points differ in tweak or domain).
+So Pr_real[V = v] = N^-Z = Pr_Aux[V = v], and given V = v both oracles are uniform among the functions taking the values
+v at those points. Summing over injective v gives the claim, and Pr[not Good] is the same in both experiments. Under SP
+all of this is fixed before the first call. QED.
+
+### The masked run (G-run), defined on every branch
+
+Fix independent uniform tables R (one value per point of the top, chain and key oracles) and W(x, s) (one value per
+well-formed Hc input x and each s in {0, ..., r_max - 1}), sampled at setup, independent of V and H. For a well-formed
+Hc input x, r(x) is the number of distinct owner keys contained in x and s_tau(x) the number of them exposed at tau;
+for any other Hc input r(x) = s_tau(x) = 0. **Counter range (review item 3):** outside B_salt, a member field contains
+at most m keys (those of the at most m addresses with its salt, at its epoch), so r(x) <= r_max = 64 m = 128 on every
+branch; on Good each field contains at most one key and r(x) <= 64 (X4). The masked oracle at time tau is:
+
+- **top, chain and key oracles:** R(x) if x is the owner point of **at least one** coordinate whose point is unexposed at
+  tau; otherwise H*(x) (the owner's value at an exposed owner point, H(x) at a non-owner point);
+- **record oracle Hc:** W(x, s_tau(x)) if s_tau(x) < r(x); H(x) if s_tau(x) = r(x), which includes every input with no
+  owner key and every input that is not well-formed;
+- **intent and tree oracles:** H.
+
+The **G-run** is Aux with every non-owner call answered by the masked oracle at the time of the call. The owner's own
+evaluations use H*; each owner commitment is c = H(X_o). The rule is defined on every branch, Good or not; nothing
+below claims anything about its behaviour off Good beyond the fact that the experiment is well defined (Lemma H needs
+the same controlled circuits on every branch). Outside S(tau) the masked oracle equals H* (an input outside S(tau) is
+not an owner point of an unexposed coordinate, or is an Hc input with s = r), the hypothesis of Lemma H.
+
+### Lemma H (adaptive hybrid, Good-projected form). Status: proved.
+
+Let omega be all the classical randomness of Aux and the masked run (setup data, V, H, R, W, the owner's coins); the
+adversary's coins and measurements are purified, so for each fixed omega both runs are pure states. H1 to H3 of
+`PROOF-E2.md` 5.2 hold with S_k = S(t_k) and G_k = the masked oracle at t_k: S_k is a function of V, the setup data and
+the exposure record, which no call writes (H1); the projector Pi_k reads only call k's input register and those
+registers (H2); the release steps and the masked oracle's controlled circuits are the same in every hybrid, R and W are
+sampled at setup in every hybrid (H3). So for each omega,
+|sqrt(p_H(omega)) - sqrt(p_G(omega))| <= 2 sum_k ||Pi_k phi_k(omega)||. Good is a function of V, part of omega.
+Multiply by 1_Good(omega), take the L2 norm over omega, and apply Minkowski's inequality:
+
+    sqrt(Pr_Aux[E and Good]) <= sqrt(Pr_G[E and Good]) + 2 sum_k sqrt( mu_k^Good ),
+    mu_k^Good = E_omega[ 1_Good ||Pi_k phi_k(omega)||^2 ] = Pr_G[ Good and call k's measured input is in S(t_k) ].
+
+QED. (T3 of `proof_e2_qrom.py` checks the unprojected form exactly on a toy; the projection is a reweighting of the
+same per-omega inequality.)
+
+### Lemma L (revision 3: conditional exchangeability on Good). Status: proved.
+
+*Withdrawn statement (revision 2).* "Given the transcript, the owner values hidden at t_k are independent, uniform, and
+independent of every register outside the owner's secret registers." False on non-injective branches (section 1.3,
+item 1; X1).
+
+*Statement.* Fix a call k and a classical transcript tau up to it (the chain, every release and exposed value, every
+published commitment, every classical answer, the exposure record). Let E(tau) be the coordinates exposed at t_k, v_E
+their values, and A(tau) the set of injective tables v with v restricted to E(tau) equal to v_E. Then in the G-run:
+
+- (i) for all v, v' in A(tau), Pr[tau | V = v] = Pr[tau | V = v'], and the state of every register outside the owner's
+  secret registers, given tau and V = v, equals the one given tau and V = v';
+- (ii) hence, given Good and tau, V is uniform on A(tau): the hidden coordinates are a uniform sample **without
+  replacement** from the N - |E(tau)| values not exposed, independent of that state. In density-matrix form the
+  Good-part of the state is sum_tau p(tau) |tau><tau| (x) Unif(A(tau)) (x) rho_tau, with rho_tau independent of the
+  hidden values;
+- (iii) in particular a hidden coordinate is uniform on at least N - Z + 1 values, and two hidden coordinates are
+  jointly uniform on at least (N - Z + 2)(N - Z + 1) ordered pairs of distinct values.
+
+*Proof.* Fix an injective table v and consider the G-run with V = v. Five facts, one per step of the induction the
+reviewer outlined.
+
+1. **Distinct values.** Each point of the top, chain or key oracle is the owner point of at most one coordinate: owner
+   points of one oracle and one tweak differ in their value field, and on Good the coordinates at one tweak have
+   distinct values. Each member field contains at most one owner key, since keys are distinct. So r(x) <= 64.
+2. **Mask slots independent of the hidden assignment.** Define merged tables: W_pt(x) = R(x) if x is an owner point
+   and H(x) otherwise; W_c(x, s) = W(x, s) for s < r(x), H(x) for s = r(x), and an extra fresh value for s > r(x).
+   For every fixed v these merged tables are uniform and independent (R, W and H are), so their law does not depend
+   on v and they can be sampled independently of V. In these terms:
+   - a top, chain or key call at x is answered by the owner's value there if x is the owner point of an **exposed**
+     coordinate, and by W_pt(x) otherwise. By fact 1, "x is the owner point of an exposed coordinate" depends only on
+     exposed values: it is not also the point of a hidden coordinate. (This is exactly where Good is used. Off Good, x
+     can be the point of an exposed and of a hidden coordinate, and the answer then depends on the hidden one: item 1.)
+     The owner's value at an exposed owner point is itself exposed, since f is upward closed, g downward closed, and a
+     key is exposed exactly when its key point is;
+   - an Hc call at x reads the slot (x, s_tau(x)), and s_tau(x) counts exposed keys only, so the slot read is a
+     function of x and of exposed values;
+   - intent and tree calls read tables that are independent of V.
+3. **The owner's terminal slot is unread until exposure.** The owner publishes c = H(X_o) = W_c(X_o, r(X_o)). By
+   fact 1, r(X_o) is the number of distinct members' keys of X_o, a function of the owner's choice of members, not of
+   hidden bits. At the record's creation every key of X_o is hidden (W1 and Lemma K(a)). A call reads the slot
+   (X_o, r(X_o)) only once s_tau(X_o) = r(X_o), that is once every key of X_o is exposed. (Off Good this fails: under AC
+   the slot index r(X_a) depends on whether b = a, which is item 2.)
+4. **Repeated owner inputs are memoized.** If the owner creates two records with identical inputs X_o, both commitments
+   are the value of one slot (the owner caches; H is a function). Distinct owner inputs are distinct slots. A repeat is
+   one slot, never two fresh values; an accidental equality between distinct owner inputs is impossible, since the
+   inputs are distinct strings.
+5. **Owner and validator choices read no hidden bits.** The owner's release times, records (members, intents, outpoints)
+   and, under AC, creation choices depend on the transcript, the stored commitments, its schedule and its coins. Its
+   other evaluations (chain walks, keys) reach the transcript only through releases, which expose, and commitments
+   (fact 3). Validators call the masked oracle.
+
+**The lazy run.** Sample the merged tables, the intent and tree tables and all coins at setup. Keep a partial table of
+drawn coordinates, initially the public ones. At each exposure, draw each newly exposed coordinate uniformly among the
+values not yet drawn. At each record creation, draw c uniformly and publish it; when the last key of X_o is exposed,
+write c into the slot (X_o, r(X_o)) (for a repeated X_o, the same c). At the end, draw the coordinates never exposed the
+same way. Answer every call by the formulas of fact 2.
+
+For each injective v, the G-run given V = v and the lazy run given that its draws produce v have the same joint law of
+transcript and state. By fact 2 the answers are the same functions of the merged tables and of exposed values; by
+fact 3, replacing the value of a slot that is unread at publication by an independent fresh value, written into the
+slot before its first read, preserves the law; facts 4 and 5 make the owner's and validators' behaviour the same
+functions in both runs. Induction over the steps of the run (calls, releases, record creations, block events) carries
+the equality of the joint laws. The lazy run's draws are a uniform sample without replacement in some order, so the
+table they produce is uniform on injective tables: the lazy run is the G-run conditioned on Good.
+
+In the lazy run, everything up to call k is a function of the merged tables, the coins, the published c values and the
+coordinates drawn so far, which are exactly the exposed ones. The coordinates not yet drawn are, by construction, a
+uniform sample without replacement from the values not drawn, independent of all of that. This is (ii), and (i)
+follows by Bayes' rule, since the prior on Good is uniform on injective tables. (iii) counts: |E(tau)| <= Z - 1 when
+at least one coordinate is hidden, and <= Z - 2 when two are. QED.
+
+Exhaustive checks (X1, X3, every assignment in a 5- or 6-value domain, adversary reading every point in every phase):
+on Good no group of assignments with equal exposed values gives two different view patterns; over all assignments the
+item-1 branch and key-alias branches do. Equal patterns mean equal laws of the whole oracle sequence, so the check holds
+for every quantum adversary on those toys, not only for the classical reader.
+
+### Corollary P (revision 3: Good-projected per-call mass). Status: proved.
+
+For every call k, mu_k^Good <= eps_S = 64 m 2^-n.
+
+*Proof.* By Lemma L, given Good and tau, call k's input register is independent of the hidden values, so
+mu_k^Good = sum_tau Pr[tau and Good] sum_x p_k(x | tau) Pr[x in S(t_k) | tau, Good]. Fix x. It is in S only if one of
+its value fields equals a hidden coordinate it can match:
+
+- top point (t' || sigma): the t_alpha of at most m addresses;
+- chain point (y, sigma, pos): the hidden value at that tweak of at most m addresses;
+- key point (sigma, e, f, g): the hidden component of the key point of at most m addresses;
+- well-formed Hc input: at most 64 member fields, each matching one of at most m hidden keys at its (sigma, e).
+
+So at most 64 m hidden coordinates, each uniform on at least N - Z + 1 values (Lemma L(iii)):
+Pr[x in S | tau, Good] <= 64 m / (N - Z + 1). Summing, mu_k^Good <= p_Good 64 m / (N - Z + 1) <= 64 m / N, because
+p_Good <= (N - Z + 1) / N. QED. (X3 checks Pr[Good and x in S] <= (matchable hidden coordinates) / N for every point and
+phase of its toy, exactly; the largest ratio is 5/324.)
+
+With Lemma H: sqrt(Pr_Aux[E and Good]) <= sqrt(Pr_G[E and Good]) + 2 Q sqrt(eps_S).
+
+### The round-6 counterexample against the masked run
+
+Before a is exposed, the call at (a, y, t) is answered W((a, y, t), 0) for every y. After a is exposed, s rises to 1 at
+every (a, y, t), so every column changes, each to a value independent of everything seen: W((a, b, t), 1) when y = b,
+H((a, y, t)) otherwise, a slot no earlier call read. No column is distinguished. T1 of `proof_e2_qrom.py` gives the
+exact figures (revision 2's joint mask: hit probability 7/12, 37/48, 175/256 against the bound 1/3 or 1/4; the counter
+mask: exactly the bound).
+
+## 4. Lemma S' (staged marked search, with segments and withdrawals). Status: proved from Zhandry's bound.
+
+`PROOF-E2.md` 5.3 with two extensions: several "segments" of independent answers before a point opens, and owner inputs
+**withdrawn** at or before their opening.
+
+*Setting.* A quantum experiment with Q oracle calls (some classical), randomness rho, and a uniform F: D -> {0,1}^l
+independent of rho. Hypotheses:
+
+- **S1' (revision 3, review item 9).** D is fixed by rho. Each x in D has an opening time t(x) and possibly a
+  withdrawal time w(x) <= t(x), both classical stopping times decided by rho and the transcript. **If w(x) = t(x), the
+  withdrawal is processed first**, so a withdrawn point is never open and not withdrawn. (Revision 2 required
+  w(x) < t(x); under AC the chosen leaf is withdrawn at creation, which is also its opening, section 9.4.)
+- **S2'.** No advice depends on F.
+- **S3'.** Before t(x), and from w(x) on, every answer at x and every other use of x is computed from rho (any number of
+  segment values). From t(x) on, if x is not withdrawn, calls at x are answered by F(x), and F(x) is used nowhere else.
+- **S4'.** T(x) has |T(x)| <= lambda 2^l (an integer), is computed at t(x) from the transcript and rho, and never
+  changes.
+- **S5'.** The experiment is unitaries and computational-basis steps, runnable coherently from rho with oracle access to
+  F at open points.
+
+*Claim.* The probability that some classical call at an open, non-withdrawn x returns F(x) in T(x) is at most
+8 (Q + 1)^2 lambda.
+
+*Proof.* Reduce to distinguishing b: D -> {0,1} with independent Bernoulli(lambda) values from b = 0, which has
+advantage at most 8 lambda q^2 with q calls (Zhandry 2012, Theorem 7.2 of the full version as the reviewer cites it;
+the marked-search form used by Hulsing, Rijneveld and Song, PKC 2016). The distinguisher samples rho and
+r1(x) uniform in [0, lambda 2^l), r2(x), r3(x). When x opens **and is not withdrawn**, it sets u_1(x) = element r2(x)
+of T(x) if r1(x) < |T(x)|, else element r3(x) of the complement, and u_0(x) = element r3(x) of the complement; it
+answers F_b(x) = u_{b(x)}(x). Each value has probability 2^-l given T(x), independently for each x, and T(x) is fixed
+before F_b(x) is used (S4'), so by induction over openings the run with F_b has the law of the run with F when b is
+Bernoulli(lambda). Unopened and withdrawn points, including points withdrawn at their opening time, never touch b
+(S3' and the ordering in S1'). With b = 0, u_0(x) is outside T(x), so the event never happens. The distinguisher
+outputs 1 when a classical call at an open, non-withdrawn x has b(x) = 1, which every success implies.
+
+**One call to b per call to F.** For a superposition call: (1) y ^= u_0(x); (2) a Hadamard transform on the l-bit
+response register turns XOR by b(x) d(x), d(x) = u_0(x) ^ u_1(x), into the phase (-1)^(b(x) (k . d(x))); (3) one
+standard call to b on an ancilla prepared in |+> or |-> according to k . d(x) produces that phase (phase kickback),
+then the ancilla returns to |0>; (4) undo the Hadamard transform. For unopened or withdrawn x, d(x) = 0. T4 of
+`proof_e2_qrom.py` verifies this on every basis input. The review accepted the construction. QED.
+
+## 5. Proof of Theorem 1-Q
+
+### 5.1 From the real run to the masked run
+
+Split BAD into BAD_fb (a spend through a leaf under the owner's B without a valid owner signature) and BAD_rest. In the
+real experiment Pr[BAD_fb] <= Adv_fb^Q (the forger samples E2's values itself; the fallback leaves' oracles are
+separate). Halt at setup on B_salt. By Lemma A,
+
+    Pr_real[BAD_rest and not Fork] <= Pr[not Good] + Pr[B_salt] + Pr[B_treeown] + Pr_Aux[E'' and Good],
+    E'' = BAD_rest and not Fork and not B_treeown,
+
+and E'' is decided by a final measurement of classical registers. By Lemma H and Corollary P,
+
+    Pr_Aux[E'' and Good] <= ( sqrt(Pr_G[E'' and Good]) + 2 Q sqrt(eps_S) )^2.
+
+It remains to show Pr_G[E'' and Good] <= eps_G.
+
+### 5.2 Five events in the G-run on Good, and their bounds
+
+Each bound below is for the event and Good. Lemma S' is applied to the G-run conditioned on Good: rho then carries V
+drawn uniformly from injective tables, and F = H on D is still uniform and independent of rho, since H is independent
+of V. A bound on the conditioned probability is also a bound on Pr[event and Good].
+
+- **(a) A classical call inside the hidden set.** Some classical call (a validator's, a relay's, or the call that the
+  convention attaches to each chain value the adversary outputs) has its input in S at its time. Its input is a
+  function of the transcript and of the state, independent of the hidden values given Good and the transcript
+  (Lemma L), so by Corollary P's computation **Pr <= Q eps_S = 64 m Q 2^-n**.
+- **(b) Chain second preimage.** A classical call at a non-owner chain point x = (y, sigma, pos) returns an owner chain
+  value at the next position for an address with salt sigma. Lemma S' with D = every non-owner point of Step_f and
+  Step_g (fixed by V under SP), t(x) = 0, no withdrawals, T(x) = the at most m owner values at the next position
+  (fixed from V, independent of H on D). Non-owner points are never in S, so the masked oracle is H there (S3').
+  **Pr <= 8 (Q + 1)^2 m 2^-n.** It matches a real attack: after a release, a Grover search for another preimage of the
+  released g at the next position (`PROOF-E2.md` 5.4).
+- **(c) Record search.** A classical call at a non-owner well-formed Hc input X, every owner key of which is exposed,
+  returns an element of T(X) (Lemma C of `PROOF-E2.md`; |T(X)| <= 64 N_e). Lemma S' with D = every well-formed Hc input
+  containing at least one owner key (fixed by V); rho = V, W(x, s) for s < r(x), and everything else; t(x) = the
+  exposure of the last owner key in x; each owner record input X_o withdrawn at the record's creation, before it opens
+  (W1 makes its keys hidden then), with c drawn from rho (fact 3 of Lemma L gives this the G-run's law on Good). S3':
+  before t(x) the G-run answers W(x, s), part of rho, afterwards H(x) = F(x). S4': T(X) is the union over X's owner
+  keys a of the commitments in V(tau_g(a)) at heights of a's epoch, fixed by tau_g(a) <= t(X) from a transcript in which
+  F(X) has not been used. **Pr <= 8 (Q + 1)^2 64 N_e 2^-320.**
+- **(d) Tree search (under SP).** A classical call at a non-owner tree-hash input returns an owner tree node value.
+  Lemma S' with D = every tree-hash input except the owner's (fixed at setup), t(x) = 0, T = the at most N_T' owner node
+  values (computed at setup from H at the owner's own inputs, outside D). **Pr <= 8 (Q + 1)^2 N_T' 2^-b.**
+- **(e) Intent collision.** Two distinct templates evaluated **classically** under HI (by the owner, a validator or a
+  relay) have equal intents. The G-run conditioned on Good, with HI as its only external oracle (everything else,
+  including V uniform on injective tables, simulated inefficiently), is a quantum algorithm making at most q = Q + N_I
+  calls to HI; when the event happens it outputs the two recorded templates. **Pr <= 216 (Q + N_I + 2)^3 2^-512.**
+
+**The constant 216 (revision 3: derivation and references).** The bound is Zhandry's quantum collision bound
+C (q + 2)^3 / N for a random function with N outputs. Its derivation, as the reviewer gives it (rounds 6 and 7):
+
+1. Zhandry, "Secure identity-based encryption in the quantum random oracle model" (CRYPTO 2012; Theorem 7.3 of the full
+   version, as the reviewer cites it; small-range distributions): a q-query algorithm distinguishes a random function
+   from a small-range function with r range points with advantage at most l(q) / r, where
+   l(q) = pi^2 (2q)^3 / 3 = (8 pi^2 / 3) q^3 = 26.32 q^3 < 27 q^3 (X8).
+2. Zhandry, "A note on the quantum collision and set equality problems" (Quantum Information and Computation 15, 2015):
+   a collision finder is turned into an algorithm of that kind by adding **two verification queries** (the oracle at
+   the two outputs), so q becomes q + 2, which gives C (q + 2)^3 / N with an explicit C built from l. The reviewer gave
+   C = 216 as a conservative explicit value.
+
+We checked step 1's arithmetic. We have **not** re-derived how step 2 turns the factor 27 into 216, so the constant is
+**cited, through the reviewer**, not proved here. Nothing depends on it: with any C <= 2^60 the intent term alone stays
+below one up to 2^150.67, and the D40 crossovers move by less than 0.01 (X8).
+
+The sum is eps_G.
+
+### 5.3 Case analysis in the G-run
+
+Assume, in the G-run, BAD_rest, not Fork, Good, not B_treeown, and none of (a) to (e). Take the BAD spend tx in `C_inf`
+at height s, spending owner coin op at address alpha, in a block created at tau_b. Its validators make classical calls
+at times tau_v > tau_b, and the adversary first output its witness at tau_w < tau_b.
+
+1. **Tree.** Walk the validator's tree evaluations down from the program. At each node the output equals an owner node
+   value. If the input differs from the owner's input at that node, it is either another owner input with that output
+   (B_treeown) or a non-owner input returning an owner value (d). So the opening is the owner's own: a leaf under B
+   (then the spend is BAD_fb) or the hash-path leaf with S_alpha and B_alpha. In format O the literal S equals S_alpha;
+   in formats D32 and D40 the reconstructed S' does. The salt and the anchors F, G are alpha's.
+2. **Chains.** Let y be the validator's f-walk from the witness value at position i up to F. If y_i != f_i, let j* be
+   the last position with y_{j*} != f_{j*}. The call at (y_{j*}, sigma, j*) returned f_{j*+1}. That point is a
+   non-owner point (event (b)); an exposed owner point of another address with this salt (two equal owner values at one
+   tweak: excluded by Good); or an unexposed owner point (a classical call in S: event (a)). So the f value is f_i, and
+   likewise the g value is g_{q(i,j)}.
+3. **Exposure.** By the convention, the adversary called Step at (f_i, sigma, i) and (g_{q(i,j)}, sigma, q(i,j)) at
+   tau_w. Outside (a) both points were exposed then, so (alpha, i, j) was computable at tau_w.
+4. **Key.** The validator's Hk call is at alpha's key point, exposed, so it returns kappa_{alpha,e}. The record input X
+   it computes (V7) contains (kappa_{alpha,e}, sigma_alpha, e, op) and I(tx). If some owner key in X is hidden at
+   tau_v, the validator's Hc call is in S: event (a). Otherwise the answer is H(X), or c if X is an owner input.
+5. **Case A: X is an owner record input X_o** with intent I_o. Then I(tx) = I_o.
+   - A1: (alpha, e) was released at a level >= j. Then (I_o, j) is authorised, and tx = tx_o(I_o, j) unless the
+     validator's template differs from the owner's stored one with the same intent: event (e). Not BAD.
+   - A2: otherwise. As in `PROOF-E2.md` 4.3 step 5, a release rho_2 of an epoch e_2 > e precedes tau_w, the spend's
+     height satisfies floor(s / P) = e + 1 <= e_2 in a block created after tau_2, and Lemma T(ii) with F1 gives
+     Fork(rho_2).
+6. **Case B: X is not an owner input.** Every owner key in X is exposed at tau_v and X contains alpha's key, so X is in
+   D_c, open and not withdrawn, and the answer is H(X). rho_g(alpha, e) exists by step 3 and Lemma K(a).
+   - B1: `C_inf` and V(tau_g) agree at h_r. Then H(X) is a commitment of V(tau_g) at a height of epoch e, in T(X), and
+     the validator's classical call is event (c).
+   - B2: they differ at h_r. That is Fork(rho_g).
+
+Every case contradicts the assumption. So Pr_G[E'' and Good] <= eps_G, and the theorem follows from 5.1. The only
+releases used are rho_2 (A2) and rho_g (B2), both at alpha, so Fork may be replaced by Fork_alpha for coins of alpha.
+The case analysis is classical and the same as in `PROOF-E2.md` 4.3. Nothing rewinds the adversary, measures its state
+or extracts from it.
+
+## 6. The 128-bit target
+
+**Per-query criterion (revision 3, review item 10).** At a stated population budget, with B(Q) the whole bound of
+Theorem 1-Q or 1-Q' (constants included, Adv_fb^Q excluded as a parameter), "128 bits met" means
+
+    B(Q) / Q <= 2^-128   for every Q with 1 <= Q <= 2^128.
+
+At Q = 1 this requires every constant to be at most about 2^-128; at Q = 2^128 it requires B(2^128) <= 1. X7 evaluates
+max log2(B(Q) / Q) on a grid of step 1/64 in log2 Q over [0, 128]: on every row the maximum is at an endpoint, Q = 1
+(when a constant dominates, e.g. B_salt = 2^-137 at budget II) or Q = 2^128. The bound limits success probability for a
+given number of oracle calls; it is not a lower bound on the cost of every attack.
+
+| Deployment (all n_v = 40 unless stated) | crossover of the displayed bound, budget I / II | bound at Q = 2^128 | max log2(B(Q)/Q), I / II | verdict |
+|---|---|---|---|---|
+| E2's own terms, SP | 2^145.57 / 2^145.57 | 2^-35.15 | -161.0 / -137.0 | met |
+| E2's own terms, AC, two chains | 2^145.53 / 2^145.53 | 2^-35.06 | -161.0 / -137.0 | met |
+| E2's own terms, AC, one chain | 2^142.78 / 2^138.985 | 2^-29.55 / 2^-21.97 | -157.6 / -137.0 | met |
+| D40 (b = 320), SP | 2^140.4993 / 2^136.5000 | 2^-24.9986 / 2^-17.0000 | -153.0 / -137.0 | met for this theorem's terms |
+| D40, AC, two chains | 2^140.4980 / 2^136.4999 | 2^-24.9959 / 2^-16.9998 | -153.0 / -137.0 | met for this theorem's terms |
+| **D40, AC, one chain (low-cost row)** | **2^140.2646 / 2^136.2652** | **2^-24.5292 / 2^-16.5303** | -152.5 / -137.0 | met for this theorem's terms |
+| Formats O, D32 (b = 256), any model | 2^108.50 / 2^104.50 | above 1 | -89.0 / -81.0 | not met |
+| n_v = 32, any model or format | at most 2^123.27 | above 1 | -118.5 or above | not met |
+
+- **n_v = 32: not met.** E2's own terms reach one at 2^123.27 (SP), 2^118.49 (AC, two chains), 2^111.00 / 2^107.00
+  (AC, one chain), set by the hiding and chain terms; under AC the constant Pr[not Good'] is also above 2^-128
+  (2^-125 / 2^-109). No bound of this shape reaches 2^128 with 256-bit hidden values.
+- **n_v = 40, E2's own terms: met** under SP and AC. The record term sets the two-chain crossover; the candidate-leaf
+  mass N_A 2^-n sets the one-chain one.
+- **The tree term:** formats O and D32 (b = 256) fail at 2^108.50 / 2^104.50, inherited from the output type, and a
+  real multi-target search matches it (`PROOF-E2.md` 5.5). Format D40 (b = 320) meets the criterion for every term of
+  this theorem, under SP and under AC, with one or two chains.
+- **End to end: not established.** Adv_fb^Q for post-quantum leaves under a 40-byte tree is not specified or analysed;
+  the wallet seed's multi-target search (about 2^112 at 2^32 wallets) is excluded (W6); Fork is excluded and not
+  bounded; format D needs a new witness version; the B_salt figure rests on a salt-generation assumption (review item 8);
+  this revision is unchecked.
+- **Lemma S' simulated naively** (two calls to b per call): E2's own terms (SP, n_v = 40) reach one at 2^144.58
+  instead of 2^145.57, still above 2^128 (`proof_e2_qrom.out` B).
+
+## 7. Optional design changes (not adopted)
+
+### 7.1 The whole of B as the salt
+
+If sigma is the whole of B (32 bytes in formats O and D32, 40 in D40) instead of its first 16 bytes: two addresses
+with the same salt have the same B, which is B_treeown, so m = 1 and B_salt disappears (with it the salt-generation
+assumption of review item 8). E2's own terms at Q = 2^64 become 2^-163.2 at both budgets (`proof_e2_qrom.out` B).
+Nothing changes on chain; at n_v = 40 with a 40-byte salt the chain step absorbs 90 bytes and the key 131 bytes, both
+below SHAKE256's 136-byte rate. At n_v = 32 it does not fit one SHA-256 compression.
+
+### 7.2 Whole-B salt plus an explicit epoch index (the reviewer's suggestion). Status: sketch.
+
+**The change.** Use the whole-B salt and add the relative index i = e - e_0 (2 bytes, i < 1,024) to the key input and
+to every record member field:
+
+    kappa_{alpha,i} = SH("SE2/key", B || le24(e_0 + i) || le16(i) || f_i || g_{q(i,0)}, n_v)
+    member field    = kappa || B || le24(e) || le16(e - e_0) || op
+
+No witness bytes: validators know e (from the height) and e_0 (from S), so they compute i. At D40 with two chains the key
+input is 1 + 7 + 40 + 3 + 2 + 40 + 40 = 133 bytes, still one Keccak-f call; a member field is 121 bytes instead of 95.
+
+**What it removes, if proved.**
+- **The injectivity event.** Outside B-root collisions every owner tweak names one coordinate: a chain tweak
+  (B, pos) one chain value, a key point (B, e', i, f, g) one candidate identity, a member field (kappa, B, e', i) at most
+  one identity, whatever the values. Equal values at different tweaks can no longer alias, so revision 2's unconditional
+  Lemma L and L' arguments would become valid on every branch, and Lemma A would hold exactly given distinct B roots.
+  X9 checks this on both toys: over **all** assignments (no Good event), the reviewer's AC counterexample and the SP toy
+  with one address per tweak leak in no group, and r <= 1 per field.
+- **The factor L** in eps_S' (a field contains at most one identity) and the factor m (one address per salt):
+  eps_S' = max(64 2^-n, N_A 2^-2n) with two chains, max(64 2^-n, N_A 2^-n) with one.
+- **The constants** Pr[not Good'] (J^2 2^-(n+1)) and Pr[B_salt].
+
+**What it does not change.** The headline figures. D40 two chains stays at 2^140.50 / 2^136.50 (the tree term
+dominates) and D40 one chain at 2^140.26 / 2^136.27, because the one-chain loss comes from the candidate-leaf mass
+N_A 2^-n, not from L. n_v = 32 stays below 2^128 (2^123.77 with two chains). X7 (d) prints every row. Its value is a
+simpler and more robust proof, not a better number. (Putting B into the leaf hash of format D would remove the factor
+N_A from the leaf mass; that is a further change, not analysed.)
+
+**What would need proving before adoption.**
+1. The specification: key input, member-field layout, the new well-formed record lengths (member n_v + 40 + 3 + 2 + 36
+   bytes), V7 computing i, and the hash-block budgets for every format.
+2. Lemma A without Good, given distinct B roots (a tree event, already inside B_treeown).
+3. Lemma L and L' on every branch, Corollaries P and P' with m = 1 and no L.
+4. Lemma D still needs disjoint candidate-leaf sets, i.e. distinct (F, G) or G prefixes: a small value event,
+   N_A^2 2^-(n+1), unless the leaf hash also takes B.
+5. The classical theorem's counterpart in `PROOF-E2.md`.
+
+Until then the main construction and every statement above stay as in sections 0 to 6.
+
+## 8. Relation to the classical proof
+
+This file does not use the classical lazy experiment G' of `PROOF-E2.md` 4.1, its Fact G or its event B_pre.
+(Revision 2's sentence "B_pre is paid once and runs after it are discarded" described G' loosely, and the reviewer
+noted that `PROOF-E2.md` 4.1 does not define a discarding step; it is deleted here.) The reviewer's item 4 refutes
+the unconditional Fact G of the classical proof with a two-query example; its repair belongs to `PROOF-E2.md`. A
+classical adversary is a special case of the quantum one, so Theorem 1-Q also bounds classical attacks, in its
+quadratic form and independently of Fact G.
+
+## 9. Theorem 1-Q': addresses created adaptively (assumption AC)
+
+Status: proved in this draft (revision 3 repairs Lemma L' and Lemma D); unchecked.
+
+### 9.1 What changes
+
+Under AC the chain tops and chain values depend only on (t_alpha, sigma_alpha, Lambda_alpha), fixed at setup, so they
+are programmed at setup as in Lemma A. Three owner objects are fixed only at creation: the epoch keys (the key point
+holds le24(e_0 + i)), the leaf script S_alpha (it holds e_0 and pcode), and the root. Programming any of them at
+creation would not be sound: an earlier superposition call may already have touched the point that the owner then
+chooses. The proof programs nothing after setup: it masks, from setup, every point the owner might later choose.
+
+### 9.2 Candidates and the event Good'
+
+- **Candidate keys.** For an address alpha, an absolute epoch e' < 2^24 and an index i < L with i <= e', the
+  **candidate key point** is (sigma_alpha || le24(e') || f_i || g_{q(i,0)}) (one chain: without f_i), and
+  (alpha, e', i) is a **candidate identity**, with output U(alpha, e', i). After creation the key of (alpha, e) is the
+  output of the identity (alpha, e, e - e_0); the other identities are never used by the owner.
+- **The table and Good' (revision 3, review item 2).** V lists t_alpha, the chain values and **every candidate output**
+  U(alpha, e', i): J coordinates, J <= N_A 2^24 L + N_A K. Good' is the event that V is injective. Revision 2 required
+  distinct chain values only, and the reviewer's counterexample (section 1.3) lives exactly on the branch it left out:
+  b = U(alpha, e', L - 1) equal to the chosen a = U(alpha, e', L - 2). Bound: Pr[not Good'] < J^2 2^-(n+1); at
+  n_v = 40, J < 2^66.0 (budget I) and < 2^74.0 (budget II), so Pr[not Good'] < 2^-189 and < 2^-173 (X6, the reviewer's
+  figures). At n_v = 32 it is 2^-125 and 2^-109.
+- **Aux' and Lemma A' (status: proved).** As Aux, with H* reprogrammed at every candidate key point to its output (off
+  Good', ties by the fixed order of section 3). The real experiment and Aux' give the same probability to every event and
+  Good': on an injective table the programmed points are pairwise distinct (they differ in e', or in i and hence in f_i
+  or g_{q(i,0)}), every programmed point is fixed at setup by (t_alpha, sigma_alpha, Lambda_alpha), and both experiments
+  are uniform among the functions with those values at those points.
+- **Exposure of an identity.** (alpha, e', i) is exposed when its key point is, that is when f_i and g_{q(i,0)} are
+  computable (one chain: g_{q(i,0)}); otherwise hidden. A member field (kappa', sigma', e') **contains** (alpha, e', i)
+  if kappa' = U(alpha, e', i) and sigma' = sigma_alpha. r(x) counts the identities contained in x, s_tau(x) those exposed.
+- **Counter range (review item 3).** Off Good' a field can contain up to m L identities (all those of the at most m
+  addresses with its salt at its epoch, one per index), so r(x) <= r_max = 64 m L = 130,944 on every branch outside
+  B_salt, and W(x, s) is sampled for s < r_max. On Good' a field contains at most one identity and r(x) <= 64. X4 shows
+  both on the toy (r = 2 off Good', 1 on it).
+- **Candidate leaf inputs.** Those of alpha, C_alpha, are the leaf inputs with leaf version 0xC6 and a script of
+  2 n_v + 4 bytes beginning with F_alpha || G_alpha (one chain: n_v + 4 bytes beginning with G_alpha). The chosen one is
+  c*_alpha = (0xC6, S_alpha). F_alpha and G_alpha are exposed at alpha's creation.
+
+### 9.3 The masked run under AC
+
+The hidden set S'(tau): the unexposed top and chain points; every unexposed candidate key point; every well-formed Hc
+input that contains a hidden identity; every candidate leaf input of an address not yet created. The masked oracle
+answers R at a point that belongs to the first, second or fourth kind for **at least one** coordinate or address (the
+rule on every branch); W(x, s_tau(x)) or H(x) on Hc as in section 3, with the counter over identities; and H* elsewhere
+(on the tree oracle that is H, including the candidate leaf inputs of created addresses that are not candidates of an
+uncreated one). Outside S'(tau) it equals H*; S'(tau) is a function of V, the setup, the creation record and the
+exposure record, so H1 to H3 hold, and Lemma H holds in its Good'-projected form.
+
+**Lemma L' (revision 3: conditional exchangeability on Good'). Status: proved.** The statement of Lemma L holds with
+Good' in place of Good, "owner values" meaning t_alpha, the chain values and every U(alpha, e', i), and Z = J.
+
+*Withdrawn statement (revision 2):* the same without Good'. False (section 1.3, item 2; X2).
+
+*Proof.* That of Lemma L, with these additions to its five facts.
+- **Fact 1 on Good'.** Each key point is the candidate point of at most one identity (distinct chain values), and each
+  member field contains at most one identity (distinct outputs U). The candidate leaf sets C_alpha are pairwise
+  disjoint (their prefixes F_alpha || G_alpha, or G_alpha, are distinct).
+- **Fact 2.** The merged tables also hold R at candidate key points and at candidate leaf inputs of uncreated
+  addresses. Membership in C_alpha depends on F_alpha and G_alpha, hidden before creation, but for every fixed table the
+  merged tree table is uniform. A tree call at x is answered from the tree table if x is in C_alpha of a created address
+  (a test on exposed values; on Good' x is then in no other C_beta), and from the merged table otherwise. A release
+  changes exactly the answers of inputs that contain an identity it exposes; a creation changes exactly the answers on
+  C_alpha. Both are functions of values exposed at that moment.
+- **Fact 3 on Good'.** X_o's fields contain exactly its chosen identities, so r(X_o) is a function of the owner's
+  choices, and its terminal slot is unread until every chosen identity of X_o is exposed. This is the step that fails
+  in the reviewer's counterexample off Good': there r(X_a) is 2 or 1 according to whether b = a.
+- **Fact 5.** The owner's creation choices read no hidden bits (AC).
+
+The lazy run draws, at each release, every newly exposed identity output and chain value without replacement, and at
+each creation F_alpha and G_alpha. QED. X2 checks the reviewer's counterexample exhaustively: over all assignments
+every phase-1 group leaks (1,296 of 1,296) and a mismatch at X_a implies b = a with posterior exactly 1; on Good' no
+group leaks (0 of 360).
+
+**Corollary P' (Good'-projected per-call mass). Status: proved.** For every call, mu_k^Good' <= eps_S'.
+Each hidden coordinate is uniform on at least N - J + 1 values given the transcript and Good' (Lemma L'(iii)), and
+p_Good' <= (N - J + 1) / N, so a point that can match c hidden coordinates has projected mass at most c / N:
+- top point: m / N; chain point: m / N (one f chain and one g chain per address, Lambda fixed at setup);
+- key point (sigma, e', f, g): two chains, at most m (1 + L / N) / N (if f is an exposed f_i, the index is fixed and one
+  hidden g remains; otherwise both components must match hidden values, at most L pairs per address, each of projected
+  mass 1 / N^2); one chain, at most m L / N (one hidden g_{i+1} per index);
+- well-formed Hc input: at most 64 fields, each matching at most m L hidden identities: 64 m L / N;
+- tree input: in S' only if it is in C_alpha of an uncreated alpha. Two chains: its prefix must equal two hidden
+  coordinates (F_alpha, G_alpha), jointly uniform on at least (N - J + 2)(N - J + 1) pairs, and
+  p_Good' <= (N - J + 1)(N - J + 2) / N^2, so 1 / N^2 per address and N_A / N^2 in all. One chain: N_A / N.
+
+So eps_S' = max(64 m L 2^-n, N_A 2^-2n) with two chains and max(64 m L 2^-n, N_A 2^-n) with one, as in revision 2.
+
+### 9.4 Events and the tree step
+
+Events (a), (b), (c) and (e) are those of 5.2 on Good', with three changes: (a) is Q eps_S'; in (b), D is still fixed by
+V at setup; in (c), D is the well-formed Hc inputs containing at least one identity, the opening time of x is the
+exposure of the last identity in x (some never open), owner record inputs are withdrawn at the record's creation, and
+T(X) is the union, over the fields of X that contain a **chosen** identity, of the commitments in V(tau_g) at heights of
+that epoch (|T(X)| <= 64 N_e).
+
+**Lemma D (revision 3: the chosen leaf value can be drawn at setup; collision-aware). Status: proved on Good', under
+D1 to D5.** The reviewer accepted Lemma D under explicit disjointness conditions and asked for a collision-aware
+statement. The conditions:
+
+- **D1 (disjoint candidate sets).** On Good' the sets C_alpha are pairwise disjoint (distinct prefixes). Off Good' they
+  can overlap, and the lemma is not claimed there (Pr[not Good'] is paid once).
+- **D2 (no owner read before creation).** Before alpha's creation the owner's tree evaluations are the generation of
+  the subtrees B (post-quantum leaf versions 0xC8 and 0xC4, and branches) and the leaves and roots of addresses already
+  created. By D1 and D5 none of them is in C_alpha. X5 shows why D1 is needed: with equal prefixes, the root computation
+  of the first address created reads the second address's candidate slot.
+- **D3 (creation choices read no hidden value).** Assumption AC.
+- **D4 (slots masked until creation).** Every call before alpha's creation is answered R on C_alpha.
+- **D5 (domain separation).** Leaf and branch inputs are different domains (TapLeaf and TapBranch tags in formats O and
+  D32; Leaf40 and Branch40 in D40), and leaf version 0xC6 differs from the post-quantum leaf versions. So no branch input
+  and no leaf under any B is in any C_alpha.
+
+*Statement.* In the AC masked run on Good', at alpha's creation the tree values on C_alpha are uniform and independent
+of everything before: the transcript, the quantum state, V, the rest of the tree table and the leaf values of addresses
+created earlier. Hence the run has the same law, on Good', as the run in which every l_alpha is drawn uniformly and
+independently at setup and the tree oracle answers l_alpha at c*_alpha from alpha's creation on.
+
+*Proof.* By D4 and D2 no call and no owner evaluation reads the tree table on C_alpha before alpha's creation; by D1 no
+earlier creation unmasks a point of C_alpha; by D3 the owner's choice of c*_alpha in C_alpha reads no hidden value. So
+the table on C_alpha is a set of unread uniform slots, independent of everything read before, and deferred decisions
+(as in Lemma L) allow drawing l_alpha at setup. QED. (R5 of `proof_e2_r4.py` and X5 of `proof_e2_qrom3.py`.)
+
+*Collisions.* Lemma D does not exclude equalities between owner tree values. In the run of Lemma D every owner tree value
+is either the oracle at a distinct owner input fixed at setup (subtree nodes, generated adaptively with discarded
+candidates counted, and roots over (l_alpha, B_alpha)) or a setup-drawn l_alpha; the chosen leaf inputs are distinct
+from each other (D1) and from every other owner input (D5). The event (f) B_treeown, two distinct owner tree inputs with
+equal outputs, is therefore a birthday event over at most N_T' uniform values: **Pr <= N_T'^2 2^-(b+1)**, part of eps_G'.
+
+- **(d) Tree search under AC.** Lemma S' in the run of Lemma D, with D = every tree input except the owner's setup inputs
+  (the subtrees B and the roots), F = H on D. A candidate leaf input of alpha opens at alpha's creation; c*_alpha is
+  withdrawn at that same moment, withdrawal first (S1' with w = t, review item 9), and answers l_alpha, part of rho,
+  from then on. Every other point of D opens at time 0. T = the owner tree values, all fixed at setup, at most N_T' of
+  them. **Pr <= 8 (Q + 1)^2 N_T' 2^-b**, the same term as under SP.
+
+### 9.5 Proof of Theorem 1-Q'
+
+As 5.1 with Aux' and Lemma A': Pr_real[BAD_rest and not Fork] <= Pr[not Good'] + Pr[B_salt] + Pr_Aux'[E'' and Good'],
+E'' = BAD_rest and not Fork. Lemma H (Good'-projected) with Corollary P' gives
+Pr_Aux'[E'' and Good'] <= ( sqrt(Pr_G[E'' and Good']) + 2 Q sqrt(eps_S') )^2, and Pr_G[E'' and Good'] <= eps_G' by the
+case analysis of 5.3 with these changes:
+- Step 1 (tree), in the run of Lemma D: the validator's leaf evaluation, if not at (0xC6, S_alpha), is at a candidate
+  leaf input of an uncreated address (a call in S', event (a)), at another open point of D returning an owner value
+  (event (d)), or at another owner input with an equal value (event (f)). Branch evaluations are as in 5.3.
+- Step 2 (chains): "excluded by Good" becomes "excluded by Good'".
+- Step 4 (key): the validator's Hk call is at the chosen candidate key point of (alpha, e), exposed, and returns alpha's
+  key; if X contains a hidden identity at tau_v, the validator's Hc call is in S' (event (a)).
+- Steps 3, 5 and 6 are unchanged.
+
+So Pr[BAD and not Fork] <= ( sqrt(eps_G') + 2 Q sqrt(eps_S') )^2 + Adv_fb^Q + Pr[B_salt] + Pr[not Good']. QED.
+
+### 9.6 Not covered by AC
+
+- **Lambda chosen at creation.** The two possible g chains share their top value, so the unused chain can never be
+  handed out and both must stay masked. We expect a factor at most 2 on the g-point and key-point masses; not written.
+- **Address secrets or subtrees chosen after the first call** (a wallet that is not deterministic): not covered.
+
+## 10. What is not covered
+
+- **Fork** is excluded, as in `PROOF-E2.md`; its probability is not bounded. Neither is the price of an eclipse.
+- **Adv_fb^Q** is a parameter. For format D40 its leaves are not specified.
+- **Seed guessing** (W6) is excluded; it is about 2^112 at 2^32 wallets with 256-bit seeds.
+- **Salt generation** (review item 8): the bound N_A^3 2^-257 on B_salt assumes uniform independent accepted salts. If
+  the owner may choose, regenerate or discard candidates and the bound must be taken over N_T' = 2^44 candidates, it is
+  2^-125, which fails the per-query criterion at Q = 1. Fixing the policy is `PROOF-E2.md`'s task; section 7.1 removes
+  the event.
+- **Cited, not re-derived here:** Zhandry's Bernoulli bound 8 lambda q^2 (CRYPTO 2012, Theorem 7.2 of the full version
+  as the reviewer cites it); Zhandry's collision bound with the constant 216 (section 5.2: step 1's arithmetic checked,
+  step 2 not re-derived); Lemma H's per-omega core, from `PROOF-E2.md` 5.2.
+- **Other review items.** Items 4 to 8 of round 7 (classical Fact G, coupling of repeated owner evaluations in the
+  classical experiment, liveness L5, the broadcast tip, salt distribution) concern `PROOF-E2.md`.
+- **Checking.** Revision 1 (SP) was checked by one AI agent (`PROOF-E2-CHECK3.md`); revision 2 by the external reviewer
+  of round 7. Revision 3 has been checked by no one. No human has checked any of it.
+
+## 11. Checks run
+
+All rerun for revision 3 with `python3 -I`, standard library only.
+
+| Script | Result |
+|---|---|
+| `proof_e2_qrom3.py` (new) | 26 of 26; output `proof_e2_qrom3.out`; about 18 s |
+| `proof_e2_qrom.py` | 13 of 13; output byte-identical to `proof_e2_qrom.out` |
+| `proof_e2_r4.py` | 14 of 14; output byte-identical to `proof_e2_r4.out` |
+| `proof_e2_r3.py` | all checks pass; output byte-identical to `proof_e2_r3.out` |
+| `proof_e2_check3.py` | 12 of 12; output byte-identical to `proof_e2_check3.out` |
+| `proof_e2_check.py` | 5 of 5; output byte-identical to `proof_e2_check.out` |
+| `proof_e2_bounds.py` | all conditions hold; output byte-identical to `proof_e2_bounds.out` |
+| `proof_e2_sim.py`, `proof_e2_lemmas.py` | all checks pass |
+
+`proof_e2_qrom3.py`:
+
+- **X1** (item 1). Shared salt and chain position, 5-value domain, every assignment. All assignments: 125 of 125 groups
+  leak, and an answer different from F_A implies z = x (posterior 1). Good: 0 of 60.
+- **X2** (item 2). The reviewer's AC counterexample (single chain, Lambda = 1, L = 2, e_0 = 1), 6-value domain, every
+  assignment of (g_0, g_1, g_2, U(0,0), U(1,0), U(1,1)), chain, key and record points, the owner commitment, two phases.
+  All assignments: phase 1 leaks in 1,296 of 1,296 groups, and G_c(X_a) != c implies b = a (posterior 1). Good': 0 of
+  360. Revision 2's R4 toy: 0 leaking groups over permutations (what it tested), 4 over all assignments.
+- **X3** (Lemma L, SP, m = 2). Two addresses sharing a salt, keys in one (sigma, e) slot, a two-key owner commitment,
+  three phases. All assignments: 1,296 of 1,296 groups leak in phase 1. Good: 0 in every phase. Good-projected mass of
+  every point at most (matchable hidden coordinates) / N, exactly.
+- **X4** (item 3). Largest r(x): 2 off Good', 1 on it, in the X2 toy; deployment ranges 128 (SP) and 130,944 (AC).
+- **X5** (Lemma D). Two addresses created in turn: on Good' alpha's candidate slots are unread before its creation; off
+  Good' the first address's root computation reads them.
+- **X6.** p_Good / (N - Z + 1) <= 1 / N and the two-coordinate form, exactly for N <= 12; Z, J and Pr[not Good] at both
+  budgets and value profiles.
+- **X7.** (a) The reviewer's round-7 table reproduced to four decimals. (b, c) Every revision-3 row, crossovers and the
+  per-query criterion. (d) The optional variant's figures, if proved.
+- **X8.** pi^2 (2q)^3 / 3 < 27 q^3; every D40 crossover moves by < 0.01 with C = 2^60 in place of 216.
+- **X9.** The optional variant on the X2 and X3 toys: no leak over all assignments.
+
+The toys are exact for their sizes (no sampling), and equal patterns imply equal laws of the whole oracle sequence, so
+they cover every adversary on those toys. They do not prove Lemmas L, L', D, H or S' in general; the proofs are the
+prose above.
+
+## 12. Prior work and credit
+
+- **The external reviewer.** Round 6 (`REVIEW-R6.md`): the counterexample to Claim Q2.1, the hypotheses H1 to H3 and S1
+  to S5, the unconditioned coupling, the explicit constant 216, the one-call construction's existence. Round 7
+  (`REVIEW-R7.md`): the counterexample to revision 2's Lemma L (item 1), the counterexample to Lemma L' (item 2), the
+  counter-range point (item 3), the S1' equality case (item 9), the disjointness conditions D1 to D5 for Lemma D, the
+  derivation path of 216, the corrected low-cost row and the per-query criterion (item 10), the Good-projected hybrid
+  with p_Good = (N)_Z / N^Z and the bound J, and the whole-B salt with explicit index (section 7.2). The repair in this
+  revision follows the reviewer's outline; the write-up and the toys are ours.
+- **Hybrid and one-way to hiding:** Bennett, Bernstein, Brassard and Vazirani (1997); Unruh (2014, J. ACM 2015);
+  Ambainis, Hamburg and Unruh (CRYPTO 2019).
+- **Marked search, small-range distributions and collisions:** Zhandry, "Secure identity-based encryption in the
+  quantum random oracle model" (CRYPTO 2012; full version Theorems 7.2 and 7.3 as the reviewer cites them); Hulsing,
+  Rijneveld and Song (PKC 2016); Zhandry, "A note on the quantum collision and set equality problems" (Quantum
+  Information and Computation 15, 2015).
+- **The alternative route, not used:** Zhandry (CRYPTO 2019), the compressed oracle; Chung, Fehr, Huang and Liao (2021).
+- **Phase kickback:** Cleve, Ekert, Macchiavello and Mosca (1998).
+- **Game playing, lazy sampling, deferred decisions, sampling without replacement:** Bellare and Rogaway (EUROCRYPT
+  2006); the principle of deferred decisions (for example Motwani and Raghavan, Randomized Algorithms, 1995).
+- **The per-key counter mask** is a direct use of lazy sampling; we have not traced a published source for this exact
+  form and claim nothing for it beyond its use here.
+- **Project sources:** `PROOF-E2.md` (revision 4); `PROOF-E2-QROM-r2.md` (revision 2 of this file); `PROOF-E2-CHECK.md`
+  and `PROOF-E2-CHECK3.md` (AI checkers).
+
+## 13. Revision 2: the check-3 findings that concern this file (kept)
+
+| Check-3 finding | What was done |
+|---|---|
+| 2 (error): record inputs can have 255 member fields | Fixed: member fields only for well-formed inputs (sections 2, 3, Corollary P, 5.2 (c)). |
+| 3 (gap): the theorem needs SP | Fixed: SP named everywhere; Theorem 1-Q' under AC in section 9 (repaired again in revision 3). |
+| 5 (unclear): one wrong sentence in section 3 | Fixed. |
+| 6 (unclear): intent event and the constant 216 | Event over classically evaluated templates; constant now derived as far as section 5.2 says (revision 3). |
+| 9 (unclear): what "met" means | Fixed; replaced in revision 3 by the per-query criterion over 1 <= Q <= 2^128. |
+| 10 (c): "A1" used for two things | Fixed: SP. |
+
+## 14. Revision 3: the round-7 review (`REVIEW-R7.md`), quantum items
+
+| Review item | What was done | Status |
+|---|---|---|
+| 1 (blocking): SP Lemma L claims unconditional independence | Statement withdrawn, kept and marked false. Event Good = injective owner-value table defined (section 2). Masked run defined on every branch, with a tie rule for shared owner points (section 3). New Lemma L: conditional exchangeability on Good, proved by the reviewer's induction (distinct values, mask slots independent of the hidden assignment, terminal slot unread until exposure, memoized owner inputs, owner choices reading no hidden bits) and a lazy run sampling without replacement. Lemma H applied to the Good-projected experiment; Corollary P gives mu_k^Good <= p_Good 64 m / (N - Z + 1) <= 64 m / N. Example reproduced (X1). | proved (unchecked) |
+| 2 (blocking): AC Lemma L' counterexample | Counterexample written out (section 1.3) and reproduced exhaustively (X2, posterior exactly 1). Every candidate output put in the injective table (Good', section 9.2); J <= N_A 2^24 L + N_A K; Pr[not Good'] < 2^-189 (budget I), < 2^-173 (budget II) at n_v = 40, 2^-125 / 2^-109 at n_v = 32. Lemma L' and Corollary P' re-proved on Good'; on Good' no group of the toy leaks. Explained why R4, T2 and C4 missed it (injective assignments only). | proved (unchecked) |
+| 3: counters can exceed 64 under AC | Both: the range is defined on every branch (r_max = 64 m under SP, 64 m L = 130,944 under AC, W sampled for every s < r_max), and on Good / Good' r <= 64 (X4). | done |
+| 9: S1' requires w < t | S1' now allows w <= t with the withdrawal processed first at equality; the distinguisher assigns u(x) only to opened, non-withdrawn points (section 4). Used by (d) under AC. | done |
+| Lemma D: explicit disjointness, collision-aware | Conditions D1 to D5 stated and used; statement restricted to Good'; tree-value collisions left to event (f) and bounded in the run of Lemma D; X5 shows the failure when prefixes collide. | proved on Good' (unchecked) |
+| Constant 216 | Derivation added (Zhandry 2012 Thm 7.3: pi^2 (2q)^3 / 3 < 27 q^3; Zhandry 2015 reduction with two verification queries: (q + 2)^3), with references; the step from 27 to 216 is cited through the reviewer, not re-derived; robustness to C <= 2^60 checked (X8). | cited |
+| 10: low-cost headline inherits two-chain numbers | Headline now uses the AC single-chain row: 2^140.2646 / 2^136.2652, bound at 2^128 2^-24.5292 / 2^-16.5303. The reviewer's whole table is reproduced to four decimals by script (X7 (a)). Every figure labelled "crossover of the displayed upper bound". Per-query criterion defined over 1 <= Q <= 2^128 with B(Q) / Q and evaluated per row (section 6). | done |
+| Suggested simplification (whole-B salt, explicit index) | Written as an optional variant (section 7.2): it removes the injectivity event, the factor L, the factor m and two constants, but not the single-chain leaf mass, so no headline figure improves; toys X9 support it; five items listed that need proving. Not the main construction. | sketch |
+| 4 to 8 (classical Fact G, coupling, liveness, broadcast tip, salt distribution) | Not in this file (`PROOF-E2.md`). Section 8 deletes revision 2's loose sentence about B_pre; section 10 states the salt assumption this file depends on. | not here |
+
+Small corrections: revision 2's AC one-chain n_v = 32 budget-I figure 2^110.94 is 2^111.00 (its own script); its
+note that the AC n_v = 40 rows were "constants <= 2^-137" now names the AC constant Pr[not Good'] separately.
+Nothing in the round-7 review was disputed.

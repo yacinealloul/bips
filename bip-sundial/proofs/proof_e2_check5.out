@@ -1,0 +1,76 @@
+C1  round-8 item 1: AC candidate key points, exhaustive toy written independently
+    N = 9, L = 2, release at i0 = 1: max conditional mass 1/5 (bound 7/20, coarse 1/2); per case: f exposed 0, g exposed 1/5, neither 0
+  PASS  N = 9, L = 2, i0 = 1: every candidate key point within m(1 + L/N)/N and m L/N (conditional form)
+  PASS  N = 9, L = 2, i0 = 1: the case revision 4 omitted (f hidden, g exposed) has positive mass
+    N = 9, L = 2, release at i0 = None: max conditional mass 1/7 (bound 7/20, coarse 1/2); per case: f exposed 0, g exposed 1/7, neither 1/42
+  PASS  N = 9, L = 2, i0 = None: every candidate key point within m(1 + L/N)/N and m L/N (conditional form)
+    N = 10, L = 3, release at i0 = 2: max conditional mass 1/5 (bound 7/12, coarse 1); per case: f exposed 0, g exposed 1/5, neither 0
+  PASS  N = 10, L = 3, i0 = 2: every candidate key point within m(1 + L/N)/N and m L/N (conditional form)
+  PASS  N = 10, L = 3, i0 = 2: the case revision 4 omitted (f hidden, g exposed) has positive mass
+    N = 10, L = 3, release at i0 = 1: max conditional mass 1/5 (bound 7/12, coarse 1); per case: f exposed 1/5, g exposed 1/5, neither 0
+  PASS  N = 10, L = 3, i0 = 1: every candidate key point within m(1 + L/N)/N and m L/N (conditional form)
+  PASS  N = 10, L = 3, i0 = 1: the case revision 4 omitted (f hidden, g exposed) has positive mass
+C2  Theorem 1-Q' (AC, one chain, D40, n_v = 40) from the printed formula
+    budget I: bound at 2^128 2^-24.5292, crossover 2^140.2646, max log2(B/Q) -152.529
+  PASS  budget I: AC one-chain row reproduced to 4 decimals
+    budget II: bound at 2^128 2^-16.5303, crossover 2^136.2652, max log2(B/Q) -137.000
+  PASS  budget II: AC one-chain row reproduced to 4 decimals
+C3  Lemma W composition (E2E 3.3), s = 320 and 256
+    s = 320, N_W = 2^32: at 2^128 2^-24.1256, max log2(B/Q) -152.126
+  PASS  s = 320, budget I: composed bound -24.1256 reproduced and per-query criterion met
+    s = 320, N_W = 2^40: at 2^128 2^-16.1265, max log2(B/Q) -137.000
+  PASS  s = 320, budget II: composed bound -16.1265 reproduced and per-query criterion met
+    s = 256, budget I: at 2^128 2^34.00 (untweaked), 2^2.00 (16-byte tweak)
+  PASS  s = 256, budget I: not met with or without the tweak
+    s = 256, budget II: at 2^128 2^42.00 (untweaked), 2^2.00 (16-byte tweak)
+  PASS  s = 256, budget II: not met with or without the tweak
+  PASS  seed criterion s >= 258 + log2 N_W = 290 at budget I
+  PASS  seed criterion s >= 258 + log2 N_W = 298 at budget II
+C4  classical Theorem 1 at q = 2^128, budget II, D40: what '2^-152.0' in E2E 3.3 covers
+    hiding m(q_s+2q_F+q_k+64q_c)2^-n       2^ -184.91
+    record 64 q_c N_e 2^-320               2^ -166.15
+    tree q_T N_T' 2^-b                     2^ -148.00
+    tree own N_T'^2 2^-(b+1)               2^ -233.00
+    intent (q_I+N_I)^2 2^-513              2^ -257.00
+    salt N_A^3 2^-257                      2^ -137.00
+    owner collisions (N_A K)^2 2^-(n+1)    2^ -217.83
+    eps_cl 2^-137.00; seed terms 2^-152.00; sum 2^-137.00
+    premise R, non-owner pre-evaluation of a root input, q_T N_T' 2^-256 = 2^-84.00 (per call 2^-212)
+  PASS  '2^-152.0' is the seed terms only; the classical total at q = 2^128 is set by the salt constant (2^-137)
+  PASS  if R's pre-evaluation clause is kept as a term, it dominates the classical bound at q = 2^128 (2^-84) yet meets the per-query criterion
+C5  ML-DSA stock key generation (FIPS 204 Alg. 6: rho = first 32 bytes of H(xi || k || l)): exact Grover attack
+    N_pk = 2^0: generic upper bound reaches one at 2^126.5; the Grover attack itself breaks B(Q) <= Q 2^-128 from Q = 2^126.1875
+  PASS  N_pk = 2^0: a real attack (not only the upper bound) violates the per-query criterion
+    N_pk = 2^20: generic upper bound reaches one at 2^116.5; the Grover attack itself breaks B(Q) <= Q 2^-128 from Q = 2^106.0625
+  PASS  N_pk = 2^20: a real attack (not only the upper bound) violates the per-query criterion
+    N_pk = 2^32: generic upper bound reaches one at 2^110.5; the Grover attack itself breaks B(Q) <= Q 2^-128 from Q = 2^94.0625
+  PASS  N_pk = 2^32: a real attack (not only the upper bound) violates the per-query criterion
+    N_pk = 2^40: generic upper bound reaches one at 2^106.5; the Grover attack itself breaks B(Q) <= Q 2^-128 from Q = 2^86.0625
+  PASS  N_pk = 2^40: a real attack (not only the upper bound) violates the per-query criterion
+  PASS  F2 (40-byte keygen seed) crossovers 2^142.5 / 2^138.5
+C6  F3 (WOTS40) sizes, weight and worst-case hashing
+    w = 16, h = 2: 83 chains, signature 3401 B, input 921.00 vB, 1-in/2-out 1033.50 vB, worst-case chain steps 1230, Keccak-f about 1261
+    w = 16, h = 0: 83 chains, signature 3320 B, input 900.75 vB, 1-in/2-out 1013.25 vB, worst-case chain steps 1230, Keccak-f about 1259
+    w = 256, h = 2: 42 chains, signature 1761 B, input 511.00 vB, 1-in/2-out 623.50 vB, worst-case chain steps 10455, Keccak-f about 10474
+  PASS  recommended F3: 83 chains, 3,401-byte signature, 921.00 vB per input, 1,033.50 vB per payment
+  PASS  worst-case verification (exact chain-step maximum 1,230) is within the note's <= 1,276 Keccak-f
+  PASS  chain input is 86 bytes, one Keccak-f block
+    sketched Adv_fb at 2^128: 2^-59.42; with a hiding term 2Q sqrt(2^-320) added in the O2H form: 2^-58.43
+  PASS  F3 sketch at 2^128 is 2^-59.42; a hiding term moves it by about one bit, criterion still met
+C7  intent-collision constant (Zhandry 2015, arXiv 1312.1027 section 3.3: 24 C' (q + 1)^3 / N)
+  PASS  C' = pi^2 (2q)^3 / (3 q^3) = 8 pi^2 / 3 < 27 and 24 C' = 64 pi^2 < 632
+  PASS  section 3.3 sum: 8 C' (geometric sum over k) + C' 8 (q+1)^3 * sum 1/2^(i-1) < 24 C'
+C8  ledger: Nakamoto's catch-up probability (white paper section 11), computed without cancellation
+    a = 0.10: M_T=3: 2^-8.2  M_T=6: 2^-13.9  M_T=20: 2^-40.5  M_T=50: 2^-97.1  M_T=100: 2^-191.6
+    a = 0.25: M_T=3: 2^-3.0  M_T=6: 2^-5.0  M_T=20: 2^-13.8  M_T=50: 2^-32.6  M_T=100: 2^-63.8
+    a = 0.30: M_T=3: 2^-2.1  M_T=6: 2^-3.3  M_T=20: 2^-9.1  M_T=50: 2^-21.1  M_T=100: 2^-41.0
+    smallest M_T with Nakamoto's estimate below 2^-128: 67 (a = 0.10), 203 (a = 0.25)
+  PASS  table of E2E 5.3 reproduced (10 %, M_T = 3: 2^-8.2; M_T = 100: 2^-191.6)
+  PASS  the M_T = 100 tier is below 2^-128 against a 10 % attacker in this estimate, contrary to E2E 5.1's 'no bound below 2^-128 at E2's wait tiers'
+  PASS  content binding: 8 (Q+1)^2 2^16 2^-256 reaches one at 2^118.5
+C9  backup and derivation framing
+  PASS  QW1-32: 4 + 320 + 28 = 32 x 11; QW1-44: 4 + 320 + 128 + 32 = 44 x 11
+  PASS  bech32m machine form: 'qw' + '1' + 66 data characters + 6 = 75 characters
+  PASS  derivation inputs are 68 to 82 bytes, one block each, none 34 bytes
+
+34 of 34 checks pass

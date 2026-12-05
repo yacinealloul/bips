@@ -1,0 +1,19 @@
+X1. Next-epoch preimage attack (toy)
+    preimages of the released g at position 4: 3 (the owner's value and 2 others)
+  PASS  X1: one preimage (exhaustive over 2^16 toy values) of the released g at the next position verifies for epoch index 3; epoch e+1 is open at the release tip 26 (epoch e+1 = heights 24..29); the attacker keys its own record there and spends in epoch e+2 with no reorg (preimage differs from the owner's: True)
+X2. Untweaked key input of the single-chain variant (toy)
+  PASS  X2: Pr[some key query lands on an owner key input]: single chain (untweaked g) 0.985 (about 1 - exp(-q N 2^-n) = 0.982); two chains (f fixes the address) 0.072 (q 2^-n = 0.062): the single-chain E_k term carries N_A Lambda L
+X3. Bounds with corrections
+    note's E2 terms reach 1 at Q = 2^122.50; with the chain-preimage term 8(Q+1)^2 m 2^-256: 2^122.38; plus factor 64 on records: 2^122.38
+    chain-preimage term alone reaches 1 at Q = 2^126.00 (Grover: one tweak, m targets)
+    single-chain variant as specified (eps_S >= N_A * N * 2^-256, N_A = 2^40, N = 1023): 2^101.00
+    record term with factor 64: reaches 1 at 2^145.58 (note: 2^148.6)
+    classical record term with factor 64 at q = 2^128: 2^-166.2 (note: 2^-172.2)
+  PASS  X3: corrections move the E2 crossing by < 0.2 bit for two chains; the single-chain variant drops below 2^102 unless its key input is tweaked
+X4. Mixed-P group windows
+    41 mixed-P (P, M_T) pairs: 21 never have a common spend window; the others only for records in the last P_small blocks of a P_big epoch (fraction P_small / P_big <= 0.50)
+  PASS  X4: mixed-P groups have a common window only for a fraction P_small / P_big of record heights, and never for most tier pairs (Theorem 2 covers one address only)
+X5. Numbers in the note
+  PASS  X5: 14 stated numbers recomputed; mismatches: []
+
+5 of 5 checks pass

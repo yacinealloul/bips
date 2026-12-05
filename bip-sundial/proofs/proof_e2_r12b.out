@@ -1,0 +1,87 @@
+P1  finding 5: exact values behind the exponents printed at Q = 1 and the printed max log2(B/Q)
+    budget I : Spoof (Theorem RC)                 Q=1 -160.999999350  2^128 -30.000000000  max -158.000000000  convex True
+    budget I : Lemma BB                           Q=1 -160.999999350  2^128 -24.527598014  max -152.527598014  convex True
+    budget I : composed (adopted)                 Q=1 -160.999999178  2^128 -23.972236621  max -151.972236621  convex True
+    budget I : revision 4 composed (3.3 row 1/2)  Q=1 -160.999999909  2^128 -23.973592588  max -151.973592588  convex True
+    budget I : v2 composed (3.3 v2 row)           Q=1 -160.999999909  2^128 -24.125560064  max -152.125560064  convex True
+    budget I : Theorem 1-Q' as printed            Q=1 -160.999999995  2^128 -24.529241860  max -152.529241860  convex True
+    budget II: Spoof (Theorem RC)                 Q=1 -136.999999997  2^128 -22.000000000  max -136.999999997  convex True
+    budget II: Lemma BB                           Q=1 -136.999999997  2^128 -16.530308199  max -136.999999997  convex True
+    budget II: composed (adopted)                 Q=1 -136.999999997  2^128 -15.974472112  max -136.999999997  convex True
+    budget II: revision 4 composed (3.3 row 1/2)  Q=1 -137.000000000  2^128 -15.974477416  max -137.000000000  convex True
+    budget II: v2 composed (3.3 v2 row)           Q=1 -137.000000000  2^128 -16.126492750  max -137.000000000  convex True
+    budget II: Theorem 1-Q' as printed            Q=1 -137.000000000  2^128 -16.530314629  max -137.000000000  convex True
+    every printed 2^-161.0 / 2^-137.0 at Q = 1 and every printed -137.000 at budget II is the exact value
+    rounded to nearest, which here is DOWN by less than 1e-6 bit; written '≈' (or rounded up) after check 8
+  PASS  P1 at budget II each max log2(B/Q) lies in (-137, -136.99999999): '-137.000' rounds down; all met, all convex
+P2  finding 4: the two Lemma-BCP routes with revision 6's charged Spoof bound
+    budget I : Spoof outside, revision 5's Spoof : 2^128 -23.947031224  max -151.947031224
+    budget I : Spoof outside, charged Spoof     : 2^128 -23.947031224  max -151.947031224  Q=1 -159.999999586
+    budget I : slot coupling, as in revision 5  : 2^128 -23.829230056  max -151.829230056
+    budget I : slot coupling + Spoof's charged events outside: 2^128 -23.829230056  max -151.829230056
+    budget II: Spoof outside, revision 5's Spoof : 2^128 -15.947898217  max -136.999999999
+    budget II: Spoof outside, charged Spoof     : 2^128 -15.947898217  max -135.999999998  Q=1 -135.999999998
+    budget II: slot coupling, as in revision 5  : 2^128 -15.830071697  max -136.999999999
+    budget II: slot coupling + Spoof's charged events outside: 2^128 -15.830071697  max -135.999999998
+  PASS  P2 both BCP routes keep their 2^128 digits (-23.947031 / -15.947898 and -23.829230 / -15.830072) and still meet the criterion, but with the charged Spoof their budget-II maximum is about -136.0, not -137.000
+P3  finding 7: the classical row (q non-owner calls; s = k_in = 320)
+    budget I : revision 4 design (label-only secrets, no scan): total at q = 2^128 2^-155.79
+    budget I :   RC0 + scan, hidden points q eps_S'^BB (= q N_A 2^-n)             2^ -160.00
+    budget I :   RC0 + scan, record 64 q N_e 2^-320                               2^ -166.15
+    budget I :   RC0 + scan, tree q (N_T' + 2 N_A N_beta) 2^-b                    2^ -133.54
+    budget I :   RC0 + scan, owner tree (N_T' + 2 N_A N_beta)^2 2^-(b+1)          2^ -204.08
+    budget I :   RC0 + scan, intent (q + N_I)^2 2^-513                            2^ -257.00
+    budget I :   RC0 + scan, salt N_A^3 2^-257                                    2^ -161.00
+    budget I :   RC0 + scan, owner collisions J^2 2^-(n+1), J = N_A N_beta (L+K)  2^ -182.08
+    budget I :   RC0 + scan, Spoof union N_X N_A N_beta 2^-n                      2^ -222.54
+    budget I :   RC0 + scan, seeds q N_W (2^-s + 2^-k_in) + delta_seed            2^ -159.00
+    budget I :   RC0 + scan, delta_R N_T'^2 2^-257                                2^ -185.00
+    budget I : RC0 + scan, conservative classical total: q=1 -160.999999264  q=2^128 -133.540568076  max log2(B/q) -160.999999264  convex True
+    budget I : quantum composed bound (also bounds classical adversaries): 2^128 -23.972236621  max -151.972236621
+    budget II: revision 4 design (label-only secrets, no scan): total at q = 2^128 2^-137.00
+    budget II:   RC0 + scan, hidden points q eps_S'^BB (= q N_A 2^-n)             2^ -152.00
+    budget II:   RC0 + scan, record 64 q N_e 2^-320                               2^ -166.15
+    budget II:   RC0 + scan, tree q (N_T' + 2 N_A N_beta) 2^-b                    2^ -125.54
+    budget II:   RC0 + scan, owner tree (N_T' + 2 N_A N_beta)^2 2^-(b+1)          2^ -188.08
+    budget II:   RC0 + scan, intent (q + N_I)^2 2^-513                            2^ -257.00
+    budget II:   RC0 + scan, salt N_A^3 2^-257                                    2^ -137.00
+    budget II:   RC0 + scan, owner collisions J^2 2^-(n+1), J = N_A N_beta (L+K)  2^ -166.08
+    budget II:   RC0 + scan, Spoof union N_X N_A N_beta 2^-n                      2^ -214.54
+    budget II:   RC0 + scan, seeds q N_W (2^-s + 2^-k_in) + delta_seed            2^ -151.00
+    budget II:   RC0 + scan, delta_R N_T'^2 2^-257                                2^ -169.00
+    budget II: RC0 + scan, conservative classical total: q=1 -136.999999997  q=2^128 -125.540055855  max log2(B/q) -136.999999997  convex True
+    budget II: quantum composed bound (also bounds classical adversaries): 2^128 -15.974472112  max -136.999999997
+  PASS  P3 the printed classical total 2^-137.0 belongs to revision 4's design; for RC0 with a restore scan the conservative re-count gives 2^-133.54 (I) / 2^-125.54 (II) at q = 2^128, max log2(B/q) about -161 / -137, criterion met
+P4  findings 1 and 2: exact toy, hidden set and per-call mass in M and in the pool run
+    policies tried 201: joint law (transcript, issuance, leaf vector, roots, hidden sets, membership of
+    every query point, keep) equal in M and in the pool run for 201
+    policy 0: Pr[query 1 hidden] 19/27, Pr[query 2 hidden] 19/27, Pr[post-issuance query hidden] 5/9, Pr[issued branch input stays masked] 5/9
+    policy 1: Pr[query 1 hidden] 19/27, Pr[query 2 hidden] 19/27, Pr[post-issuance query hidden] 5/9, Pr[issued branch input stays masked] 5/9
+    policy 2: Pr[query 1 hidden] 19/27, Pr[query 2 hidden] 19/27, Pr[post-issuance query hidden] 5/9, Pr[issued branch input stays masked] 5/9
+    the issued branch input stays masked only when another birth repeats the issued leaf value: True
+    control: a pre-issuance mask by birth differs from the pool law: True
+  PASS  P4 the hidden set at every call is the same function of (leaf vector, issuance record) in M and in the pool run, and the joint law including it is equal for every policy tried; so Lemma H can be applied between Aux' and M and its right-hand side evaluated in the pool run; the kept-masked case needs a leaf collision
+P5  text probes
+    gone           E2E: 'the other two valid ways to charge the restore scan'
+    gone           E2E: '-151.947 / -137.000'
+    gone           E2E: 'it still quotes revision 5's Spoof figure'
+    gone           E2E: verdict crediting Lemma D per label
+    gone           E2E: 'At Q = 1 the bound is 2^-161.00 (I)'
+    gone           E2E: 'Work in the **pool run** of Lemma DP'
+    gone           E2E: section 1 cites QROM revision 9's 9.7
+    gone           QROM: truncated 'unmasks exactly\nvalues it exposes'
+    gone           main: BCP route 'proved in draft' with old digits
+    present        E2E: section 16 (check 8 answers)
+    present        E2E: rule RC3' (any scan is a restore)
+    present        E2E: Lemma H applied between Aux' and M
+    present        E2E: fourth case of the tree step
+    present        E2E: halting sentence of Theorem RC (ii)
+    present        E2E: classical row recomputed
+    present        QROM: section 23
+    present        QROM: Lemma H between Aux' and M
+    present        QROM: fourth case
+    present        main: section 14.11
+    present        main: BCP route not established for RC0
+  PASS  P5 every stale passage named by check 8 is gone and every repair is present
+
+5 of 5 checks pass

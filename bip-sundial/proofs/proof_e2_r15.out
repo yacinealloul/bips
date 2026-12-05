@@ -1,0 +1,40 @@
+    toy ledger: 247,360 runs, 742,080 (run, final chain) pairs; LP0 on 67,960 runs, L on 7,844, TD on 64,688
+F1  freezing is needed
+    run: a0(pub N, valid 0, verdict N); b0(pub 0, valid 1, verdict 0); a1(pub N, valid a0/b0 00, verdict a0/b0 N/N); b1(pub 2, valid a0/b0 01, verdict a0/b0 N/2)
+    body* = ('b0', None), P_rho = ('b0', None), U = ('b0', 'b1'); C_inf = ('b0', 'b1'); TD True, AV False
+    runs in LP0 with U != body*: 17,888 (in TD: 17,504; in LP: 0)
+    pairs in LP0 with Fork_U != Fork: 9,064 (in LP: 0)
+    pairs where a final block published at or after tau_1 agrees with U at every height (A2 fails for U): 22,080
+  PASS  F1 without freezing, a TD run has U != body*, Fork != Fork_U, and A2 fails for U
+F2  Fork_P = Fork on LP0 and on LP
+    runs in LP0 with P_rho != body*: 0; pairs in LP0 with Fork_P != Fork: 0 (in LP: 0); pairs with BAD-side inclusion failing: 0
+  PASS  F2 on every LP0 run P_rho = body*, and on every final chain Fork_P = Fork
+F3  off L0
+    pairs with Fork_P != Fork: 64,960 (Fork_P and not Fork: 62,752; Fork and not Fork_P: 2,208); of them with a local CB failure 24,384, with TV at both heights 3,466
+    round 13's A/B example at h0 (a0 first and pending, b0 judged valid, both valid): body* = ('a0', 'b1'), P_rho = ('b0', 'b1'), LP0 False
+      C_inf = ('a0', 'b1'): Fork False, Fork_P True
+      C_inf = ('b0', 'b1'): Fork True, Fork_P False
+  PASS  F3 off LP0 the two events differ in both directions, round 13's example included
+F4  extraction without premises
+    A2 failures for P_rho: 0; B1 failures: 0; B2 failures: 0
+    truncation toy: 266,256 transcripts; |T_P| <= heights * cap on all: True; untruncated set above heights * cap on 62,208
+  PASS  F4 A2, B1 and B2 hold for Fork_P on every run, and truncation caps |T_P| on every transcript
+F5  BAD(iii) scope
+    16 combinations; fallback-leaf disjunct: 2 cases, 2 in Forge^acc; Forge^acc cases outside BAD(iii): 2
+    other-tree disjunct: 4 cases, 0 in Forge^acc, 4 in the tree-opening event
+  PASS  F5 only the fallback-leaf disjunct lies in Forge^acc (strictly); the other-tree disjunct is a tree-opening event
+F6  figures
+    N_e = 144 * 6553 = 943,632; log2 N_e = 19.847865; 64 N_e = 60,392,448; log2 64 N_e = 25.847865
+    classical record term 64 q_c N_e 2^-320 at q_c = 2^128: 2^-166.152135
+    quantum record term 8 (Q + 1)^2 64 N_e 2^-320 at Q = 2^128: 2^-35.152135
+    content binding, 2^16 targets: last integer Q meeting the criterion = 2^109 - 3; none of the next 999 integers meets it: True
+  PASS  F6 N_e = 943,632 < 2^19.85, 64 N_e < 2^25.85, record terms 2^-166.15 (classical) and 2^-35.15 (quantum), content-binding certificate up to 2^109 - 3
+F7  text
+    missing: none
+    stale: none
+    PROOF-E2.md: claims of human review: none
+    PROOF-E2-QROM.md: claims of human review: none
+    PROOF-E2-E2E.md: claims of human review: none
+  PASS  F7 the round-14 answers are in the notes, the replaced passages are gone, and no note claims human review
+
+7 of 7 checks pass

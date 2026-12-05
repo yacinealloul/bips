@@ -1,0 +1,41 @@
+Security figures (budgets I and II of the notes)
+ budget I
+  Theorem 1-Q', single chain, as printed         Q=1 -160.999999995  Q=2^128 -24.529242  max -152.529242  crossover 2^140.2646  convex True
+  Lemma BB (birth binding, Lemma DP)             Q=1 -160.999999350  Q=2^128 -24.527598  max -152.527598  crossover 2^140.2638  convex True
+  Spoof (Theorem RC)                             Q=1 -160.999999350  Q=2^128 -30.000000  max -158.000000  crossover 2^143.0000  convex True
+  composed (Lemma W, delta_R, Theorem F, Spoof)  Q=1 -160.999999178  Q=2^128 -23.972237  max -151.972237  crossover 2^139.9861  convex True
+  Theorem F, B_F(Q + V_F)                        Q=1 -185.000000000  Q=2^128 -59.456893  max -185.000000  crossover 2^157.7284  convex True
+ budget II
+  Theorem 1-Q', single chain, as printed         Q=1 -137.000000000  Q=2^128 -16.530315  max -137.000000  crossover 2^136.2652  convex True
+  Lemma BB (birth binding, Lemma DP)             Q=1 -136.999999997  Q=2^128 -16.530308  max -137.000000  crossover 2^136.2652  convex True
+  Spoof (Theorem RC)                             Q=1 -136.999999997  Q=2^128 -22.000000  max -137.000000  crossover 2^139.0000  convex True
+  composed (Lemma W, delta_R, Theorem F, Spoof)  Q=1 -136.999999997  Q=2^128 -15.974472  max -137.000000  crossover 2^135.9872  convex True
+  Theorem F, B_F(Q + V_F)                        Q=1 -169.000000000  Q=2^128 -59.456893  max -169.000000  crossover 2^157.7284  convex True
+ V_F = 1237
+Analysis cap TB charged (eps_TB), and the recovery rows with 2^-1000 >= eps_TB added
+ budget I: eps_TB <= 2^(c N_A), c = c(13) = -1243.252979590; x* = 13.435213074, c(x*) = -1243.253711389; below 2^-1000: True
+   earlier union C(14 N_A, 13 N_A) p^(13 N_A), entropy form: -1242.802747427 per N_A (above -1242.803: True)
+   prefix route: C(K, 2) 2^-256 = 2^-185.385290156 <= 2^-185.3852 (outward) at K = 14 N_A; plus 2^-1000 below delta_R = 2^-185: True
+  Spoof (Theorem RC) + eps_TB                    Q=1 -160.999999350  Q=2^128 -30.000000  max -158.000000  crossover 2^143.0000  convex True
+  Lemma BB + eps_TB                              Q=1 -160.999999350  Q=2^128 -24.527598  max -152.527598  crossover 2^140.2638  convex True
+  composed, through Lemma BB + eps_TB            Q=1 -160.999999178  Q=2^128 -23.972237  max -151.972237  crossover 2^139.9861  convex True
+ budget II: eps_TB <= 2^(c N_A), c = c(13) = -1139.252979590; x* = 13.435213074, c(x*) = -1139.253711389; below 2^-1000: True
+   earlier union C(14 N_A, 13 N_A) p^(13 N_A), entropy form: -1138.802747427 per N_A (above -1138.803: True)
+   prefix route: C(K, 2) 2^-256 = 2^-169.385290156 <= 2^-169.3852 (outward) at K = 14 N_A; plus 2^-1000 below delta_R = 2^-169: True
+  Spoof (Theorem RC) + eps_TB                    Q=1 -136.999999997  Q=2^128 -22.000000  max -137.000000  crossover 2^139.0000  convex True
+  Lemma BB + eps_TB                              Q=1 -136.999999997  Q=2^128 -16.530308  max -137.000000  crossover 2^136.2652  convex True
+  composed, through Lemma BB + eps_TB            Q=1 -136.999999997  Q=2^128 -15.974472  max -137.000000  crossover 2^135.9872  convex True
+Bitcoin content binding, generic bound 8 (Q + 1)^2 N 2^-256
+  N = 2^16: per-query criterion certified up to Q = 2^109.000000000; bound reaches one at Q = 2^118.500; last certified integer Q = 2^109 - 3 (Q = 1 certified: True)
+  N = 2^24: per-query criterion certified up to Q = 2^101.000000000; bound reaches one at Q = 2^114.500; last certified integer Q = 2^101 - 3 (Q = 1 certified: True)
+ with the composed hash bound added (N = 2^16)
+  budget I: sum meets Q 2^-128 up to Q = 2^(109 - 1.6720e-13); last certified integer Q = 2^109 - 2^66.027763; next integer fails: True; Q = 1 meets it: True; the composed hash bound alone uses at most 2^-23.972236621 of Q 2^-128 (an allowance Q 2^-129 fits beside it: True)
+  budget II: sum meets Q 2^-128 up to Q = 2^(109 - 4.2738e-11); last certified integer Q = 2^109 - 2^74.025528; next integer fails: True; Q = 1 meets it: True; the composed hash bound alone uses at most 2^-8.999999997 of Q 2^-128 (an allowance Q 2^-129 fits beside it: True)
+Record targets (truncation to 6,553 ordinals per height)
+  N_e = 943,632; 64 N_e = 60,392,448 (log2 25.847865); 64 m N_e = 120,784,896 (m = 2)
+  record terms at Q = 2^128: classical 2^-166.152135, quantum 2^-35.152135
+Wallet slack at the earliest release: largest W with W + C <= P - M_T, C = 3
+  P 6, M_T 3: W <= 0; P 12, M_T 3: W <= 6; P 12, M_T 6: W <= 3; P 36, M_T 3: W <= 30; P 36, M_T 6: W <= 27; P 36, M_T 20: W <= 13; P 144, M_T 3: W <= 138; P 144, M_T 6: W <= 135; P 144, M_T 20: W <= 121; P 144, M_T 50: W <= 91; P 144, M_T 100: W <= 41
+Recovery window L P (10-minute blocks) and the last useful restore, (L - 2) P - 1 - W blocks after birth
+  Lambda 1 (L 1023): P 6: window 42.6 days, last restore 42.5 days (W = 0), with the RC8 sweep 21.2 days after the loss; P 12: window 85.2 days, last restore 85.1 days (W = 0), with the RC8 sweep 42.5 days after the loss; P 36: window 255.8 days, last restore 255.2 days (W = 0), with the RC8 sweep 127.4 days after the loss; P 144: window 1023.0 days, last restore 1021.0 days (W = 0), with the RC8 sweep 509.5 days after the loss
+  Lambda 4 (L 255): P 6: window 10.6 days, last restore 10.5 days (W = 0), with the RC8 sweep 5.2 days after the loss; P 12: window 21.2 days, last restore 21.1 days (W = 0), with the RC8 sweep 10.5 days after the loss; P 36: window 63.8 days, last restore 63.2 days (W = 0), with the RC8 sweep 31.4 days after the loss; P 144: window 255.0 days, last restore 253.0 days (W = 0), with the RC8 sweep 125.5 days after the loss

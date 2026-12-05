@@ -1,0 +1,1633 @@
+# Sealed epochs (E2): intent safety and liveness proof
+
+Status: revision 5 (2026-12-05), written by an AI agent. History: revision 1; an adversarial check by another AI agent
+(`PROOF-E2-CHECK.md`, answered in revision 2, section 13); an external review of revision 2 (round 6, `REVIEW-R6.md`,
+answered in revision 3, section 14); the quantum proof rewritten in `PROOF-E2-QROM.md`; a second AI check
+(`PROOF-E2-CHECK3.md`, answered in revision 4, section 14.1); an external review of revision 4 and of
+`PROOF-E2-QROM.md` revision 2 (round 7, `REVIEW-R7.md`), whose non-quantum items are answered here (section 14.2).
+Revisions 2 and 4 are kept as `PROOF-E2-r2.md` and `PROOF-E2-r4.md`. **No human cryptographer or Bitcoin Core
+developer has reviewed this note or the quantum proof, and nothing is implemented.** Revision 5's own changes have
+not been checked by anyone.
+
+The round-7 reviewer's verdict on revision 4, which this revision does not overturn: the notes "are not yet correct
+proof drafts establishing the stated 128-bit claim for D40 with n_v = 40", on specific mathematical and
+specification defects (principally false exact-independence claims), with no efficient theft attack found and the
+protocol judged "a credible research candidate".
+
+What revision 5 claims, in the stated model (statuses in section 12):
+
+- **Theorem 1 (classical random oracle model): proved, with a rewritten proof (revision 5, not yet checked).**
+  Revision 4's Fact G is **withdrawn**: the reviewer's two-query counterexample shows it false as stated (4.1). The
+  proof now runs in a detached experiment G_det that answers non-owner calls from one table, with a written
+  programming-overlap rule and memoised owner evaluations, coupled to the real experiment until the first flag
+  (section 4.1). The bound eps_cl is unchanged; the salt term now rests on a stated wallet generation policy (W9).
+- **Theorem 2 (liveness): proved, restated (revision 5, not yet checked).** The deadline is now on the inclusion
+  chain, max(h_b, (e + 1) P + M - 1) + C <= (e + 2) P - 1 with h_b the final chain's height at broadcast (or, with a
+  stated signer lag Delta, t_rel + Delta + C <= (e + 2) P - 1), and L5 is split into L5a (non-conflict validity and
+  the inclusion-fee premise) and L5b (no input consumed); the alternative conclusion drops only L5b. Revision 4's
+  statement fails on a stale signer tip and on an nLockTime beyond the window (sim S12, S11).
+- **Theorem 1-Q and Theorem 1-Q' (quantum random oracle model): under revision; not claimed as proved.** The
+  reviewer refuted the exact-independence lemmas they rest on (Lemma L under SP, Lemma L' under AC; `REVIEW-R7.md`
+  items 1 to 3). The SP counterexample sits inside B_coll (no missing probability); the AC one needs two equal
+  candidate outputs, which AC's B_coll did not count, at a cost the reviewer bounds by J^2 / 2^321 (below 2^-173 at
+  budget II). So they refute the lemmas, not necessarily the final inequalities. `PROOF-E2-QROM.md` is being revised (by another agent, in parallel) to prove
+  conditional exchangeability on a Good event (injective owner-value table, candidate outputs included) with a
+  Good-projected hybrid. Until that revision exists and is checked, the quantum figures below are **crossovers of
+  the displayed upper bound** whose proof is open, not proved levels.
+- **Post-quantum figures per deployment** ("met" = the displayed bound is at most Q 2^-128 for every 1 <= Q <= 2^128 and
+  every constant is at most 2^-128, at the stated budgets; budget I: 2^32 addresses, budget II: 2^40). **Proof status
+  of every quantum entry: under revision.**
+
+| Deployment | n_v = 32 | n_v = 40 |
+|---|---|---|
+| Ordinary P2MR leaf (format O, 256-bit tree), whole bound | **not met**: 2^108.50 (I), 2^104.50 (II) | **not met**: 2^108.50 (I), 2^104.50 (II) |
+| Format O, E2's own terms only (tree term set aside) | not met: 2^123.27 (SP), 2^118.49 (AC) | 2^145.57 (SP), 2^145.53 (AC); proof under revision |
+| Dedicated 40-byte program (format D40), whole bound of Theorem 1-Q / 1-Q' | **not met**: 2^123.27 (SP), 2^118.49 (AC) | two chains: 2^140.50 (I), 2^136.50 (II), bound at Q = 2^128 about 2^-25 (I), 2^-17 (II); single chain under AC (reviewer's recomputation): 2^140.26 (I), 2^136.27 (II), at Q = 2^128 2^-24.5 (I), 2^-16.5 (II); proof under revision |
+
+  The figures are where the displayed bound reaches one. They are not attack costs: the 64 N_e and N_T' unions are
+  not realisable target sets (N_T' even counts discarded tree candidates). Format O cannot reach 128 bits whatever E2
+  does: its 256-bit tree has a real multi-target search of about 2^110 at 2^36 owner nodes, shared by every 32-byte
+  script-committed output. **End to end, no deployment is established at 128 bits:** the quantum proof is under
+  revision; for D40 the post-quantum leaves under a 40-byte tree are unspecified (Adv_fb^Q); the wallet seed's
+  multi-target search (about 2^112 at 2^32 wallets with 256-bit seeds) is excluded; Fork is excluded and not
+  bounded; format D needs a new witness version (section 5.5).
+- **Cost headline, with its caption (revision 5, review headline wording).** "D40, n_v = 40, single chain: +23.9 %"
+  is a **modelled weight comparison**, not a security claim and not a "full 128-bit option": 1 input, 2 D40
+  outputs, batch-100 registration (14.07 vB per record, from a 407 vB carrier), no fee ladder, the delayed path
+  without retries or fallback; 190.82 vB against P2TR's 154.00 vB, and 191.07 vB (+24.1 %) once the spend
+  transaction is rounded to whole vB (176.75 to 177). Equal weight does not mean equal fee percentage (the two
+  transactions may pay different fee rates). Format D is not implemented and needs a new witness version.
+- **Specification (revision 3, review item 1):** revision 2's witness [W, control] is invalid under BIP-360 as written.
+  The BIP-360-compatible format is [A, S, control] with the literal committed script S (format O, 1.5.1); the
+  reconstruction format survives only as a separately specified witness program (format D, 1.5.2). Format O costs
+  92.5 vB per input at n_v = 40 (revision 2 said 72.25).
+- **Public status (one line, the round-7 reviewer's wording, adopted):** "E2 models delayed, signature-free payments
+  at about 191 vB with batch-100 registration, but its classical and quantum security proofs remain under revision,
+  and end-to-end 128-bit post-quantum security is not yet established." (Revision 5 rewrites the classical proof; no one
+  has checked the rewrite, and no human has reviewed any of the proofs.)
+
+For the design of section 1, a coin whose owner follows the wallet rules is never spent in the final chain with an
+intent, or a fee level, that the owner did not release, unless one of these happens:
+
+- **Fork:** the final chain differs from the chain the owner's signer checked at a release **at the coin's
+  address**, at a height inside or before the released epoch. By the release rule this means a reorganisation that removes at least M_T + 1 blocks
+  the signer had checked, where M_T >= M(val) is the address's wait tier, or a signer shown a branch that is not the
+  final one (eclipse; its price is not computed, section 6).
+- **A hash event** (section 4), classical, with q_X non-owner oracle calls of each kind, n = 8 n_v bits per hidden
+  value and b the width of the tree hashes (256 in formats O and D32, 320 in format D40):
+
+      eps_cl = m (q_s + 2 q_F + q_k + 64 q_c) 2^-n + 64 q_c N_e 2^-320
+               + q_T N_T' 2^-b + N_T'^2 2^-(b+1) + (q_I + N_I)^2 2^-513
+               + N_A^3 2^-257 + (N_A K)^2 2^-(n+1),
+
+  with m = 2, K = 2L + Lambda L + 3 <= 3,072, N_e <= 943,632, plus the forgery advantage Adv_fb of the post-quantum
+  leaves. N_A, N_T', N_I are the honest population's addresses, tree-hash evaluations (discarded candidates
+  included) and intents. The last two terms do not shrink with q: at N_A = 2^40 the salt term alone is 2^-137.
+  The salt term counts accepted addresses, not tree candidates, only because the wallet follows the generation
+  policy W9 (revision 5): a union over all N_T' = 2^44 candidates would give 2^-125, above the 2^-128 residual
+  criterion (section 4.2 item 1).
+  (Single-chain variant with addresses created as the wallet goes: q_k is multiplied by L, section 4.2 item 3.)
+  The quantum counterpart, Theorem 1-Q / 1-Q' of `PROOF-E2-QROM.md`, is under revision (section 5 here).
+
+Censorship of any length and a host that withholds the released spend do not make a theft (Theorem 1 has no
+censorship condition). They freeze the attempt, which dies at the end of the next epoch; the owner can register
+again only while the address has epochs left (L epochs), then only the fallback leaves remain; and a censoring
+majority that also reorganises can create the excluded Fork (section 6).
+
+Design changes needed to make the theorems true, each shown necessary by a counterexample or a check:
+- **a one-epoch spend window (D = 1)** (sim S3);
+- **the wait bound to the address, not to the coin** (sim S5);
+- **the epoch key tweaked by salt and epoch** (`proof_e2_check.py` X2, lemma K3);
+- **post-quantum leaves only beside the hash-path leaf, at depth exactly 1** (otherwise the model's adversary
+  spends a classical leaf);
+- **one P per group** (lemma GRP: 21 of 41 mixed-P pairs never have a common spend window);
+- **a header-difficulty rule for the signer** (otherwise an eclipse with cheap headers steals while the real
+  epoch is open);
+- **the literal script S in the witness** for a BIP-360 spend (`proof_e2_r3.py` 1: the reconstruction witness fails
+  BIP-360's root check);
+- **a release deadline for liveness** (`proof_e2_r3.py` 5 and sim S10: a release at the latest tip W2 allows can
+  expire with C <= P - M), **measured on the inclusion chain** (revision 5; `proof_e2_r5.py` F6 and sim S12: a
+  signer whose checked tip is stale meets a deadline on its own tip while the spend can no longer confirm);
+- **a salt generation policy** (W9, revision 5; `proof_e2_r5.py` F4: a wallet that grinds its subtree root
+  concentrates salts, and the salt term would have to be taken over candidates);
+- **40-byte tree nodes and 40-byte chain values** for any 128-bit post-quantum claim (section 5.5); not sufficient
+  by themselves.
+
+## 1. Specification proved
+
+### 1.1 Encodings and value profile
+
+- `TH_t(m) = SHA256(SHA256(t) || SHA256(t) || m)`, the BIP-340 tagged hash, `t` an ASCII tag.
+- `SH(d, m, n)` = the first n bytes of SHAKE256(`byte(len(d)) || d || m`), `d` an ASCII domain string.
+- `le24`, `le16`, `le32`: little-endian; `be32`: big-endian. `op` = txid (32) || le32(vout), 36 bytes.
+- **Value profile** n_v, a consensus constant of the deployment: **n_v = 32** (chain values, keys and address
+  secrets of 32 bytes) or **n_v = 40** (40 bytes). n = 8 n_v. The analysis covers both; **n_v = 40 is the one
+  recommended for any 128-bit post-quantum claim** (sections 5 and 5.5: with n_v = 32 the displayed quantum bound
+  reaches one at 2^123.27, below 2^128; the quantum proof is under revision).
+- **Chain step** at tweak (sigma, pos):
+  `Step_t(x, sigma, pos) = TH_t(x || sigma || be32(pos))` if n_v = 32 (52-byte input, one SHA-256 compression
+  after the tag midstate), `SH(t, x || sigma || be32(pos), 40)` if n_v = 40 (66-byte input, one Keccak-f).
+- Every hash input below is a concatenation of fixed-length fields, except the intent template of 1.4, which
+  is length-prefixed as in BIP-341. All encodings are therefore injective.
+
+### 1.2 Parameters
+
+| Name | Value | Role |
+|---|---|---|
+| format | O (ordinary P2MR, BIP-360 leaf), D32 or D40 (dedicated witness program) | 1.5; O is the BIP-360 one |
+| leaf version | 0xC6 (control byte 0xC7), a placeholder not yet checked against BIP-360's final values | hash-path leaf |
+| b | 256 (formats O, D32) or 320 (format D40) | width of the tree hashes and of the program |
+| n_v | 32 or 40 bytes (deployment constant) | size of chain values, keys, address secrets |
+| P | 6, 12, 36 or 144 blocks | epoch length, per address |
+| Lambda | 1 or 4 | fee ladder levels per epoch |
+| L | 1,023 if Lambda = 1, 255 if Lambda = 4 | epochs per address (hash-path lifetime) |
+| S_max | 1,024 | chain steps per input, worst case (implied by L) |
+| tiers T | 0..4 with M_T = 3, 6, 20, 50, 100 and value caps V_T = 80,000; 290,000; 13,800,000; 12,800,000,000 sat; none | wait after the epoch closes, by address |
+| allowed (P, T) | M_T <= P - 3 | window of at least 3 blocks |
+| R_max | 262,144 record bytes per block (6,553 records) | ordinals fit 2 bytes; bounds N_e |
+| retention | 288 blocks | oldest record a spend may point to |
+| n_max | 64 members per record | |
+
+`M(val)` = the smallest M_T with val <= V_T. The value caps are the hard bound of `vault_record_fixes.md` 4.1 at
+a 45 % coalition; they are a policy input, not part of the proof. The proof only uses M(val) <= M_T.
+
+`pcode` (1 byte): bits 0-1 select P, bit 2 selects Lambda (0: 1, 1: 4), bits 3-5 the tier T, bits 6-7 zero.
+A pcode with T > 4, nonzero bits 6-7 or M_T > P - 3 makes the hash path invalid. The pcode has no D field:
+D = 1 always.
+
+### 1.3 Address, tree and key schedule
+
+Owner side, per address alpha (hardened derivation only, as `spec.md` 10.1):
+
+```
+t_alpha  = SH("SE2/addr", kseed || c (1) || idx (4), n_v)                        secret
+B        = the sibling subtree; every leaf under B is a post-quantum signature leaf
+           (WOTS+ 0xC8 or Anchor 0xC4), unique per address                         (rule W7)
+sigma    = first 16 bytes of B                                                    public salt
+f_0      = SH("SE2/ftop", t_alpha || sigma, n_v);   f_{i+1} = Step_"SE2/f"(f_i, sigma, i),  i = 0 .. L-1;  F = f_L
+N        = Lambda * L
+g_N      = SH("SE2/gtop", t_alpha || sigma, n_v);   g_{q-1} = Step_"SE2/g"(g_q, sigma, q),  q = N .. 1;    G = g_0
+epoch index i = e - e_0 in [0, L);  level j in [0, Lambda);  g-position q(i, j) = Lambda i + j + 1
+key       kappa_{alpha,i} = SH("SE2/key", sigma || le24(e_0 + i) || f_i || g_{q(i,0)}, n_v)
+release (i, j)            = the pair ( f_i , g_{q(i,j)} )
+leaf script S_alpha       = F (n_v) || G (n_v) || le24(e_0) || pcode (1)             2 n_v + 4 bytes
+output, formats O, D32    = root = TapBranch( TapLeaf(0xC6, S_alpha), B )             depth exactly 1, 32 bytes
+output, format D40        = root = Branch40( Leaf40(0xC6, S_alpha), B )               depth exactly 1, 40 bytes
+```
+
+In format D40, B is the 40-byte root of the post-quantum subtree, built with Leaf40 and Branch40 (1.5.2) throughout,
+and sigma is its first 16 bytes.
+
+- f runs forward and g backward, so a release (f_i, g_q) gives every f at index >= i and every g at position
+  <= q. One release gives the key of its own epoch only, at levels <= j (Lemma K).
+- The key input names its address and epoch through (sigma, e): one key query can hit at most m owner keys.
+- The wallet generates subtrees, and hence salts, by the policy W9 (1.6): acceptance never reads the root except
+  to reject a salt that repeats one of the wallet's own (the fallback leaf is already unique per address).
+- **Single-chain variant:** no f; `kappa_{alpha,i} = SH("SE2/key", sigma || le24(e_0 + i) || g_{q(i,0)}, n_v)`;
+  leaf `G || le24(e_0) || pcode`; witness without f. Every statement below holds for it with the computable set
+  of Lemma K(a), single-chain clause. It saves n_v / 4 vB per input in format D (8.0 vB at n_v = 32, 10.0 at
+  n_v = 40) and n_v / 2 vB in format O, where both A and S lose a value (16.0 and 20.0 vB). Two chains add
+  single-release isolation (Lemma K(b)) but no security in this model; which to deploy is a design decision, left
+  open.
+
+### 1.4 Records and intent
+
+- **Carrier.** An annex TLV of a new type (placeholder 0x51) in any Taproot or P2MR input. Its value is a
+  nonempty list of 40-byte commitments. A block holds at most R_max record bytes. Commitments are numbered in
+  block order (transaction index, then input index, then position) by an ordinal in [0, 6553).
+- **Commitment** of one owner for one transaction spending n owner coins (1 <= n <= 64) of addresses with one
+  common P, members in input order:
+
+```
+c = SH("SE2/rec", byte(n) || [ kappa_k || sigma_k || le24(e_k) || op_k ] for k = 1..n || I, 40)
+```
+
+  `kappa_k`, `sigma_k`, `e_k` are member k's epoch key, salt and the epoch the record is meant for. The salt and
+  epoch cost nothing on chain (validators know them); they make every key field a tweaked input.
+- **Well-formed record-hash inputs (revision 4).** byte(n) can say up to 255, but only inputs of exact length
+  1 + n (n_v + 16 + 3 + 36) + 64 bytes with 1 <= n <= 64 are **well-formed**; only they have **member fields**. The 64
+  lengths are distinct (`proof_e2_r4.out` R1). Validators (V7) and the owner evaluate only well-formed inputs; the
+  proofs count member fields of well-formed inputs only (check-3 finding 2: revision 3 said "at most 64 fields" of
+  every input, which was false).
+- **Intent** `I = SH("SE2/intent", T, 64)`, with T the template of `spec.md` 7.2 except that the ladder flag is
+  `0x00 | 0x01 || u (1) || s (le32)` (the sizes of `vault_record_fixes.md` 3.2): version, locktime, the ladder
+  flag, every input (outpoint, sequence, spent amount, spent scriptPubKey, annex hash), every output with the
+  level-0 template value `value'[u] = value[u] + j s` in ladder mode. It covers the whole transaction except
+  witnesses.
+- **The owner's transaction at a level (revision 3).** When the owner computes an intent I it stores the template
+  T_o(I) it hashed. For a level j, `tx_o(I, j)` is the transaction without witnesses whose template at level j is
+  the stored T_o(I): output u carries value'[u] - j s, so the fee is fee_0 + j s (`spec.md` 7.3). The level-j
+  template map is injective on transactions without witnesses, so tx_o(I, j) is well defined once T_o(I) is; T_o(I)
+  is unique unless two owner templates share an intent, which is part of the intent event B_I (section 4). Without
+  the ladder only j = 0 exists.
+
+### 1.5 Spend: witness and validation
+
+Revision 2 specified one witness, `[W, control]`, from which validators rebuilt the leaf script S' and checked
+`TapBranch(TapLeaf(0xC6, S'), B')`. That is not valid under BIP-360 as written (review item 1): a BIP-360 node
+takes the literal second-to-last witness element as the leaf script and checks the Merkle root over it before any
+leaf-version rule, so it would check `TapBranch(TapLeaf(0xC6, W), B')` and reject the spend; an unknown leaf version
+does not bypass the root check. (`proof_e2_r3.py` 1 shows the failure with real hashes.) Revision 3 therefore has
+two formats: format O, an ordinary P2MR leaf valid under BIP-360 as written, and format D, a separately specified
+witness program in which reconstruction is the program's own rule.
+
+#### 1.5.1 Format O: ordinary P2MR leaf (BIP-360 as written)
+
+Output: a P2MR output (BIP-360) whose root is `TapBranch(TapLeaf(0xC6, S_alpha), B)`.
+
+Witness of a hash-path input: `[ A , S , control ]`, optional annex.
+
+```
+A        = f (n_v) || g (n_v) || le24(h_r) || le16(ord)            2 n_v + 5 bytes (69 or 85)
+           ladder mode, first hash-path input only: || j (1) || u (1) || s (4)
+S        = F (n_v) || G (n_v) || le24(e_0) || pcode (1)            the literal committed script, 2 n_v + 4 bytes
+control  = control byte (0xC7) || one 32-byte path node            33 bytes
+single-chain variant:  A = g || le24(h_r) || le16(ord) (n_v + 5);  S = G || le24(e_0) || pcode (n_v + 4)
+```
+
+BIP-360 itself checks `TapBranch(TapLeaf(0xC6, S), node) = program`. If BIP-360 keeps BIP-341's rule that a leaf
+version unknown to a node succeeds after the root check (to be confirmed against the final BIP-360 text), the rules
+below for leaf version 0xC6 only restrict, so they are a soft fork on top of BIP-360. Leaf-0xC6 semantics: the stack
+left after removing S, the control block and the annex is exactly [A], and the input passes V1 to V8 below with V5
+read as **V5-O**.
+
+#### 1.5.2 Format D: dedicated witness program
+
+A new witness version w_D (placeholder: any version not otherwise assigned), so old nodes treat it as
+anyone-can-spend (BIP-141) and the rules only restrict. Two widths:
+
+```
+Leaf40(v, s)    = SH("SE2D/leaf", byte(v) || compact_size(len(s)) || s, 40)
+Branch40(a, b)  = SH("SE2D/branch", min(a, b) || max(a, b), 40)        (lexicographic order)
+D40: program    = Branch40(Leaf40(0xC6, S_alpha), B)                     40 bytes
+D32: program    = TapBranch(TapLeaf(0xC6, S_alpha), B)                   32 bytes
+witness         = [ W , control ], optional annex
+W               = f (n_v) || g (n_v) || le24(e_0) || pcode (1) || le24(h_r) || le16(ord)   2 n_v + 9 bytes
+                  (ladder: first hash-path input adds j (1) || u (1) || s (4); single chain: no f)
+control         = control byte (0xC7) || one path node of 40 bytes (D40) or 32 bytes (D32)
+```
+
+40 bytes is the largest SegWit witness program (2 to 40 bytes), so D40 uses the whole width. In D40 every tree hash
+is 40 bytes wide (leaf, branch and the subtree B); widening only the outer program would leave the inner 256-bit
+nodes as targets (section 5.5). The post-quantum leaves under B (their leaf versions, key commitments and widths
+under Leaf40) are **not specified here** and need their own analysis before format D can be deployed. Inputs pass
+V1 to V8 with V5 read as **V5-D**.
+
+#### 1.5.3 Validation rules (both formats)
+
+A transaction `tx` in a block at height s is valid only if every hash-path input x (spent value val, spent program)
+passes:
+
+- **V1 Format.** A and S (format O) or W (format D) parse; pcode is valid; the control block has exactly one path
+  node. Ladder mode: every hash-path input has Lambda = 4, `j < 4`, `u < n_out`, `value[u] + j s <= MAX_MONEY`.
+  Otherwise j = 0.
+- **V2 Tier.** M(val) <= M_T.
+- **V3 Pointer.** `h_r < s`, `s - h_r <= 288`, and the block of this chain at height h_r has a commitment with
+  ordinal `ord`; call it R. (Absolute pointer: the same witness is valid at every height of the window.)
+- **V4 Epoch.** `e = floor(h_r / P)`, `i = e - e_0`, `0 <= i < L`, `floor(s / P) = e + 1` and
+  `s - (e + 1) P >= M_T`.
+- **V5-O Chains against the anchors in S.** BIP-360 has already checked the root over the literal S. Let B' be the
+  path node and sigma its first 16 bytes; read F, G, e_0, pcode from S. Step f forward from position i through
+  L - 1 and require the result to equal F. Step g backward from position q(i, j) down to 1 and require G; let g_key'
+  be the value at position q(i, 0), reached after j steps.
+- **V5-D Chains and reconstruction.** Let B' be the path node and sigma its first 16 bytes. Step f forward from
+  position i through L - 1 to F', g backward from q(i, j) to 1 to G' (g_key' as above). With
+  S' = F' || G' || le24(e_0) || pcode, require `Branch40(Leaf40(0xC6, S'), B')` (D40) or
+  `TapBranch(TapLeaf(0xC6, S'), B')` (D32) to equal the program.
+- **V6 Key.** `kappa = SH("SE2/key", sigma || le24(e) || f || g_key', n_v)`.
+- **V7 Group.** The hash-path inputs of tx with the same (h_r, ord), in input order, form the group (n <= 64).
+  **All members have the same P**, else tx is invalid. `R = c(group members' (kappa, sigma, e, op), I(tx))`.
+- **V8 Ladder.** The fee at level j is fee_0 + j s, as `spec.md` 7.3.
+
+#### 1.5.4 Byte layouts and costs
+
+Per input: 41 vB outside the witness plus witness / 4; witness = 1 count byte + one length byte and the bytes of
+each element. Payment: 10.5 vB overhead, two outputs of 43 vB (32-byte program) or 51 vB (40-byte program).
+Registration allowance per record: 10 vB (the 40-byte commitment at witness weight) plus 1/100 of a 407 vB sponsor
+carrier (a WOTS+ input of 352 vB, one 43 vB output, overhead and 1.5 vB of annex framing, from `vault_fix_costs.py`)
+= 14.07 vB at batch 100; 30.35 at batch 20; 417 for a record carried alone. These carrier figures are a cost model,
+not certified. Ladder: +6 bytes = +1.5 vB per transaction. The review's table (n_v = 40, no ladder, batch 100),
+recomputed in `proof_e2_r3.py` 2, every row reproduced:
+
+| Construction (n_v = 40) | witness B | spend input | + registration | 1-in/2-out | vs P2TR 154 |
+|---|---|---|---|---|---|
+| P2TR key path | 66 | 57.50 | 57.50 | 154.00 | - |
+| **O, two chains** | 206 | 92.50 | 106.57 | 203.07 | +31.9 % |
+| **O, single chain** | 126 | 72.50 | 86.57 | 183.07 | +18.9 % |
+| D32, two chains | 125 | 72.25 | 86.32 | 182.82 | +18.7 % |
+| D32, single chain | 85 | 62.25 | 76.32 | 172.82 | +12.2 % |
+| D40, two chains | 133 | 74.25 | 88.32 | 200.82 | +30.4 % |
+| D40, single chain | 93 | 64.25 | 78.32 | 190.82 | +23.9 % |
+
+Whole-vB rounding of the spend transaction gives 183.07, 173.07, 201.07 and 191.07 for the D rows (the O rows are
+already whole). D40's total is close to O's although its input is smaller, because both outputs widen to 40-byte
+programs (+8 vB each). At n_v = 32: O 84.50 and 68.50 vB per input (195.07 and 179.07 per payment), D32 68.25 and
+60.25, D40 70.25 and 62.25; n_v 32 to 40 costs +8 vB (two chains) or +4 vB (single chain) in format O. Revision 2's
+figures (72.25 vB and 182.8 vB at n_v = 40) are the D32 row, not a BIP-360 spend. None of the D rows is implemented
+or proved, and format D needs a new witness version.
+
+**Caption for any headline drawn from this table (revision 5, round-7 review).** Every row is a modelled weight
+comparison: 1 input, 2 outputs, batch-100 registration (a 407 vB carrier shared by 100 records), no fee ladder, the
+delayed path without retries or fallback spends. The D40 single-chain row (190.82 vB, +23.9 %; 191.07 vB, +24.1 %, with
+the spend transaction rounded from 176.75 to 177 vB) is a weight comparison, not a security level: it is not a "full
+128-bit option" (section 0), and equal weight does not mean equal fee percentage. `proof_e2_r5.out` F7.
+
+### 1.6 Wallet and signer rules (Pi)
+
+- **W0.** One coin per address is recommended. The tier is chosen for the expected value; a larger payment
+  makes V2 fail and the coin uses the fallback leaf.
+- **W1.** A record for epoch e is broadcast while epoch e is open. At most one owner record per (coin, epoch).
+  Never key a record for an epoch at or below the address's released counter. A group record joins only
+  addresses with the same P.
+- **W2 (release rule).** The signer releases (f_i, g_{q(i,j)}) for (alpha, e, j), to anyone including its own
+  host, only if, in the chain V it has checked, the record is at (h_r, ord) with floor(h_r / P) = e, and V's tip
+  t satisfies `(e + 1) P + M_T - 1 <= t <= (e + 2) P - 2`. **Header rule:** V starts at a checkpoint the signer
+  trusts, less than one retarget period (2,016 blocks) below h_r, and every header of V meets the target that
+  the consensus retarget rules assign to it, with no allowance below it; the record's inclusion is proved
+  against V. The signer then sets the released counter to e. A group release satisfies W2 for every member,
+  so the tip is at least (e + 1) P + max M_T - 1. **Timing (revision 3):** the signer releases, and the spend is
+  broadcast, at the earliest tip W2 allows, (e + 1) P + max M_T - 1, or as soon after it as it can. A later
+  release is still safe (Theorem 1 holds for every tip W2 allows) but leaves fewer heights for inclusion. Theorem 2
+  (revision 5) measures the deadline on the inclusion chain, not on V: with h_b the final chain's height when the
+  spend is broadcast, it needs max(h_b, (e + 1) P + M - 1) + C <= (e + 2) P - 1. A signer whose view is stale (V's
+  tip far below the network's) can meet t_rel + C <= (e + 2) P - 1 on its own tip while the window has already
+  passed on the network (sim S12), so the wallet should broadcast only after checking the network's height, or
+  assume a stated lag Delta (h_b <= t_rel + Delta) and release only if t_rel + Delta + C <= (e + 2) P - 1.
+- **W3.** A ladder bump releases a higher level for the same (alpha, e) and the same record.
+- **W4 (release unit).** Releasing (alpha, e) releases every owner record keyed by kappa_{alpha,e}. At a reused
+  address the wallet treats all of them as released.
+- **W5.** If the window passes without confirmation, the attempt is dead; register again for a later epoch.
+- **W6 (seed).** The wallet seed has at least 256 bits of entropy (24 BIP-39 words). 12-word seeds (128 bits,
+  about 2^64 Grover iterations) are not allowed for wallets that use this leaf.
+- **W7 (tree).** Every leaf under B is a post-quantum signature leaf. The optional BIP-342 Schnorr leaf of
+  `spec.md` 4.1 and 8.2 is not allowed: the model's adversary computes discrete logarithms, so that leaf is
+  spendable by anyone once its key is exposed. A tree with a classical leaf is outside the theorem.
+- **W8 (self-carry, optional; revision 3).** The record for the next spend of a change output may ride in the annex
+  of the transaction that creates it (`vault_redteam.md`), when the change address uses the same P (then the
+  record lands in epoch e + 1). The current intent commits to every input's annex hash, so this is a **forward
+  dependency**: the next record, and hence the next transaction's intent and the change output's outpoint, must be
+  fixed before the current record is registered. With the fee ladder each level changes the parent's outputs,
+  hence its txid and the child's outpoint, so one carried record serves one level only. Allowed ways: plan the next
+  spend in advance; carry one child record per ladder level (up to 4 x 40 bytes); use a later carrier; or an unbound
+  carry field outside the intent, which this note does not analyse (stripping it would be a freeze, but its
+  interaction with groups and the ladder is not checked). Self-carry is not used by Theorems 1 and 2.
+- **W9 (salt generation policy; revision 5, round-7 item 8).** For each address index the wallet builds a candidate
+  subtree from fresh per-address leaf data (its own seed, the index, its own coins) and computes its root B once.
+  It may discard a candidate for any reason that does not read the bits of B (a parameter choice, a failed self-test),
+  and it must discard a candidate whose salt (first 16 bytes of B) equals the salt of one of its own earlier
+  addresses; a discarded candidate is replaced by a candidate built from a new derivation index. Nothing else about
+  B may influence acceptance: no vanity prefixes, no grinding, no choice among several finished candidates by their
+  roots, and no dependence on other wallets' salts. Then each accepted salt is uniform on the 2^128 values minus the
+  wallet's own earlier salts, and salts of different wallets are independent (4.2 item 1). A wallet that does not
+  follow W9 is covered only by the candidate-count bound N_T'^3 2^-257, which is 2^-125 at N_T' = 2^44 and fails the
+  2^-128 residual criterion.
+
+### 1.7 Choices made where the sources were ambiguous or the theorem needed it
+
+| # | Choice | Reason |
+|---|---|---|
+| 1 | Epoch keys per (address, epoch) from two hash chains (f forward, g backward) | Address/epoch separation, not per-coin keys: the key input has the address salt and the epoch, not the outpoint; the address is the disclosure unit (W4) and the outpoint is bound in the record. Two chains give single-release isolation: one release reveals only its own epoch, at levels <= j (Lemma K(b)). Two releases at one address expose every epoch between them; their safety rests on those epochs' windows being closed (Lemma T), not on the key schedule. A Merkle tree of keys would also isolate but costs 32 bytes per level (about +80 vB). |
+| 2 | Spend window D = 1 epoch (E2 had D = 24, 12, 4, 1); the pcode no longer encodes D | With two releases at one address, epochs between them become computable whatever the key schedule; only D = 1 keeps their spends below the second release's sealed heights (Lemma T, sim S3). |
+| 3 | Wait tier fixed per address in pcode, consensus cap M(val) <= M_T | Keys cannot be per coin at a reused address; binding the wait to the address answers the shared-key point (sim S5). |
+| 4 | Absolute pointer (le24 height, le16 ordinal) | E2-P. |
+| 5 | Chain steps with one compression or permutation each, S_max = 1,024 (sources: 2,048) | E2-D. S_max = 1,024 halves the hash-path lifetime (43 days instead of 85 at P = 6, Lambda = 1) to halve worst-case validation work; 2,048 would be equally safe at twice the work. |
+| 6 | Retention 288 as an explicit rule | Mandated; redundant with D = 1 for P <= 144 (Lemma Ret). |
+| 7 | Salt and epoch inside each record member | Tweaked multi-target bounds at zero on-chain cost. |
+| 8 | Ladder level j explicit (1 byte), same j for all inputs, Lambda in {1, 4} (sources: {1, 2, 4, 16}), Lambda = 4 required in ladder mode | Removes a search; one rule for groups; fewer pcode values. |
+| 9 | Record cap R_max = 262,144 bytes | 2-byte ordinals; bounds N_e. |
+| 10 | Unknown pcode values invalid, not anyone-can-spend | Safer reading. |
+| 11 | Release unit is (address, epoch) (W4) | What the key schedule can express. |
+| 12 | Key input `sigma || le24(e) || f || g` (revision 2) | Without the tweak, one key query tests every owner's hidden g in the single-chain variant (finding 2). |
+| 13 | Tree `TapBranch(TapLeaf(0xC6, S), B)` at depth exactly 1, post-quantum leaves only under B (revision 2) | The salt has one definition, and no leaf is spendable by a discrete-log adversary (findings 4, 5). `spec.md` 8.2's classical leaf is excluded. |
+| 14 | One P per group, consensus rule V7 (revision 2) | Mixed-P groups rarely have a common spend window (finding 10). |
+| 15 | Value profile n_v in {32, 40}; 40 recommended for the 128-bit target (revision 2) | With 256-bit hidden values the chain preimage search costs about 2^128 and no bound of the usual shape stays above it (finding 6). The displayed quantum bound (`PROOF-E2-QROM.md`, proof under revision) reaches one at 2^123.27 at n_v = 32 and 2^145.57 at n_v = 40 for E2's own terms. |
+| 16 | Domains "SE2/..." (sources: "SE/rec"); chain tops under "SE2/ftop", "SE2/gtop" | Separate from the chain steps in both profiles. |
+| 17 | Ladder fields u (1 byte) and s (4 bytes) as `vault_record_fixes.md` 3.2, not `spec.md` 7.2 (2 and 8) | Follows the E2 source. |
+| 18 | Signer header rule (W2) and seed rule (W6) (revision 2) | Findings 9 and 11. |
+| 19 | Format O witness [A, S, control] with the literal S; format D as a separate witness program (revision 3) | Revision 2's witness fails BIP-360's root check (review item 1). |
+| 20 | Format D40: 40-byte program, Leaf40 and Branch40 throughout (revision 3) | The only width inside SegWit's 2-to-40-byte programs whose tree term can pass 2^128 at realistic populations (review item 9). |
+| 21 | Earliest release recommended; release deadline in Theorem 2 (revision 3) | Late releases can expire (review item 3). |
+| 22 | tx_o(I, j) defined through the stored owner template (revision 3) | "The unique transaction" was circular before excluding intent collisions (review item 5). |
+| 23 | Salt generation policy W9, 16-byte salt kept (revision 5) | The salt term needs accepted salts to be uniform (round-7 item 8). The whole-B salt (`PROOF-E2-QROM.md` 7, and the reviewer's suggested simplification with an explicit relative index) would remove the term at n_v = 40 but does not fit one SHA-256 compression at n_v = 32 and needs a new proof; not adopted here. |
+| 24 | Theorem 2's deadline on the inclusion chain; L5 split into L5a and L5b (revision 5) | A stale signer tip meets a deadline on V while the window has passed (round-7 item 7); an nLockTime beyond the window breaks the "without L5" conclusion (item 6). |
+
+## 2. Model
+
+### 2.1 Oracles
+
+The chain steps Step_f and Step_g, the key map Hk, the record map Hc, the intent map HI, the chain-top
+derivations Hs ("SE2/ftop", "SE2/gtop"), and the tree hashes (TapLeaf and TapBranch in formats O and D32, Leaf40
+and Branch40 in D40, b bits wide) are independent random oracles; the tree hashes are treated together as one
+oracle family with outputs in {0,1}^b. For n_v = 32, a single SHA-256 compression under a fixed tag midstate is modelled as a random oracle on
+its one-block input (an explicit assumption). Classical counts q_F, q_k, q_c, q_I, q_s, q_T bound the
+evaluations of each oracle by anyone other than the owner: the adversary, relays, and validators (validation
+evaluates witnesses through the same oracles). Convention: the adversary evaluates the chain step at every
+chain value it puts in a witness, at the moment it outputs it (one extra call each). The address-secret
+derivation "SE2/addr" is not modelled (assumption on secrets, section 3).
+
+### 2.2 Ledger
+
+- Each block has a height, a parent and a creation time (the time it was first produced by anyone).
+- `V(tau)`: the chain the owner's signer has checked at time tau. It contains only blocks created before tau.
+- `C_inf`: the final chain, the honest chain at the end of the experiment's horizon.
+- A **release** rho = (alpha, e, j, tau) is the moment the signer hands out (f_i, g_{q(i,j)}). A transaction
+  releasing several inputs makes one release per input address, at the same tau. Every block that uses a
+  released value is created after tau.
+- **Fork(rho):** `C_inf` and `V(tau_rho)` differ at some height <= (e_rho + 1) P_alpha - 1.
+  `Fork_alpha` = the union over the releases at address alpha; `Fork` = the union over all releases.
+
+**Fact F1.** If a block b of `C_inf` has height <= tip(V(tau)) and was created after tau, then `C_inf` and
+`V(tau)` differ at height(b). (V(tau) holds only blocks created before tau, so its block at that height is
+not b.)
+
+**Relation to a common-prefix assumption.** Let CP(k) say: for every tau, `V(tau)` and `C_inf` agree at every
+height <= tip(V(tau)) - k (Garay, Kiayias and Leonardos's common prefix, applied to the signer's view). Under
+W2, tip >= (e + 1) P + M_T - 1, so Fork(rho) needs a disagreement at depth >= M_T + 1: **CP(M_T) excludes
+Fork.** In words: the excluded event is a fork reaching back into the closed epoch, removing at least
+M_T + 1 >= M(val) + 1 blocks the signer had checked, or a signer shown a chain that is not the final one
+(eclipse). W2's header rule makes an eclipse show headers that meet the consensus targets from a checkpoint less
+than one retarget period below h_r; without it, an eclipse with cheap headers would close epoch e in the signer's
+view while the real epoch e is still open, and Fork would cost almost nothing. The rule does not show that the
+attacker out-mined the honest network by M_T blocks (revision 3, review item 12): the shown branch may fork from the
+honest chain before the record, a retarget boundary between the checkpoint and the tip lets a branch with chosen
+timestamps lower its targets, and the signer does not see the honest chain's progress during the eclipse. Fork's
+probability is not bounded here; section 6 gives an idealised estimate for the reorganisation branch only.
+
+**Several releases, several tiers (revision 3, review item 7).** Fork is a union over every release in the
+experiment, each at the depth of its own address's tier. CP(k) is weaker for larger k, so CP(max M_T) over a group
+does not exclude Fork for an earlier release at a member address with a lower tier (`proof_e2_r3.py` 6: a fork of
+depth 4 against a tier-3 release is allowed by CP(6)). Excluding Fork needs CP(M_T) at every release at every
+address involved, or equivalently CP(min M_T) over them. (Revision 4, check-3 finding 7: Theorem 1's proof uses only
+releases at the spent coin's address, so what each theorem needs is no Fork_alpha at the addresses it concerns, and
+CP(M_T) at every release at alpha excludes Fork_alpha.)
+
+### 2.3 Adversary
+
+The adversary breaks discrete logarithms, sees every broadcast at once (mempool), learns every release at its
+time (it may be the signer's host), front-runs, orders and censors transactions without limit, mines with any
+share of the hash rate, and creates any blocks and forks the ledger lets it create. It may choose fields of the
+owner's transactions that a payee chooses (its own output scripts and amounts). Theorem 1 puts no limit on
+censorship or reorganisation: chain behaviour enters only through the event Fork.
+
+### 2.4 Authorised intents and the bad event
+
+An **owner record keyed for (alpha, e)** is a commitment the owner computed whose member list contains
+(kappa_{alpha,e}, sigma_alpha, e, op). For an owner coin op at address alpha, the pair (I, j) is **authorised**
+if some owner record keyed for (alpha, e) contains op with intent I, and the owner released (alpha, e) at a
+level >= j.
+
+**BAD:** `C_inf` contains a transaction tx spending an owner coin op such that
+(i) tx uses the hash path and (I(tx), j(tx)) is not authorised for op; or
+(ii) (I(tx), j(tx)) is authorised for op but tx differs from tx_o(I(tx), j(tx)) outside the witness; or
+(iii) tx spends op through a leaf under B without a valid owner signature, or through any tree other than the
+owner's.
+
+Here tx_o(I, j) is defined through the owner's stored template T_o(I) (1.4); BAD(ii) compares tx with the owner
+transaction of the record that authorises (I, j).
+
+A third party's rebuild of the owner's transaction at a released lower level is tx_o(I, j') for an authorised
+(I, j'): not BAD, as intended (it only lowers the fee).
+
+## 3. Lemmas
+
+All hidden values (chain values, epoch keys, address secrets) have n = 8 n_v bits.
+
+### Lemma K (key schedule). Status: (a), (b), (c) proved.
+
+(a) *Computable set.* After releases at indices (i_1, j_1), ..., let i_min be the least released epoch index
+and q_max the largest released g-position. The values obtainable by hashing from the anchors and the releases are
+f_i for i >= i_min and g_q for q <= q_max, so (alpha, i, j) is **computable** iff i >= i_min and
+Lambda i + j + 1 <= q_max. Single-chain variant: iff Lambda i + j + 1 <= q_max. In both, (alpha, e) computable at
+time t implies that some release of an epoch >= e happened at or before t.
+
+(b) *Single-release isolation.* After one release (i_0, j_0) the computable set is {(i_0, j) : j <= j_0}. No other
+epoch. After two releases at one address, the epochs between them (two chains), or every epoch below the larger
+g-position (single chain), are computable; their safety comes from Lemma T (their windows are closed), not from the
+key schedule.
+
+(c) *Chain verification, given authenticated anchors (revision 3).* Suppose the salt sigma and the anchors (F, G)
+the validator compares against are alpha's own. (In format O they are read from the literal S and the path node,
+in format D from the reconstructed S' and the path node; section 4.3, step 1 shows they are alpha's outside the
+tree event B_tree. A tree collision is a tree event, not a chain-hiding failure.) If (f', g') passes V5 for
+(alpha, i, j), then f' = f_i and g' = g_{q(i,j)}, unless B_out or B_coll happened (section 4.2).
+
+*Proof.* (a) and (b) are reachability in two one-directional chains (checked exhaustively in `proof_e2_lemmas.py`
+K1). (c) The validator's last f-step is an evaluation Step_f(y, sigma, L - 1) whose output is F = f_L. If
+y != f_{L-1}, the point (y, sigma, L - 1) is either another owner's chain point at that tweak, whose output equals
+f_L (B_coll: two owner chain values at one tweak are equal), or not an owner point, and then its answer equals an
+owner chain value at its tweak (B_out). So y = f_{L-1}; by induction down to position i, f' = f_i. The g-walk is the
+same from G = g_0 upward to position q(i, j). QED.
+
+Revision 2 also stated classical hiding bounds here (E_K, E_k, E_pre, E_s), each by a marginal argument: "the hidden
+value is uniform given the view". That argument is invalid once another event has happened (review item 4; example
+in section 4.2). Revision 3 replaces them by the events of section 4.2, all bounded in one experiment.
+
+**Assumption on secrets.** The proof takes the address secrets t_alpha as independent and uniform n-bit
+strings. Deriving them from a wallet seed (W6: at least 256 bits) adds the wallet's own seed-guessing advantage.
+That term is multi-target over wallets (a seed guess can be tested against every revealed leaf), about
+Q^2 N_W 2^-256 for N_W wallets in the quantum case, and every hierarchical wallet with a 256-bit seed has it,
+whatever its output type. It is excluded from the theorems, and it caps the n_v = 40 profile's address
+secrets at the seed's strength (section 9).
+
+### Lemma T (timing). Status: proved.
+
+Let rho release (alpha, e_2, j_2) at tau under W2, with view tip t >= (e_2 + 1) P + M_T - 1. For every e <= e_2:
+(i) every height of epoch e is <= (e_2 + 1) P - 1 <= t - M_T;
+(ii) if e < e_2, every height at which V4 allows a spend for a record of epoch e is <= (e + 2) P - 1
+     <= (e_2 + 1) P - 1.
+Hence by F1, a block of `C_inf` at any such height created after tau implies Fork(rho).
+
+*Proof.* (i) h <= (e + 1) P - 1 <= (e_2 + 1) P - 1. (ii) V4 forces floor(s / P) = e + 1 <= e_2. QED.
+(`proof_e2_lemmas.py` T: 39,468 cases, no exception; with a two-epoch window it fails. The check restates the
+inequality; it is arithmetic, not independent evidence.)
+
+This is the only place D = 1 is used, and it is what makes the theorem hold with several releases at one
+address (re-registration after a withheld attempt, or reuse).
+
+### Lemma C (record targets). Status: proved.
+
+For an owner key of (alpha, e), let **rho_g(alpha, e)** be the earliest release at alpha of an epoch e_2 >= e,
+at time tau_g. By Lemma K(a), (alpha, e) is not computable before tau_g. For a member field of an Hc input X that
+equals (kappa_{alpha,e}, sigma_alpha, e), its **target set** is the set of commitments in the blocks of
+V(tau_g) at heights of epoch e (of P_alpha); it has at most N_e = P_alpha * 6,553 <= 943,632 < 2^19.85
+elements. T(X) is the union over X's fields that equal an owner key: |T(X)| <= 64 N_e. **T(X) is fixed once every
+owner key in X is exposed**, because every tau_g of those fields is then in the past and V(tau_g) holds only blocks
+created before tau_g. The probability bound is the event B_rec of section 4.2. (`proof_e2_lemmas.py` C measures the
+one-member search rate.)
+
+### Lemma M (tree binding) and Lemma I (intent uniqueness). Status: proved (deterministic, outside the events).
+
+M: Outside B_tree (section 4.2), every opening that a validator accepts for an owner program is an opening of the
+owner's tree: a hash-path spend uses S_alpha and B (hence alpha's salt and anchors), and any other spend uses a leaf
+under B through its true path. *Proof:* walk from the program down; at each node, the validator's evaluation has
+output equal to an owner node value, so its input is the owner's input at that node, or the two form a pair of
+distinct inputs with one owner output (B_tree). The tree-hash family includes the leaf and branch hashes, so a leaf
+hash equal to an owner branch value is also B_tree. QED. **This term is inherited from the output type**: every
+256-bit script-committed output (P2TR, P2WSH, P2MR) has it, since its nodes carry no per-output tweak.
+
+I: Outside B_I, each intent value the owner computed has exactly one template among all evaluated templates, so
+tx_o(I, j) (1.4) is well defined and a transaction whose level-j template hashes to an owner intent I is
+tx_o(I, j).
+
+### Lemma Ret (retention is harmless). Status: proved.
+
+(a) Removing valid spends cannot create a BAD spend: BAD asks for a valid spend in `C_inf`, and no step of
+Theorem 1 uses the existence of a valid spend. (b) V4 already forces s - h_r <= 2P - 1 <= 287 for P <= 144, so
+the retention rule never removes a spend the epoch rule allows (no liveness cost). (c) If a future table made
+P > 144, an authorisation older than 288 blocks would die and the owner would register again in a later epoch,
+whose key no earlier release reveals (Lemma K): a freeze, covered by Theorem 2. (d) Nodes need record bytes of
+the last 288 blocks only. (`proof_e2_lemmas.py` RET, `proof_e2_bounds.py` 1.)
+
+## 4. Theorem 1 (intent safety, classical random oracle model)
+
+**Theorem 1. Status: proved; the proof is rewritten in revision 5 (section 4.1) and has not been checked by anyone.**
+Revision 3's proof was checked by `PROOF-E2-CHECK3.md`, but the round-7 review showed that its sampling fact (Fact G)
+is false as stated (4.1). The statement and the bound below are unchanged. For every adversary of section 2.3 and an
+owner following Pi (W0 to W9), in format O, D32 or D40, both value profiles and both chain variants,
+
+    Pr[BAD and not Fork] <= eps_cl + Adv_fb,
+
+    eps_cl = m (q_s + 2 q_F + q_k + 64 q_c) 2^-n + 64 q_c N_e 2^-320
+             + q_T N_T' 2^-b + N_T'^2 2^-(b+1) + (q_I + N_I)^2 2^-513
+             + N_A^3 2^-257 + (N_A K)^2 2^-(n+1),
+
+where m = 2; q_s, q_F, q_k, q_c, q_T, q_I count non-owner evaluations (adversary, relays, validators) of the
+chain tops, the chain steps (f and g together), the key map, the record map, the tree hashes and the intent map;
+N_A is the number of owner addresses, N_T' the number of owner tree-hash evaluations including discarded
+generation candidates, N_I the number of owner intent evaluations; K = 2L + Lambda L + 3 <= 3,072 bounds the owner's
+hidden values per address; b is the tree width (256 in formats O and D32, 320 in D40); Adv_fb is the forgery
+advantage against the post-quantum leaves under B. No condition on censorship. Excluded: Fork, for every release
+(2.2). Out of scope: trees with a classical leaf (W7), seeds below 256 bits (W6), wallets that do not follow the salt
+policy W9 (for them the salt term must be taken over candidates, 4.2 item 1).
+
+**Per address (revision 4).** The proof (4.3) uses only the releases rho_2 (case A2) and rho_g (case B2), both at the
+spent coin's address. So for every owner address alpha, Pr[BAD at a coin of alpha and not Fork_alpha] is bounded by
+the same eps_cl + Adv_fb. More precisely, and this is the form Theorem 2 uses (revision 5): the union over all
+addresses alpha of the events "BAD at a coin of alpha and not Fork_alpha" is contained in the union of the events of
+4.2 and a forgery, which are events of the one experiment; so its probability is at most eps_cl + Adv_fb, with no
+factor for the number of addresses.
+
+**Addresses created at any time.** The owner may create an address (fix e_0 and pcode, compute its chains, keys and
+tree) after the adversary has started. Section 4.1 handles this through its programming-overlap rule: an owner point
+that comes into existence where a non-owner party evaluated earlier raises B_hit at that moment, and the run stops
+there. The bound is unchanged except in one place, item 3 of 4.2 (key points, single-chain variant).
+
+### 4.1 One experiment, stopped at the first flag (rewritten in revision 5)
+
+**Why revision 4's argument is withdrawn (round-7 review, items 4 and 5).** Revision 4 used a lazy experiment G' with
+two changes to the real one: (1) a non-owner evaluation at an owner point unexposed at that time was answered from a
+separate table; (2) every owner evaluation got a fresh value, even a repeat. Its **Fact G** said that the hidden
+components are independent of the whole transcript at every time. The reviewer's two-query counterexample shows this
+is false:
+
+- The adversary evaluates Hc at a well-formed record input X_z, with its own guess z in a member key field and every
+  other field equal to those of a record the owner will make (outpoint, salt, epoch, intent).
+- The owner then creates its record X_K, with key K hidden.
+- The adversary evaluates X_z again.
+
+In G' the first call is answered from the true table (X_z is not an owner point yet). The second is answered from the
+separate table if z = K (X_z is now an unexposed owner point) and from the true table otherwise. The two answers
+differ with probability 2^-n (1 - 2^-320), and only if z = K, so a difference reveals the hidden key. The run lies
+inside revision 4's B_hit (its definition included calls at points that become owner points later), so no
+probability was missing from eps_cl; but the sampling fact every bound relied on was false, and the proof did not
+say what happens to the experiment after such a call. The reviewer also observed (item 5) that change (2) gives two
+identical owner evaluations two different values, which the real experiment never does and which no flag covers.
+`proof_e2_r5.out` F1 and F3 reproduce both on exhaustive toys (F1: Pr[K = z | the answers differ] = 1; F3: a repeated
+owner evaluation differs from the real experiment in 12 of 16 assignments, with no flag raised). **Fact G and both
+changes are withdrawn.** The replacement below never masks an earlier call because its point will later become an
+owner point (that would need a causal construction, as the reviewer notes); it answers that call honestly and charges
+it when the owner point comes into existence.
+
+**Owner labels and owner points.** Each owner value has a **label**, and each label a **point** (its oracle input):
+
+| Label | Value | Point |
+|---|---|---|
+| (ftop, alpha), (gtop, alpha) | f_0, g_N | (t_alpha \|\| sigma_alpha) under the "SE2/ftop" or "SE2/gtop" oracle |
+| (f, alpha, i), i < L | f_{i+1} | (f_i, sigma_alpha, i) under Step_f |
+| (g, alpha, q), 1 <= q <= N | g_{q-1} | (g_q, sigma_alpha, q) under Step_g |
+| (key, alpha, i), i < L | kappa_{alpha,i} | (sigma_alpha \|\| le24(e_0 + i) \|\| f_i \|\| g_{q(i,0)}) under Hk |
+| (rec, d) | the commitment c_d | the record input X_d under Hc, for the owner record with description d = ((alpha_k, e_k, op_k) for k = 1..n, I) |
+
+t_alpha is an owner value without a label (assumption on secrets). A label's point **exists** from the time every
+value in it is fixed: top points at setup; chain points when the owner computes the chains (at the latest at the
+address's creation, and before any release at it); key points at creation (when e_0 is fixed); record points when the owner forms
+the record. At time tau a component of a point is **hidden** if it is t_alpha, a chain value not computable at tau
+(Lemma K(a); F and G are public from creation), or a key whose pair (alpha, i) is not computable at tau; otherwise it is
+**exposed**. An existing owner point with a hidden component is **unexposed**. By W1 every owner point is unexposed
+when it comes into existence (chains and keys exist before any release at the address, and records are keyed only
+above the released counter). Tree and intent inputs have no hidden component and are not owner points.
+
+**The real experiment, with an explicit coupling.** Every oracle is a table filled lazily: a point gets its value the
+first time anyone, owner or not, evaluates it. Fix two independent tables of uniform values: V, indexed by labels, and
+H, indexed by oracle inputs. The value given to a point x at its first evaluation is V(l) if x is at that time the
+point of an existing owner label l, and H(x) otherwise. Each fresh value is an entry not used before, chosen by the
+history, so the real experiment's law is unchanged.
+
+**The detached experiment G_det.** Same tables H and V, same coins for every party.
+
+- **Owner evaluations.** The owner's evaluation under label l returns V(l). A repeat under the same label returns the
+  same value (**repetition is memoised**).
+- **Non-owner evaluations** (adversary, relays, validators) at x: V(l) if x is the point of an existing owner label l
+  that is exposed at that time; H(x) otherwise, that is at a point that is not an owner point, at an unexposed owner
+  point, and at a point that is not an owner point yet.
+- **Tree and intent oracles:** H for everyone, the owner included.
+
+G_det is defined on every branch: it never stops, and it never reads a hidden value to answer anyone.
+
+**Flags and the programming-overlap rule.**
+
+- **B_hit, current:** a non-owner evaluation at the point of an existing owner label that is unexposed at that time.
+- **B_hit, overlap:** an owner label's point comes into existence at a point that some non-owner party evaluated
+  earlier. The earlier call is **charged at the moment the owner point comes into existence** (for the reviewer's
+  example: when the owner creates its record X_K), not at the time of the call.
+- **B_coll:** two of the owner's values of type t, chain value or key (over all addresses, at most K per address) are
+  equal; raised when the second of them is fixed.
+
+Let T_stop be the first time a flag is raised (B_pre of 4.2 is added to the stop set below).
+
+**Coupling claim.** Before T_stop, every evaluation by every party gets the same answer in the real experiment and in
+G_det; so the transcripts, the chain, the owner's choices and the owner's values coincide, and whether T_stop has
+occurred by time tau is decided by the common history. *Proof,* by cases on an evaluation at x before T_stop.
+
+- The owner, under label l. If x has never been evaluated, both give V(l). If the owner evaluated it before under l,
+  both give the memoised V(l). If the owner evaluated it before under a label l' != l, then l and l' have the same
+  point (**aliasing**); this implies B_coll (next paragraph), already raised when the values making the two points
+  were fixed, a contradiction. If only non-owner parties evaluated x before, the overlap flag was raised when x became
+  an owner point, a contradiction.
+- A non-owner party. If x is the point of an existing exposed owner label l: the first evaluation of x came after x
+  existed (otherwise overlap), so the real table holds V(l), as G_det answers. If x is the point of an existing
+  unexposed owner label, this evaluation raises the current B_hit (at T_stop itself the answers may differ). Otherwise
+  x is not an owner point now: both answer H(x) (a later change of status raises the overlap flag then). QED.
+
+**Repetition and aliasing (round-7 item 5).** Repetition is one label evaluated twice: the real experiment returns the
+stored value and G_det the memoised one, so no flag is needed. Aliasing is two distinct labels with one point: the
+real experiment gives them one value, G_det two independent ones, so it must be a flag. It is inside B_coll: points of
+different oracles or tweaks differ, so aliasing needs one oracle and one tweak. Two top points (t_alpha || sigma) and
+(t_beta || sigma) are equal only if t_alpha = t_beta; two chain points at one tweak only if two chain values are equal;
+two key points only if two f values (two chains) or two g values (single chain) are equal, the epoch field being
+the same; two record inputs X_d, X_d' with d != d' only if some member field has the same (kappa, sigma, e, op) for
+two different addresses, that is two equal keys, since op and I are in the input. Each is an equality of two owner
+values, which is B_coll. (`proof_e2_r5.out` F3.)
+
+**Stopping and the fundamental lemma.** Let Flag = B_hit or B_coll or B_pre (B_pre, defined in 4.2 item 4, contains the
+Hc part of B_hit, and like the others it is decided by the common history; adding it to the stop set lets the case
+analysis assume that the first evaluation of every record input came after its owner keys were exposed). The real
+experiment is **stopped** at T_stop: a run in which a flag is raised counts as a failure, whatever happens after, and
+nothing is concluded about it. By the coupling claim and the fundamental lemma of game playing (Bellare and Rogaway
+2006), for every event X,
+
+    Pr_real[X] <= Pr_det[X and not Flag] + Pr_det[Flag],
+
+and the events of 4.2 that are not flags have the same probability on unflagged runs in both experiments. This is
+the classical form of the stopping used in `PROOF-E2-QROM.md` section 8 (classical runs are discarded after B_pre);
+revision 4 used that stopping without defining it.
+
+**Fact D (detachment). Status: proved (revision 5).** In G_det, at every time tau and on every branch (with or without
+an earlier flag), the non-owner view up to tau (every answer given to a non-owner party, the chain, every published
+value, every release) is a function of H, of the V entries of labels exposed at tau, of the commitments V(rec, d) the
+owner has published, and of the parties' coins. Hence every owner value hidden at tau, or not yet fixed, is uniform
+and independent of that view, and of any point a non-owner party chooses at tau.
+
+*Proof.* A non-owner answer is H(x), except at an exposed owner point, where it is a value that is itself exposed:
+an exposed chain point (f_i, sigma, i) returns f_{i+1}, computable from f_i; an exposed point (g_q, sigma, q) returns
+g_{q-1}; an exposed key point returns its key, exposed with it; a record point returns its published commitment.
+Top points are never exposed. Whether x is an exposed owner point is decided by exposed values and the owner's own
+choices (salts, e_0, the outpoints and intents of its records), none of which is a hidden value. The owner publishes F and G (exposed by definition), commitments
+(record labels, independent of every chain value and key), tree roots and intents (from H). The owner's choices
+(creation times, e_0, records, releases, which tree candidates it keeps) depend on the chain, its schedule and its
+coins, and the chain is part of the view; no wallet rule makes a choice depend on the bits of a hidden value (an
+assumption on the wallet, stated as in revision 4). A release exposes some entries of an independent family and leaves the
+others uniform and independent. QED.
+
+Unlike Fact G, Fact D is a statement about G_det, which answers honestly at points that later become owner points,
+so it holds on every branch and needs no conditioning on the absence of earlier events. `proof_e2_r5.out` F2 checks it
+exhaustively on the reviewer's two-query example: in G_det the two calls at X_z always agree, the hidden key is
+uniform given the view for every first call and every adaptive second call, the real experiment and G_det agree on
+every assignment without a flag, and Pr[flag] is at most 2^-n per call. In the real experiment the overlap does leak
+(the owner's commitment equals the adversary's earlier answer), but only on the flagged branch, paid for once by B_hit.
+
+### 4.2 Bad events and their bounds (all in G_det, by Fact D)
+
+Every bound below is computed in G_det over the whole run, without conditioning on the absence of another event. A
+per-call bound uses Fact D at the time of the call (the hidden value is independent of the call's point), or the
+freshness of a value fixed after the call. An owner value of a later-created address is, at any earlier call, either
+not yet fixed (then fresh when fixed) or hidden (then independent of the call by Fact D), so the overlap part of B_hit
+has the same per-call bound as the current part, except where stated (item 3, keys).
+
+1. **B_salt**: three owner addresses share a salt (the first 16 bytes of B). **Under W9:** a wallet accepts a
+   candidate subtree without reading its root, except to reject a salt that repeats one of its own. Each candidate
+   root is a tree-hash output at an input with fresh per-address leaf data, so its value is uniform when first fixed
+   (whoever evaluates it first) and independent of the acceptance decision, apart from the duplicate check. So each
+   accepted salt is uniform on the 2^128 values minus the wallet's own earlier salts: each value has probability at
+   most 2^-128 / (1 - N_w 2^-128) for a wallet of N_w <= 2^64 addresses. Salts of different wallets are functions of
+   disjoint sets of oracle points and of independent wallet data, hence independent; two addresses of one wallet never
+   share a salt. So every triple with one salt spans three wallets, and
+   Pr <= C(N_A, 3) (2^-128 (1 + 2^-63))^2 <= N_A^3 2^-257.
+   Outside it, a tweak (sigma, pos) or (sigma, e) names at most m = 2 owner addresses, and the counts below use that.
+   (2^-161 at N_A = 2^32, 2^-137 at N_A = 2^40; neither shrinks with q.)
+   **Why the policy is needed (round-7 item 8).** Revision 4 bounded this term as if accepted salts were uniform, while
+   item 7 allows the owner to "choose, regenerate or discard candidates". Without a policy the only safe count is
+   over all candidates: N_T'^3 2^-257, which is 2^-149 at N_T' = 2^36 and **2^-125 at N_T' = 2^44**, above the 2^-128
+   residual criterion. W9 avoids it because a discarded candidate's salt never becomes an address's salt, and
+   acceptance does not select on the root's bits; the duplicate rejection only removes coincidences. A wallet that
+   grinds its root (for example a vanity prefix) concentrates salts and gets no such bound: in the toy of
+   `proof_e2_r5.out` F4 (24 addresses, 8-bit salts) W9 gives a triple rate of 0.023 against the per-address bound
+   0.031, while grinding to a 4-bit prefix gives 0.997. **Alternative, not adopted:** the whole of B as the salt
+   (`PROOF-E2-QROM.md` section 7) makes equal salts a tree collision and removes this term at n_v = 40, but does not
+   fit one SHA-256 compression at n_v = 32; the reviewer's further simplification (whole-B salt plus an explicit
+   relative index in the key and record tweaks) needs a new proof.
+2. **B_coll** (a flag): two of the owner's values (t_alpha, chain values, keys) are equal. In G_det they are
+   independent uniform entries, at most K = 1 + (L + 1) + (Lambda L + 1) + L per address:
+   Pr <= (N_A K)^2 2^-(n+1). Outside it, owner points are distinct (no aliasing) and the owner's chain values at one
+   tweak are distinct.
+3. **B_hit at chain tops, chain steps and keys** (a flag, current and overlap together). A non-owner evaluation at x is,
+   then or later, at an owner point only if x equals one of the at most m owner points of its tweak (outside B_salt)
+   through a component that is hidden at the time of the call, or not yet fixed. By Fact D that component is uniform
+   and independent of x, and a value fixed later is fresh: at most m 2^-n per evaluation, whether the owner point
+   already exists (current) or comes into existence later (overlap). Chain tops: m q_s 2^-n (t_alpha is never
+   exposed). Chain steps: m q_F 2^-n. Keys: m q_k 2^-n (a key point is unexposed only if f_i or g_{q(i,0)} is hidden;
+   the match of that component alone has probability 2^-n). **Keys of addresses created later:** an evaluation at
+   (sigma, e', f, g) made before alpha's creation becomes alpha's key point only if (f, g) = (f_i, g_{q(i,0)}) with
+   i = e' - e_0 for the e_0 chosen later; a union over the L possible i gives at most L 2^-2n <= 2^-n with two chains,
+   so the term stands, and at most L 2^-n with a single chain (point (sigma, e', g)): the term becomes
+   **m L q_k 2^-n** for single-chain wallets that create addresses after the adversary starts (revision 4). The union
+   over i is kept because it needs no assumption on how e_0 is chosen; Fact D would give m 2^-n if e_0 is chosen
+   without reading hidden chain values, which the wallet rules imply, but we do not rely on it.
+4. **B_pre** (in the stop set; contains the Hc part of B_hit, current and overlap): some non-owner evaluation of Hc at
+   a well-formed input (1.4) has a member field (kappa', sigma', e') equal to (kappa_{alpha,e'}, sigma_alpha, e') with
+   that key hidden at the time of the call or not yet fixed (its address or its key point created later). An owner
+   record input contains only keys hidden at its creation (W1), so a non-owner call at it before its creation, or
+   after it but before every key in it is exposed, is in B_pre. Per field, at most m addresses have salt sigma', each
+   with one key for epoch e' (i = e' - e_0). That key is hidden and independent of the field by Fact D, or it is a V
+   entry fixed after the call (a key value is fixed only once its key point exists, at or after creation): at most
+   m 2^-n per field and, with at most 64 fields, Pr <= 64 m q_c 2^-n. An input that is not well-formed has no member
+   fields; it is never an owner record input and never evaluated by validators.
+5. **B_out**: a non-owner Step evaluation at a point that is never an owner point (otherwise overlap) returns an owner
+   chain value at the same tweak (for Step_f at (x, sigma, pos): f_{pos+1} of an address with salt sigma; for Step_g:
+   g_{pos-1}). In G_det the answer is H(x), fixed at the first non-owner evaluation of x; each of the at most m owner
+   values it is compared with is either fixed before (then H(x) is fresh) or after (then the owner value is fresh):
+   Pr <= m q_F 2^-n. This is the classical form of the second-preimage search after a release (section 7), and it
+   covers exposed and hidden owner values alike.
+6. **B_rec**: the first evaluation of Hc at a well-formed point X that is never an owner record input, made at a time
+   when X has at least one field equal to an owner key and every such key is exposed, returns an element of T(X). In
+   G_det the answer is H(X), fixed at that evaluation; T(X) was fixed before it (Lemma C), so Pr <= 64 q_c N_e 2^-320.
+7. **B_tree**: two distinct (oracle, input) pairs of the tree-hash family, at least one evaluated by the owner (kept
+   or discarded), have equal outputs. The tree oracle is one table H for everyone in both experiments, so it raises no
+   flag; each output is fresh when first fixed, whoever evaluates it, whatever the order and however the owner's
+   generation adapts (W9 restricts only how the root is used for the salt). Pairs: owner with non-owner at most
+   q_T N_T', owner with owner at most N_T'^2 / 2: Pr <= q_T N_T' 2^-b + N_T'^2 2^-(b+1).
+8. **B_I**: two distinct templates evaluated under HI by anyone have equal intents: Pr <= (q_I + N_I)^2 2^-513,
+   owner-owner pairs and pairs chosen by a payee included.
+
+The sum of 1 to 8 is eps_cl. By the stopping inequality of 4.1, Pr_real[some event of 4.2] <= Pr_det[Flag] +
+Pr_det[some other event of 4.2] <= eps_cl. The terms are those of revision 4: revision 5 changes the proof, not the
+bound (`proof_e2_r5.out` F7 reproduces the table of 4.3).
+
+**The round-6 example (review item 4 of `REVIEW-R6.md`), in G_det.** An epoch-0 release makes f_0 public; the
+adversary tests candidate secrets t through Hs("SE2/ftop", t || sigma). The call at the true t_alpha is a current
+B_hit (term m q_s 2^-n): in G_det it gets H(t_alpha || sigma), not f_0, so the adversary cannot recognise t_alpha
+there, and a later Step_g call at the hidden g_N is a second B_hit, bounded by Fact D. In the real experiment the
+second call follows the first with certainty, but only in runs already stopped at the first; those runs are paid for
+once.
+
+**The round-7 example, in G_det.** The adversary's first call at X_z gets H(X_z); if z = K, the owner's creation of
+X_K raises the overlap B_hit and the run stops (term 64 m q_c 2^-n of B_pre); the second call gets H(X_z) again in
+G_det whatever K is. Nothing about K is visible in G_det, and the real run's leak (c = H(X_z) when z = K) is on the
+stopped branch.
+
+### 4.3 Proof of Theorem 1
+
+The argument runs in the real experiment, on a run that is not stopped (no flag of 4.1) and has none of the other
+events of 4.2. Assume BAD, not Fork, and none of the events of 4.2; we show a forgery against a leaf under B. Take the BAD spend tx
+in `C_inf`, at height s, spending owner coin op at address alpha, in a block created at tau_b.
+
+1. **Tree.** By Lemma M (outside B_tree), the opening is one of the owner's tree. If it is a leaf under B, BAD(iii)
+   needs a valid spend without the owner's signature: a forgery (Adv_fb). Otherwise it is the hash-path leaf with
+   S_alpha and B: in format O the literal S equals S_alpha, in format D the reconstructed S' does; either way the
+   salt is sigma_alpha and the anchors are alpha's F and G (the premise of Lemma K(c)).
+2. **Chains.** By Lemma K(c) (outside B_out, B_coll), the witness values are f_i and g_{q(i,j)}, with
+   e = floor(h_r / P), i = e - e_0 and level j.
+3. **Exposure at output time.** By the convention of 2.1 the first non-owner party to output these values evaluated
+   Step at (f_i, sigma, i) and (g_{q(i,j)}, sigma, q(i,j)) at that time tau_w < tau_b. Outside B_hit those owner points
+   were exposed, so (alpha, i, j) was computable at tau_w.
+4. **Key.** The validator's Hk evaluation is at alpha's key point, exposed, so it returns kappa_{alpha,e}. The record
+   input X it computes (V7) contains (kappa_{alpha,e}, sigma_alpha, e, op) and I(tx).
+5. **Case A: X is the input of an owner record**, intent I_o. Then I(tx) = I_o.
+   - A1: (alpha, e) was released at a level >= j. Then (I_o, j) is authorised, and by Lemma I (outside B_I)
+     tx = tx_o(I_o, j). Not BAD.
+   - A2: otherwise. g-position q(i, j) was computable at tau_w, so a release rho_2 with tau_2 <= tau_w reached a
+     position >= q(i, j). It is not a release of epoch e (none reaches level j), nor of an epoch below e (those reach
+     only positions < q(i, 0)), so e_2 > e. The spend is at height s with floor(s / P) = e + 1 <= e_2, in a block
+     created after tau_w >= tau_2. Lemma T(ii) and F1 give Fork(rho_2).
+6. **Case B: X is not the input of any owner record.** Let rho_g = rho_g(alpha, e), a release of an epoch e_2 >= e (it
+   exists by step 3 and Lemma K(a)). Outside B_pre, the first evaluation of Hc at X happened when every owner key in X
+   was exposed, so it is the evaluation of B_rec's definition, and its answer is R. The height h_r is in epoch e, so
+   h_r <= (e_2 + 1) P - 1 <= tip(V(tau_g)) - M_T.
+   - B1: `C_inf` and V(tau_g) agree at h_r. Then R is a commitment of V(tau_g) at a height of epoch e, so R is in
+     T(X): this is B_rec.
+   - B2: they differ at h_r. That is Fork(rho_g) by definition.
+
+Every case contradicts the assumption, so BAD and not Fork imply an event of 4.2 or a forgery:
+Pr[BAD and not Fork] <= eps_cl + Adv_fb. QED.
+
+**Values** (`proof_e2_r3.out` 4), log2, at two population budgets. Budget I: N_A = 2^32 addresses, N_T' = 2^36 owner
+tree-hash evaluations (16 per address, discarded candidates included), N_I = 2^40 intents. Budget II: N_A = 2^40,
+N_T' = 2^44, N_I = 2^44. (Revision 2 combined N_A = 2^40 with N_T = 2^32 tree nodes, which is inconsistent: every
+address has at least three tree nodes.)
+
+| profile, tree width | q | budget I: E2's own terms | budget I: total | budget II: E2's own | budget II: total |
+|---|---|---|---|---|---|
+| n_v = 32, b = 256 (O, D32) | 2^64 | -161.0 | -156.0 | -137.0 | -137.0 |
+| n_v = 32, b = 256 | 2^128 | -120.9 | -92.0 | -120.9 | -84.0 |
+| n_v = 40, b = 256 (O, D32) | 2^64 | -161.0 | -156.0 | -137.0 | -137.0 |
+| n_v = 40, b = 256 | 2^128 | -161.0 | -92.0 | -137.0 | -84.0 |
+| n_v = 40, b = 320 (D40) | 2^64 | -161.0 | -161.0 | -137.0 | -137.0 |
+| n_v = 40, b = 320 | 2^128 | -161.0 | -156.0 | -137.0 | -137.0 |
+
+"E2's own terms" are every term except the tree terms; they include the constant salt and owner-collision terms,
+which set the floor (-161 and -137) wherever the query-dependent terms are smaller. Query-dependent terms alone at
+q = 2^128: hiding 2^-120.9 (n = 256) or 2^-184.9 (n = 320), records 2^-166.2, intents 2^-257, tree 2^-92 (b = 256,
+N_T' = 2^36) or 2^-156 (b = 320). These are classical figures; they say nothing about quantum adversaries (section 5).
+
+**Fee ladder.** A spend at a level above the released one is a case-A2 spend (higher g-position): theft of fee by a
+miner needs Fork or an event of 4.2. Anyone may rebuild lower levels; those are tx_o(I, j') at a lower fee.
+
+## 5. Quantum random oracle model
+
+**Status (revision 5): under revision; not claimed as proved.** Revision 2's Theorem 1-Q rested on Claim Q2.1, which
+is false (5.1); revision 3 withdrew it. `PROOF-E2-QROM.md` revision 2 replaced it by Theorem 1-Q (under SP, every
+address fixed before the adversary's first call) and Theorem 1-Q' (under AC, addresses created adaptively), with the
+bound
+
+  Pr[BAD and not Fork] <= (sqrt(eps_G) + 2 Q sqrt(eps_S))^2 + Adv_fb^Q + N_A^3 2^-257 + (N_A K)^2 2^-(n+1)
+  + N_T'^2 2^-(b+1), eps_S = 64 m 2^-n, eps_G = 64 m Q 2^-n + 8 (Q + 1)^2 (m 2^-n + 64 N_e 2^-320 + N_T' 2^-b)
+  + 216 (Q + N_I + 2)^3 2^-512 (under AC: eps_S' = max(64 m L 2^-n, N_A 2^-2n), one chain N_A 2^-n).
+
+The round-7 review (`REVIEW-R7.md`) found that both proofs rest on exact-independence lemmas that are false as stated:
+
+- **Lemma L (SP), item 1:** two addresses with the same salt and chain position, f^A_{L-1} = x exposed, f^B_{L-1} = z
+  hidden; a call Step_f(x, sigma, L - 1) gets F_A if z != x and a mask value if z = x, so an answer other than F_A
+  reveals z = x. This is inside B_coll (no missing probability), but the lemma's unconditional claim is false.
+- **Lemma L' (AC), item 2:** one address, single chain, Lambda = 1, a chosen key a and an unchosen candidate b masked
+  from setup; after the release of index L - 2 the adversary rebuilds the owner's record input X_a, and a record-oracle
+  answer different from the published c reveals b = a. AC's B_coll covered t and chain values, not equalities between
+  candidate outputs U(alpha, e', i). This refutes the lemma, not necessarily the inequality (the 64 m L 2^-n term has
+  slack).
+- **Item 3:** under AC the counters count candidate identities, so r(x), s(x) can exceed 64 (up to 64 m L).
+- **Item 9:** Lemma S1' needs w(x) < t(x), while AC withdraws the chosen leaf at creation, which is also its opening.
+
+The repair is being written in `PROOF-E2-QROM.md` (revision 3, by another agent, in parallel with this revision):
+conditional exchangeability on a Good event (the owner-value table injective, every candidate output included),
+sampling without replacement, a Good-projected hybrid with p_Good = (N)_Z / N^Z, the simulator defined on bad
+branches too, the candidate-collision term J^2 / 2^321 (J <= N_A 2^24 L + N_A K; below 2^-173 at budget II), the
+constant 216 derived from Zhandry 2012 Thm 7.3 and the 2015 collision reduction, and w <= t in Lemma S1'. **This note
+does not claim the outcome.** The crossovers quoted in sections 0, 5.5 and 12 are those of the displayed bound,
+recomputed by the reviewer (two chains: 2^140.50 / 2^136.50 at budgets I / II for D40; AC single chain: 2^140.26 /
+2^136.27), and they are proved only once the revised file is written and checked. The reviewer accepted, under their
+hypotheses, the counter mask's mechanism, Lemma A / A', Lemma H, Lemma S' with 8 lambda q^2, the one-call phase
+construction, Lemma D under explicit disjointness, and the constant 216.
+
+Lemmas H and S below are those the new proof uses (`PROOF-E2-QROM.md` uses H in averaged form and S as Lemma S',
+with segments and withdrawals). Revision 2's text is in `PROOF-E2-r2.md` section 5.
+
+### 5.1 Why revision 2's argument was withdrawn (kept for the record)
+
+**Claim Q2.1 is false (review item 2).** Revision 2 claimed that, in its hybrid run (G-run), the state before each
+call is independent of the values hidden at that time, so that each call's hit probability is at most 64 m 2^-n.
+Counterexample: take two hidden owner keys a and b of two addresses with different salts, and non-owner two-member
+record inputs (x, y) with x in a's member field and y in b's, correct salts, epochs and outpoints, and two fixed
+intents (t in {0, 1}). Revision 2's G-run answers an input with the independent function R while one of its fields
+holds a hidden owner key, and with H otherwise. Before a's release, (x, y, t) gets R if x = a or y = b; after it,
+with a computable and b still hidden, it gets R only if y = b. Query every (x, y, t) before the release and every
+(a, y, t) after it. For y != b both answers at (a, y, t) change from R to H, and both agree with the earlier ones only
+with probability 2^-640; for y = b both stay R and agree. So the column y = b is identified while b is still hidden, and the
+next query can contain b: the hidden-set mass of one call is about one, not 64 m 2^-n. The attack needs about
+2^(2n+1) queries, so it is not an efficient attack on E2 and does not by itself refute the final inequality; it
+refutes the claim and the proof that uses it, and Q3(a)'s blind-output argument, which relied on it. Root cause:
+one record input can hold several owner keys, and exposing one changes the masking pattern of the others. Domain
+separation or one fixed R does not fix it, and a permanent mask is not an immediate fix either (later verification
+against H-generated commitments must still be simulated).
+
+**Other gaps the review found in the quantum proof**, all left to the repair:
+- **Q1** needs an unconditioned coupling: an auxiliary experiment with an independently sampled owner-value table,
+  programmed consistently and coupled to the real one until a defined bad event, accounting for the adversary's
+  quantum queries made before the owner programs its values. (Section 4.1 is the classical form of this.)
+- **Q3(c), Q3(d)**: Lemma S's hypotheses (5.3) were not proved for the actual simulator: honest owner calls, the
+  owner/non-owner split of record inputs, adaptive disclosure; and the owner's tree targets were said to be "fixed
+  by Q1", which Q1 does not establish once tree generation is adaptive (section 4.2, event 7).
+- **Constants.** Zhandry's quantum collision theorem gives C (q + 2)^3 / N; the review gives the explicit
+  conservative form 216 (q + 1)^3 / N, which a repair should use instead of an untracked C_Z.
+- **Salt residual.** At N_A = 2^40 the constant salt term is 2^-137, larger than the advertised n_v = 40 "E2 total"
+  of 2^-163.1, which therefore was a figure for query-dependent terms only. Any future table must include the
+  constants or say "query-dependent terms only", with the population budget stated.
+
+A repair had to give a simulator, or a compressed-oracle argument, that tracks the correlation created when one member
+of a multi-key record input is exposed, and prove Lemma S's hypotheses for each search it uses. `PROOF-E2-QROM.md`
+revision 2 attempted both: a different simulator (route (a), per-key counter), the unconditioned coupling (Lemma A),
+Lemma S's hypotheses for the chain, record and tree searches, the explicit constant, and the salt residual in every
+total. The round-7 review accepted the counter mask's mechanism but refuted the exact-independence Lemmas L and L'
+(section 5, status), so the repair is itself under revision.
+
+### 5.2 Lemma H (adaptive hybrid). Status: proved, under hypotheses H1 to H3.
+
+Hypotheses (from the review): **H1** the registers that determine S_k are computational-basis registers used only
+as read-only controls during call k; **H2** the projector Pi_k depends only on call k's input register and those
+control registers, not on the response register the call modifies; **H3** adaptivity is implemented by the same
+controlled circuits in every hybrid (S_k and G_k are computed by the same unitaries whichever oracle earlier calls
+used). Under H1 to H3:
+
+Consider an experiment with Q oracle calls interleaved with arbitrary unitaries. For call k, let S_k be a set of
+oracle inputs that is a function of computational-basis registers at that point (environment records and
+secret registers), let Pi_k project onto "call k's input register holds an element of S_k", and let G_k be an
+oracle with G_k(x) = H(x) for every x not in S_k (G_k may depend on the same registers and on extra
+randomness). Let phi_k be the joint state just before call k in the run where calls 1 .. k-1 use G_1 .. G_{k-1}.
+Then for every event E decided by a final measurement,
+
+    | sqrt(Pr_H[E]) - sqrt(Pr_G[E]) |  <=  2 sum_k || Pi_k phi_k ||  <=  2 sqrt( Q sum_k || Pi_k phi_k ||^2 ),
+
+where Pr_G uses G_k at every call k, and ||Pi_k phi_k||^2 is the probability that measuring call k's input in the
+G-run gives an element of S_k.
+
+*Proof.* Let psi^(k) be the final state when calls 1 .. k use G and calls k+1 .. Q use H; psi^(0) is the H-run
+and psi^(Q) the G-run. psi^(k-1) and psi^(k) share calls 1 .. k-1 (state phi_k) and calls k+1 .. Q, so
+psi^(k-1) - psi^(k) = V_k (O_H - O_{G_k}) phi_k with V_k unitary. Pi_k is diagonal in the basis of the input and
+the registers that fix S_k, so it commutes with both oracle unitaries, and O_H - O_{G_k} vanishes on the range of
+1 - Pi_k. Hence ||psi^(k-1) - psi^(k)|| = ||(O_H - O_{G_k}) Pi_k phi_k|| <= 2 ||Pi_k phi_k||. Telescope, use the
+triangle inequality, then | ||P_E psi_H|| - ||P_E psi_G|| | <= ||psi_H - psi_G|| and Cauchy-Schwarz. QED.
+
+This is the hybrid argument of Bennett, Bernstein, Brassard and Vazirani (1997) in the form of Unruh's
+one-way-to-hiding lemma (2014), written for a set that may change from call to call. Nothing in it needs S_k to
+be fixed in advance: the semi-classical version of Ambainis, Hamburg and Unruh (CRYPTO 2019), which revision 1
+tried to use, has a better dependence on the guessing probability but is stated for a fixed set; for our
+purpose (a per-call guessing probability bounded by eps) the plain hybrid gives 2 Q sqrt(eps), a smaller
+constant than the 4 (Q + 1) sqrt(eps) revision 1 used. (`proof_e2_lemmas.py` HYB checks the inequality on a
+64-dimensional statevector with a set that shrinks at two release times.)
+
+The review judged this lemma substantially correct under H1 to H3: revision 2's failure was its estimate of
+sum_k ||Pi_k phi_k||^2 (Claim Q2.1), not the lemma.
+
+### 5.3 Lemma S (staged marked search). Status: proved from Zhandry's bound, under hypotheses S1 to S5.
+
+Hypotheses (from the review): **S1** the partition {D_u} is fixed, disjoint, and chosen independently of the
+unopened values; **S2** no advice given to the algorithm exposes an unopened restriction F|D_u; **S3** before
+opening, calls at D_u are answered from an independent function; **S4** the target family T(x) of each x in D_u is
+fixed when D_u opens, from information independent of F|D_u, and never changed afterwards; **S5** the rest of the
+experiment is simulated coherently (as unitaries, without measurements that depend on F|D_u). Under S1 to S5:
+
+Let F: D -> {0,1}^l be uniform, with D split into parts D_u that **open** at times t_u fixed by the classical
+transcript. Before t_u, calls at points of D_u are answered by an independent uniform function; from t_u on, by
+F. For x in D_u let T(x) be a set of size at most lambda 2^l (lambda 2^l an integer), determined at time t_u by
+the transcript and by randomness independent of F restricted to D_u. Then a Q-call quantum algorithm (some calls
+may be classical) makes a classical call at, or outputs, an open x with F(x) in T(x) with probability at most
+
+    8 (Q + 1)^2 lambda.
+
+*Proof.* Reduce to distinguishing a function b: D -> {0,1} with independent Bernoulli(lambda) values from the
+zero function, which needs advantage at most 8 lambda q^2 with q calls (Zhandry, CRYPTO 2012, the bound
+Hulsing, Rijneveld and Song use in PKC 2016). The distinguisher runs the whole experiment, sampling every other
+oracle and secret itself (it need not be efficient), and answers a call at an open x with F(x) built from b(x)
+and its own independent randomness r1(x) uniform in [0, lambda 2^l), r2(x), r3(x): F(x) is element r2(x) of T(x)
+if b(x) = 1 and r1(x) < |T(x)|, and element r3(x) of the complement of T(x) otherwise. Each y in T(x) then has
+probability lambda (|T(x)| / (lambda 2^l)) / |T(x)| = 2^-l and each y outside has (1 - |T(x)| 2^-l) /
+(2^l - |T(x)|) = 2^-l, independently over x; T(x) is known when x opens and calls before that are answered by the
+distinguisher's own function, so the simulation is exact. With b = 0 no open x is ever marked. The
+distinguisher outputs 1 when a classical call or the final output is a marked open x (one more call to b for
+the output). Its advantage is at least the success probability, with Q + 1 calls. QED.
+(`proof_e2_lemmas.py` SRCH runs Grover's algorithm, the best generic search, with half of the domain opened
+half-way: success stays below the bound at every Q, at most 0.18 of it.)
+
+**Factor.** The proof counts one call to b per call to F. Implemented naively (compute b(x), use it, uncompute it) a
+call to F costs two calls to b, which gives 32 (Q + 1)^2 lambda; the review notes that a one-call phase-query
+construction exists, so the factor two is not mandatory. `PROOF-E2-QROM.md` section 4 writes it out (one call to b
+per call to F, checked exhaustively in its check T4; accepted by the round-7 review), and argues the hypotheses for
+E2's chain, record and tree searches (its 5.2 and 9.4); those arguments depend on Lemmas L and L', under revision.
+
+### 5.4 Attack estimates (status: estimates, not bounds)
+
+The best quantum attacks we know on each part, at about the cost of a Grover or multi-target Grover search:
+
+| Target | Cost (oracle calls) | Note |
+|---|---|---|
+| preimage of a released chain value at the next position | 2^(n/2): 2^128 (n_v = 32), 2^160 (n_v = 40) | opens the next, still open epoch; no reorg, no intent guess |
+| epoch key against a published record, guessable intent | about 2^(n/2) | same orders |
+| record search, 64 N_e targets per query | about sqrt(2^320 / 2^25.85) = 2^147.1 | 40-byte commitments |
+| tree node, N_T owner nodes | about sqrt(2^b / N_T): 2^110 (b = 256, N_T = 2^36), 2^142 (b = 320) | inherited, section 5.5 |
+| intent collision (payee-chosen templates) | about 2^(512/3) = 2^170.7 | |
+| wallet seed, 256 bits, N_W wallets | about sqrt(2^256 / N_W): 2^112 at N_W = 2^32 | outside E2, section 9 |
+
+These are costs of attacks we know, not lower bounds on all attacks. The intended security claims are the bounds of
+`PROOF-E2-QROM.md`, whose proof is under revision; each of its terms has a matching attack in this table except the hiding term, whose constant
+(2 sqrt(64 m)) is a proof artefact.
+
+### 5.5 Tree width and the 128-bit target (review item 9)
+
+The tree term has the shape 8 (Q + 1)^2 N_T 2^-b in the quantum proof (`PROOF-E2-QROM.md` 5.2 (d) under SP, 9.4 (d)
+under AC), and a real generic attack matches it: a multi-target quantum search over
+attacker-chosen openings against the N_T eligible owner nodes, about sqrt(2^b / N_T) queries. P2MR's depth-one rule
+for the hash path makes the opening search direct. Crossovers (log2 Q* = (b - log2 N_T - 3) / 2; `proof_e2_r3.out` 3):
+
+| b (bytes) | N_T = 2^32 | N_T = 2^36 | N_T = 2^44 |
+|---|---|---|---|
+| 256 (32) | 2^110.5 | 2^108.5 | 2^104.5 |
+| 296 (37) | 2^130.5 | 2^128.5 | 2^124.5 |
+| 320 (40) | 2^142.5 | 2^140.5 | 2^136.5 |
+| 384 (48) | 2^174.5 | 2^172.5 | 2^168.5 |
+
+- **Inside ordinary P2MR (format O, 32-byte programs, 256-bit TapLeaf and TapBranch), 128 bits is out of reach
+  whatever E2 does**: the attack costs about 2^110 at 2^36 owner nodes, and every 32-byte script-committed output
+  has the same term.
+- **48 bytes is not needed and does not fit**: SegWit witness programs are 2 to 40 bytes (revision 2's suggestion of
+  48-byte programs was wrong). 37 bytes is the minimum at N_T = 2^32 but fails at 2^44 (2^124.5); 40 bytes holds up
+  to N_T = 2^61.
+- **Widening only the outer root is insufficient**: with 256-bit inner nodes the attacker searches for a second
+  opening of an inner node (the leaf hash or B), multi-target over all owner inner nodes. Every tree hash must be
+  40 bytes wide, as in format D40.
+- **Fallback key commitments** (the WOTS+ and Anchor leaves under B, and their key hashes) have their own widths and
+  multi-target terms; under Leaf40 they are not specified or analysed here.
+
+**Which deployment could reach 128 bits end to end.** Only format D40 with n_v = 40 and 40-byte record commitments.
+For it, the displayed bound of Theorem 1-Q (SP) and Theorem 1-Q' (AC, two chains) reaches order one at 2^140.50
+(budget I) and 2^136.50 (budget II); with one chain under AC the reviewer recomputes 2^140.26 and 2^136.27. These are
+**crossovers of the displayed upper bound**, below Q 2^-128 for every 1 <= Q <= 2^128 (at Q = 2^128 the bound is
+about 2^-25 and 2^-17), and **the proof of that bound is under revision** (section 5): until `PROOF-E2-QROM.md`
+revision 3 is written and checked, "met" is not claimed even for the theorem's terms. End to end it is **not
+established**: the quantum proof is under revision, Adv_fb^Q of the post-quantum leaves under a 40-byte tree is
+unspecified, Fork is excluded and not bounded, format D needs a new witness version, and a 256-bit wallet seed keeps a multi-target search of about 2^112 at 2^32 wallets,
+which only a change outside E2 removes (a per-wallet public tweak in the seed derivation, or a longer seed). Format O,
+the BIP-360-compatible one, cannot reach it: 2^108.50 / 2^104.50 whatever n_v.
+
+## 6. Theorem 2 (liveness: withholding and censorship only freeze)
+
+Revision 2's Theorem 2 was false as written (review item 3): its proof used the earliest release, which its
+hypotheses did not require. With P = 6, M = 3, C = 3 and a record of epoch e, the spend is valid at heights
+6e + 9 .. 6e + 11, W2 allows a release at any tip 6e + 8 .. 6e + 10, and a release at 6e + 10 leaves only block
+6e + 11: an adversary that omits the spend there makes it expire, while L1 and L3 hold and L2 never applies
+(`proof_e2_r3.py` 5: revision 2's statement fails in 33,403 of 80,946 (P, tier, C, tip) cases; sim S10 shows the same
+with the real validator). It also needed conditions on earlier releases (review item 7) and on conflicting spends
+(review item 8).
+
+**Theorem 2. Status: proved; restated in revision 5 (L2, L3 on the inclusion chain; L5 split), not checked by
+anyone.** Revision 3's statement was checked by `PROOF-E2-CHECK3.md`; the round-7 review found two defects that
+revision 4 kept (items 6 and 7), shown below as negative tests. Fix one attempt: an owner transaction tx* whose
+hash-path inputs form one address or a V7 group (one P, tiers M_1 .. M_n, M = max M_k), with a record for epoch e.
+
+**Heights on the inclusion chain (revision 5).** For a time tau, let h(tau) be the height of the last block of
+`C_inf` created at or before tau: the final chain's height at tau. A transaction is **valid at height s** if it would
+be valid in a block of `C_inf` at height s, given the blocks of `C_inf` below s. Revision 4 wrote "a tip t" in L1 and
+L2 without saying which chain, and L3 used the signer's checked view; the two can differ (item 7).
+
+Assume:
+
+- **L1 (record):** an honest broadcaster (the owner or any honest relay) broadcasts the carrier transaction holding
+  the record at a time tau_0 with h_0 = h(tau_0), h_0 + 1 >= eP and h_0 + C <= (e + 1) P - 1, and the carrier is valid at
+  every height of (h_0, h_0 + C] (its own inputs unspent, fee competitive, record space available).
+- **L2 (inclusion, on `C_inf`):** if an honest party broadcasts a transaction at time tau and, for some
+  h' >= h(tau), the transaction is valid at every height of (h', h' + C], then it is in `C_inf` at a height <= h' + C.
+- **L3 (release, and a broadcast deadline on the inclusion chain):** the signer releases every member at one tip
+  t_rel of its checked view V with (e + 1) P + M - 1 <= t_rel (W2), the record being in V at a height of epoch e; an
+  honest party broadcasts the spend at a time tau_b at or after the release, with h_b = h(tau_b), and
+
+      h* + C <= (e + 2) P - 1,   where h* = max(h_b, (e + 1) P + M - 1).
+
+  **Signer-lag form.** If the spend is broadcast at the release and the signer's view lags the final chain by at most
+  Delta blocks (h_b <= t_rel + Delta; a stated assumption on the signer's connectivity, not proved here), then
+  t_rel + Delta + C <= (e + 2) P - 1 implies L3, because h* <= t_rel + Delta. With Delta = 0 at the earliest release
+  this is C <= P - M.
+- **L4 (no Fork at the members):** no Fork_alpha (2.2) for every member address alpha: no release at alpha, the
+  group release included, is followed by a final chain that differs from the signer's view at a height inside or
+  before that release's epoch, each at the depth of alpha's own tier. CP(M_k) at every release at member k implies
+  it; CP(M) alone does not (review item 7 of round 6; `proof_e2_r3.py` 6). Restricting to fresh addresses (no earlier
+  release at any member) leaves only the group release in this condition.
+- **L5a (validity apart from conflicts):** at every height of (h*, h* + C], tx* is valid apart from its hash-path
+  rules and apart from the unspentness of its inputs: its nLockTime and sequence locks are satisfied, the scripts of
+  its other inputs are valid, its weight and amounts are valid, and its fee meets L2's inclusion premise (competitive
+  at those heights).
+- **L5b (no conflict):** no input of tx*, owner coin or other, is consumed in `C_inf` by another transaction at a
+  height <= h* + C.
+
+**Conclusion.** Under L1 to L5b, tx* is in `C_inf` at a height <= h* + C <= (e + 2) P - 1. This part uses no
+probability: the owner's own values pass V1 to V8.
+
+**Conclusion without L5b** (L1 to L5a only): by height h* + C, tx* is in `C_inf`, or some input of tx* is consumed in
+`C_inf` by another transaction at a height <= h* + C; and, except with probability eps_cl + Adv_fb, every such
+consumption of an owner coin at a member address is authorised (a hash-path spend with a released intent, for example
+a third party's rebuild of tx* at a lower released level, or a fallback spend with a valid owner signature). For a
+group this is **one** bound, not one per member: the per-address form of Theorem 1 (section 4) puts the union over all
+member addresses inside the union of the events of 4.2 and a forgery, which are events of the one experiment. L5a
+cannot be dropped (next paragraph).
+
+**Two negative tests for revision 4's statement (round-7 items 6 and 7).**
+
+- **nLockTime (item 6).** P = 6, M = 3, C = 3, record in epoch e: give tx* a height nLockTime of (e + 2) P - 1, the last
+  height of its window. L1 to L4 hold, no input is consumed by anyone, and the hash-path rules hold at every height of
+  the window, yet tx* is valid at no height of it, so nothing confirms. Revision 4's conclusion without L5 ("tx* is in
+  `C_inf`, or some input is consumed") is false; here L5a fails, so revision 5's theorem does not apply. Sim S11 runs
+  it with the real validator; `proof_e2_r5.out` F5 counts it over every locktime.
+- **Stale signer tip (item 7).** P = 6, M = 3, C = 3, e = 0: the spend is valid at heights 9 .. 11. The signer's
+  checked view has tip 8, the earliest W2 tip, and 8 + 3 = 11 <= (e + 2) P - 1, so revision 4's L3 holds; the view
+  is a prefix of the final chain (no Fork), but the final chain is at height 20 when the spend is broadcast. The spend
+  is valid at no height above 20 and expires. Here h* = 20 and h* + C = 23 > 11, so revision 5's L3 fails. Sim S12
+  runs it with the real validator; `proof_e2_r5.out` F6 shows over 2,548,882 (P, tier, C, t_rel, h_b) cases that
+  revision 4's condition is wrong in 184,585 and revision 5's in none, and that the signer-lag form is sufficient (it
+  restates the rules as arithmetic, so it shows the counterexample is real, not that the proof is right).
+
+*Proof.* L1 and L2 are what make L3's premise reachable: the carrier is valid on (h_0, h_0 + C], so by L2 it is in
+`C_inf` by height h_0 + C <= (e + 1) P - 1, inside epoch e, where the signer can see it. The record's place in the final
+chain comes from L3 and L4, not from L2. By L3 the record is in V(t_rel) at a height h_r of epoch e, with
+h_r <= (e + 1) P - 1 <= t_rel - M. By L4 there is no Fork_alpha for the group release at any member alpha, so `C_inf`
+agrees with V(t_rel) at every height <= (e + 1) P - 1, and holds the same record at the same (h_r, ord). W2 holds for
+every member (M_k <= M). By V4 for every member, tx* passes its hash-path rules at every height of
+[(e + 1) P + M, (e + 2) P - 1], which contains (h*, h* + C] because h* >= (e + 1) P + M - 1 and h* + C <= (e + 2) P - 1
+(L3). With L5a and L5b, tx* is valid at every height of (h*, h* + C]; since h* >= h_b = h(tau_b), L2 applies with
+h' = h* and puts tx* in `C_inf` by h* + C. Without L5b: if no input of tx* is consumed in `C_inf` by another
+transaction at a height <= h* + C, the same argument applies; otherwise some input is consumed there. If that input
+is an owner coin at a member address alpha, Theorem 1 in its per-address form (no Fork_alpha, given by L4) says the
+consuming transaction is not BAD outside the events of 4.2 and a forgery, i.e. it is an authorised hash-path spend or
+a fallback spend with the owner's signature; those events have total probability at most eps_cl + Adv_fb whatever the
+number of members. QED.
+
+Checks: `proof_e2_r3.py` 5 (every allowed P, tier, C and release tip, with the inclusion chain at the signer's tip:
+the spend survives an omitting adversary iff t_rel + C <= (e + 2) P - 1, 0 mismatches in 80,946 cases; at the earliest
+release the condition is C <= P - M); `proof_e2_r5.py` F5 and F6 (revision 5: nLockTime, and the inclusion height h_b
+free); `proof_e2_sim.py` S8 (one address), S9 (a same-P group with mixed tiers: valid exactly from (e + 1) P + max M_T
+to (e + 2) P - 1), S10 (late release), S11 (nLockTime beyond the window), S12 (stale signer tip), all with the real
+validator.
+
+**Why one P per group.** With different P the members' windows intersect only for records in the last P_small
+blocks of a P_big epoch, and for 21 of the 41 allowed mixed pairs never (`proof_e2_lemmas.py` GRP,
+`proof_e2_check.py` X4). Such a record would usually be a dead attempt from the start, so V7 forbids it.
+
+**Freeze only, and its limits (revision 3, review item 12).** Without L1 to L5b (a host that withholds, censorship
+longer than the window, the record pushed into the next epoch, a late release), Theorem 1 still holds with no
+condition on censorship: the coin stays unspent, or is spent with an authorised intent. That is a freeze, with
+these limits:
+- **Attempts expire.** An attempt dies at (e + 2) P - 1 (W5), whatever the reason. The 288-block retention is
+  compatible with the window (2P - 1 <= 287 for P <= 144, Lemma Ret) but does not extend it.
+- **Retries are finite.** A later attempt in an epoch above the released counter uses a key that no earlier release
+  reveals (Lemma K(b)), so the host's knowledge gives nothing, and it succeeds once L1 to L5b hold for it. But an
+  address has L epochs (from e_0 to e_0 + L - 1: 43 days at P = 6, Lambda = 1, to 1,023 days at P = 144); once they
+  are used up, or if the experiment's horizon ends first, only the fallback leaves remain. A censor that outlasts the
+  hash path's lifetime forces the fallback leaf.
+- **A censoring majority is not only a censor.** With a majority of the hash rate it can also reorganise: a fork of
+  depth >= M_T + 1 into a released epoch is the excluded event Fork, under which Theorem 1 says nothing. "Freeze, not
+  theft" holds only while Fork does not occur.
+- With signatures a censoring majority also freezes, so E2 matches signatures for censorship without reorganisation.
+- **Record space as a censorship vector:** R_max makes record bytes scarce, so a fee-paying spammer without hash power
+  can delay records by filling R_max in every block of an epoch, about 65.5 kvB of witness-weight record bytes per
+  block. That is a freeze, priced at those fees; L1 and L2 absorb it.
+
+Windows W = P - M at the earliest release (`proof_e2_bounds.out` 8): 3 blocks at P = 6, M = 3; 124 at P = 144,
+M = 20; 44 at P = 144, M = 100. A short window means more re-registrations under fee spikes (the ladder helps), and
+a release later than the earliest tip shortens it further, as does a broadcast made when the final chain is
+already above the signer's tip (L3 counts from h* = max(h_b, (e + 1) P + M - 1)).
+
+**Estimate of the excluded event, not a theorem.** An attacker that learns the key at release must mine, after
+the release, a block at a height of epoch e and then outrun the honest chain from at least M_T + 1 blocks
+behind; pre-mining stops at height (e + 1) P - 2, because every later block of its fork must come after its
+record. With Nakamoto's idealised race (no selfish mining, ties to the attacker) the success probability is about
+(a / (1 - a))^(M_T + 1) for hash share a: 2.7e-3 at M_T = 6, a = 0.30; 1.5e-2 at M_T = 20, a = 0.45;
+1.6e-9 at M_T = 100, a = 0.45 (`proof_e2_bounds.out` 7). **This estimate covers reorganisation only.** For an
+eclipse, W2's header rule makes the attacker show the signer at least M_T + 1 blocks past the record that meet the
+consensus targets; it does not prove that the attacker is M_T blocks ahead of the honest network: the shown branch
+may fork before the record, a retarget boundary between the checkpoint and the tip lets chosen timestamps lower the
+targets, and the honest chain's progress during the eclipse is invisible to the signer. The price of an eclipse
+under the rule is not computed. Without the rule an eclipse would be almost free.
+Whether that price is acceptable is the economic question of `vault_record_fixes.md` 4.1, outside this note.
+
+## 7. Specific threats (corollaries of Theorems 1 and 2)
+
+- **Copied records.** A copy in the same epoch has the same commitment, hence the same intent: harmless. A copy
+  in another epoch is checked with that epoch's key and epoch field, so it opens only through B_rec. Front-running a
+  record or delaying it into the next epoch is a freeze (W2 checks the epoch). Sim S6.
+- **Withholding host.** The host is an adversary that learns the release: Theorem 1 applies (no theft), Theorem 2
+  (freeze until the owner re-registers with another broadcaster). Sim S2 (two releases, every fork depth), S8.
+- **Preimage of a released value.** After a release, a second preimage of the released g at the next position
+  opens the next epoch while it is open (no reorg). Classically it is the event B_out (m q_F 2^-n); quantumly it is a
+  Grover search at one tweak, about 2^(n/2) (section 5.4), bounded by the term 8 (Q + 1)^2 m 2^-n of
+  `PROOF-E2-QROM.md` (event (b); proof under revision).
+- **Address reuse.** Keys are separated by address and epoch, not by coin: coins at one address share keys and
+  tier, the address is the disclosure unit, and the outpoint is bound only in the record. A coin arriving after a release has records only in
+  computable epochs, all of them sealed at the release (they are <= the released epoch), or in later epochs,
+  whose keys are not computable: Theorem 1 covers it, with no maturity rule and no sweep window. The cost is W4:
+  a release opens every owner record of that (address, epoch). Shared keys with per-coin waits would be unsafe
+  (sim S5: depth 2 instead of 4); the tier rule fixes it.
+- **Epoch-boundary races.** A record mined outside its keyed epoch is inert, because both kappa and e enter the
+  commitment (sim S6). A reorg that moves the owner's record across the boundary invalidates the owner's spend
+  (liveness only); an attacker record in epoch e after a release needs Fork. A spend outside
+  [(e + 1) P + M_T, (e + 2) P - 1] is invalid. Releases at the window's edges are covered by Lemma T for every
+  tip allowed by W2.
+- **Multi-target over all coins.** Chain steps, keys and record members are tweaked by salt, position and
+  epoch, so the hiding terms carry m <= 2, not N_A (`proof_e2_lemmas.py` K2 for chains, K3 for keys). Records
+  carry 64 N_e per query (40 bytes absorb it). The tree term carries N_T and is inherited.
+- **Groups.** One P per group (V7); each member is protected by its own tier; theft of a member needs a fork
+  into its released epoch (sim S9). For liveness, an earlier lower-tier release at a member address is protected
+  only by its own tier, not by the group's maximum (Theorem 2, L4), and an authorised conflicting spend of one input
+  stops the group transaction without a theft (Theorem 2 without L5b; one global bound, not one per member).
+- **Late release.** A release at a tip later than the earliest W2 allows is safe but can expire (section 6, sim S10).
+- **Stale signer, nLockTime.** A signer whose view lags the network can release in time on its own tip after the
+  window has passed on the network; the spend then expires (a freeze, sim S12). A transaction whose nLockTime or
+  sequence locks fall outside the window never confirms, with no input consumed (sim S11); Theorem 2 excludes it by
+  L5a.
+- **Self-carry.** Binding the carried record in the annex defeats stripping but makes it a forward dependency (W8).
+- **Classical leaf in the tree.** Excluded by W7; with one, a discrete-log adversary spends the coin as soon as
+  the leaf's key is exposed, whatever E2 does.
+- **Eclipse.** With cheap headers it would be the cheapest theft; W2's header rule excludes that. With
+  real-difficulty headers it is part of Fork, and its price is not computed (section 2.2, section 6).
+- **Record-space spam.** A freeze (section 6).
+- **Pointer.** Absolute: one witness is valid at all P - M_T heights of the window (124 at P = 144, M_T = 20);
+  the relative pointer of E2 was valid at one height (sim S7).
+
+## 8. Parameter conditions
+
+| Condition | Where used | Holds (`proof_e2_bounds.out` 1; `proof_e2_r3.out`) |
+|---|---|---|
+| Spend window inside epoch e + 1 (D = 1) | Lemma T, case A2 | by V4 |
+| M_T <= P - 3 | non-empty window, Theorem 2 | 11 allowed (P, T) pairs |
+| M(val) <= M_T | Fork depth >= M(val) + 1 | V2 |
+| one P per group; window P - max M_T >= 3 | Theorem 2 for groups | V7; 3 to 44 blocks at the largest tier |
+| 2P - 1 <= 288 | Lemma Ret | max 287 |
+| (L - i) + q(i, j) <= S_max = 1,024 | validation budget | 1,024 and 1,021 |
+| chain step: one SHA-256 compression (n_v = 32) or one Keccak-f (n_v = 40) | E2-D | 52 bytes <= 55; 66 bytes < 136 |
+| 6,553 records per block < 2^16 | 2-byte ordinal | yes |
+| commitment 40 bytes, 64 N_e <= 2^25.85 | Lemma C, B_rec | 64 q_c N_e 2^-320 |
+| key input tweaked by (sigma, e) | B_hit on keys (4.2) | 1.3, V6 |
+| depth exactly 1, post-quantum leaves only under B | salt, Lemma M, BAD(iii) | V1, V5, W7 |
+| literal S in the witness (format O) or a dedicated program (format D) | validity under BIP-360; Lemma M | 1.5; `proof_e2_r3.out` 1 |
+| salts unique per wallet, m <= 2 globally | 4.2 | wallet rule W9; N_A^3 2^-257 |
+| W2 release window, checked view, header rule | Fork definition | wallet rule |
+| seed >= 256 bits | assumption on secrets | W6 |
+| max(h_b, (e + 1) P + M - 1) + C <= (e + 2) P - 1 on the inclusion chain, or t_rel + Delta + C <= (e + 2) P - 1 with a stated signer lag Delta (C <= P - max M_T at the earliest release, Delta = 0) | Theorem 2 only (L3, revision 5) | 3 to 141 blocks at the earliest release; `proof_e2_r5.out` F6 |
+| tx* valid apart from conflicts on (h*, h* + C] (nLockTime, sequence locks, fee) | Theorem 2 only (L5a, revision 5) | wallet; `proof_e2_r5.out` F5, sim S11 |
+| salt generation policy W9 | 4.2 item 1 (N_A^3 2^-257, not N_T'^3) | wallet rule; `proof_e2_r5.out` F4 |
+| no Fork at every release at a member address | Theorem 2 only (L4) | CP(M_T) per release, not CP(max M_T) |
+| tree width b = 320 (format D40) | any 128-bit post-quantum claim (5.5) | 2^136.5 at N_T = 2^44 (bound crossover) |
+| n_v = 40 | any 128-bit post-quantum claim (5.4) | chain preimage about 2^160 |
+
+**Costs** (`proof_e2_r3.out` 2, 2b; table in 1.5.4). At n_v = 40, per hash-path input: format O 92.50 vB (two chains)
+or 72.50 (single chain), D32 72.25 or 62.25, D40 74.25 or 64.25; ladder +1.5 vB per transaction. With batch-100
+registration, 1 input and 2 outputs: O 203.07 vB (+31.9 % over P2TR's 154) or 183.07 (+18.9 %); D40 200.82 (+30.4 %)
+or 190.82 (+23.9 %), 201.07 and 191.07 after whole-vB rounding. At n_v = 32: O 84.50 or 68.50 per input, 195.07 or
+179.07 per payment. Revision 2's figures (68.25 and 72.25 per input) are the D32 rows. Worst-case block, two chains:
+format O, n_v = 32: 11,834 hash-path inputs, 12.2 M SHA-256 compressions (0.61 s at 50 ns, 2.4 s at 200 ns per
+compression); format O, n_v = 40: 10,810 inputs, 11.1 M Keccak-f permutations (1.1 s at 100 ns, 4.4 s at 400 ns);
+D40, n_v = 40: 13,468 inputs, 13.8 M permutations (1.4 s to 5.5 s). All per-call costs assumed, not measured.
+Hash-path lifetime: 43 days at P = 6 to 1,023 days at P = 144 (Lambda = 1).
+
+## 9. What this does and does not say
+
+- It is a statement about the final chain under an explicit excluded event, Fork. It does not bound the
+  probability of Fork; that depends on hash-rate distribution, the signer's header checks and incentives.
+  Reorg theft is inherent to any signature-free reveal (Dryja: "reorgs can steal coins"); E2 moves it to "a fork
+  into the closed epoch, at least M_T + 1 blocks deep". The price of an eclipse under W2's header rule is not
+  computed, and the rule alone does not show that an eclipsing attacker out-mined the honest network.
+- It covers exactly the design of section 1 (formats O, D32 and D40, both value profiles, both chain variants),
+  except that format D's post-quantum leaves are not specified. It does not cover E2 as written in
+  `vault_record_fixes.md` (relative pointer, D > 1, SHAKE steps of 32 bytes with 2,048 steps, per-coin wait, no salt
+  in members, untweaked keys), nor `spec.md`'s optional classical leaf, nor revision 2's reconstruction witness inside
+  P2MR, which BIP-360 rejects; sim S3 and S5 and `proof_e2_check.py` X2 show three of the source differences are
+  exploitable.
+- **Quantum.** Theorem 1 is classical. The quantum statements, Theorem 1-Q (SP) and Theorem 1-Q' (AC) of
+  `PROOF-E2-QROM.md`, are **under revision** after the round-7 review refuted the exact-independence lemmas they used
+  (section 5); they are not claimed as proved here. Their displayed bound, with Fork excluded and Adv_fb^Q a parameter,
+  would put format D40 with n_v = 40 below Q 2^-128 for every Q <= 2^128; no deployment is established at 128 bits
+  end to end; format O cannot reach it because of the 256-bit tree (about 2^110 at 2^36 nodes) (section 5.5).
+- **Liveness timing is measured on the inclusion chain** (revision 5): a stale signer can meet a deadline on its own
+  view while the window has already passed on the network (section 6).
+- Population: every figure states its budget (N_A, N_T', N_I). The salt term assumes the generation policy W9; without
+  it the term must be counted over tree candidates (2^-125 at N_T' = 2^44). The constant terms (salt 2^-161 or 2^-137,
+  owner-value collisions) are included in totals.
+- Seed guessing is excluded: with a 256-bit seed (W6) a single wallet is about as hard as a 2^128 Grover search,
+  and the attack is multi-target over wallets (about 2^112 at 2^32 wallets). Every hierarchical wallet with a
+  256-bit seed has this, whatever its output type; at n_v = 40 it is the weakest point of the key material.
+- Liveness is conditional: release deadline, no conflicting spend, no Fork at any member's release; retries are
+  bounded by the address's L epochs and the horizon (section 6).
+- Nothing about the fallback leaves beyond their forgery advantage, about relay policy, pinning through children,
+  fee markets, privacy (a spend links to its record and carrier), or implementation. Self-carry (W8) and the carrier
+  cost model are outside the theorems.
+- Not a proof that every constant-success attack needs a given number of operations: the bounds are upper bounds
+  on success probability for a given number of oracle calls.
+
+## 10. Prior work and credit
+
+- **TESLA** (Perrig, Canetti, Tygar and Song, IEEE S&P 2000; RFC 4082): one-way key chains, keys tied to time
+  intervals and disclosed after a delay, receivers accept only what provably arrived before disclosure. E2 is that
+  condition with block height as the clock; the chain itself supplies the "arrived before" proof.
+- **Guy Fawkes protocol** (Anderson, Bergadano, Crispo, Lee, Manifavas and Needham, 1998); Lamport hash chains
+  (1981); PayWord (Rivest and Shamir, 1996).
+- **FawkesCoin** (Bonneau and Miller, SPW 2014): commit-delay-reveal spending, attempt chains, reorg theft.
+- **Ruffing** (bitcoin-dev, 2018): commitments keyed by the hidden key. **Dryja**, Lifeboat (2025): the
+  commit/reveal index and "reorgs can steal coins". **DropKick** (conduition, 2026), **Wandersleb** (2025),
+  **Habovstiak and Nagaev** (2025), **Ilie, Knottenbelt and Stewart** (2019, per-risk delays, close to the tiers).
+- **Aronesty / simul** (Delving Bitcoin t/2168, 2025-12, and bitcoindev 2026-02) and **BIP-345** (O'Beirne and
+  Sanders): moving the coin instead of recording; relevant to the sponsor question, not used here.
+- **Two hash chains in opposite directions** so that a disclosed pair opens exactly one interval: a known
+  key-management idea (dual or two-way hash chains for time-bound keys). We have not traced the first source and
+  claim nothing for it.
+- **Tools:** Bennett, Bernstein, Brassard and Vazirani (1997), the hybrid argument and Grover optimality;
+  Unruh (2014, J. ACM 2015), one-way to hiding, whose hybrid form Lemma H follows; Ambainis, Hamburg and Unruh
+  (CRYPTO 2019), semi-classical one-way to hiding, used in revision 1 and replaced here; Zhandry (CRYPTO 2012),
+  the Bernoulli distinguishing bound behind Lemma S; Zhandry (QIC 2015), quantum collision bound; Hulsing,
+  Rijneveld and Song (PKC 2016), tweaked hashing against multi-target attacks and the marked-search form of
+  Zhandry's bound; Zhandry (CRYPTO 2019), compressed oracle, and Chung, Fehr, Huang and Liao (2021), per-query
+  progress bounds, an alternative route suggested by the checker and the review for the repair, not used here;
+  Garay, Kiayias and Leonardos (EUROCRYPT 2015), common prefix; Bellare and Rogaway (EUROCRYPT 2006), code-based
+  game playing and the fundamental lemma used in section 4.1.
+- **Bitcoin specifications:** BIP-141 (witness programs of 2 to 40 bytes, unknown versions anyone-can-spend),
+  BIP-341 and BIP-342 (leaf hashing, unknown leaf versions), BIP-360 (P2MR: root check over the literal leaf script
+  before leaf-version rules), which formats O and D follow (section 1.5).
+- **Project sources:** E2 is the design of `vault_record_fixes.md` section 3; E2-P, E2-S, E2-D and self-carry are
+  from `vault_redteam.md`; the shared-key point across coin values is an external reviewer's; the findings
+  fixed in revision 2 are from `PROOF-E2-CHECK.md`; those fixed in revision 3 are from the round-6 external review
+  (`REVIEW-R6.md`), including the BIP-360 incompatibility, the counterexamples to Claim Q2.1 and to revision 2's
+  Theorem 2, the cost table, the tree-width analysis and the hypotheses of Lemmas H and S.
+
+New here, to our knowledge: the written classical proof for this exact profile, the consensus conditions it needs
+(D = 1, the address-bound tier, tweaked keys, one P per group, the literal script in a BIP-360 witness) with
+counterexamples or checks showing each is needed, the tweaked record members, and the staged form of the
+marked-search bound (Lemma S), a direct consequence of Zhandry's bound.
+
+## 11. Checks run
+
+All rerun for revision 5 with `python3 -I`, standard library only: `proof_e2_r4.py`, `proof_e2_r3.py`,
+`proof_e2_qrom.py`, `proof_e2_check3.py`, `proof_e2_bounds.py` and `proof_e2_check.py` reproduce their saved outputs
+byte for byte; `proof_e2_lemmas.py` passes 11 of 11; `proof_e2_sim.py` passes 32 of 32 (28 before, plus S11 and S12;
+its output is now saved as `proof_e2_sim.out`); the new `proof_e2_r5.py` passes 21 of 21. (`proof_e2_qrom.py` belongs
+to the quantum proof, which another agent is revising in parallel; the rerun above is of the file as it stood.)
+
+- `proof_e2_r5.py` (new in revision 5), 21 of 21, output in `proof_e2_r5.out`: (F1) the reviewer's two-query
+  counterexample against revision 4's G', exhaustive on a toy (Pr[K = z | the answers differ] = 1; the leak lies
+  inside B_hit); (F2) the detached experiment G_det with the programming-overlap rule: the hidden key is uniform given
+  the view for every first call and every adaptive second call, the real experiment and G_det agree on every
+  assignment without a flag, Pr[flag] at most 2^-n per call, and the real run's leak sits on the flagged branch;
+  (F3) repetition (revision 4's change (2) differs from the real experiment with no flag; memoised labels do not) and
+  aliasing (differs only on B_coll); (F4) the salt term at both budgets, the naive candidate figure 2^-125, and a
+  toy in which W9 stays within the per-address bound while root grinding does not; (F5) the nLockTime negative test;
+  (F6) the deadline on the inclusion chain over 2,548,882 cases, the stale-tip case and the signer-lag form;
+  (F7) the headline cost with its caption (190.82 / 191.07 vB) and the classical table of 4.3, unchanged.
+  F5 and F6 restate rules as arithmetic; S11 and S12 run the same cases with the real validator.
+
+- `proof_e2_r4.py` (new in revision 4), 14 of 14, output in `proof_e2_r4.out`: (R1) the 64 well-formed record-hash
+  lengths are distinct, and the rejected 255-field alternative gives 2^122.38 at n_v = 32; (R2) every quantum bound
+  under SP and AC, both chain variants, both value profiles, both tree widths, both budgets, constants included;
+  (R3) the "met" convention, with the bound at Q = 2^128 for every row; (R4, R5) toys for Lemmas L' and D of
+  `PROOF-E2-QROM.md` section 9, with controls that leak; (R6) the classical single-chain key term under adaptive
+  creation (4.2 item 3). R4 has no collision between candidate outputs, so it does not exercise the round-7
+  counterexample to Lemma L' and is not evidence for that lemma as stated.
+- `proof_e2_qrom.py`, 13 of 13, output `proof_e2_qrom.out` (the quantum proof's toys T1 to T4 and its bounds B).
+- The checker's `proof_e2_check3.py`, 12 of 12, output `proof_e2_check3.out` (byte-level cost table, quantum and
+  classical figures, the 255-field effect, larger Lemma L toys, Theorem 2 recount). Its C7 line still says
+  "proof_e2_r3.py uses 3071", which describes the script before revision 4's fix.
+
+- `proof_e2_r3.py`, all checks pass, output in `proof_e2_r3.out` (new in revision 3): (1) witness formats with real
+  hashes: revision 2's [W, control] fails a BIP-360 root check, [A, S, control] passes it and the leaf semantics
+  catch a wrong chain value, an altered S fails the root check, and the D40 reconstruction gives the 40-byte program;
+  (2) byte layouts and the review's cost table, every row reproduced, plus n_v = 32 and whole-vB rounding; (2b)
+  worst-case validation work per format; (3) tree-width crossovers and generic search costs; (4) the revision-3
+  classical bound under budgets I and II, the salt residual, the owner-owner terms, and the inconsistency of revision
+  2's population; (5) Theorem 2: the late-release counterexample as a negative test, the deadline condition over
+  80,946 cases with 0 mismatches, revision 2's statement failing in 33,403 of them; (6) CP(max M) against an earlier
+  lower-tier release.
+- `proof_e2_sim.py`, 28 of 28 (26 of revision 2, plus S10): real hashes at the specified sizes, toy heights, both
+  value profiles. S1: one release, 453 cases per key schedule and profile, theft iff the fork reaches the released
+  epoch, 0 mismatches. S2: two releases with an abandoned record between, 221 cases each, 0 mismatches. S3: a
+  two-epoch window lets a later release revive an abandoned record with no reorg. S4: releasing before the epoch
+  closes lets a withholding host steal with no reorg. S5: per-coin waits at a reused address: stolen at fork depth 2
+  instead of 4; with the address tier, depth 4. S6: copies, boundary, ladder. S7: pointer. S8: liveness iff the
+  spend lands inside the window, re-registration works, a withheld release gives no later key. S9: a same-P group
+  with mixed tiers (256 cases) and a mixed-P group rejected. **S10 (revision 3): a release at the latest W2 tip
+  leaves one valid height; omitted there, the spend expires (negative test for revision 2's Theorem 2); at the
+  earliest tip all C following heights are valid.** The simulated validator compares the leaf directly (the
+  reconstruction view); the literal-S format is checked in `proof_e2_r3.py` 1. The simulated adversary uses
+  single-member records of its own and the owner's records; it does not attempt hash events or group records of its
+  own.
+- `proof_e2_lemmas.py`, 11 of 11: K1 (1,356 release sets, closed forms exact), K2 (tweaks remove the N factor
+  for chain steps), T (39,468 cases), C (search rate within q N_e 2^-n), RET (287), RUIN (gambler's ruin against
+  simulation), K3 (key tweak: 0.985 untweaked against 0.040 tweaked at toy size), PRE (chain second preimage:
+  rate about q m 2^-n, every value found verifies for the next, open epoch), HYB (Lemma H on a statevector, 240
+  instances; its check of Claim Q2.1's average uses hidden single points, not multi-key record inputs, so it does
+  not exercise the counterexample of 5.1), SRCH (Grover under Lemma S's bound), GRP (group windows).
+- `proof_e2_bounds.py`: revision 2's numbers, output identical to `proof_e2_bounds.out`. Its sections 1, 3, 4, 7 and
+  8 are still used; its sections 2 (costs of the D32 encoding, presented in revision 2 as the P2MR cost), 5
+  (revision 2's classical bound) and 6 (the withdrawn quantum bound) are superseded by `proof_e2_r3.out`.
+- The checker's `proof_e2_check.py` still passes 5 of 5; its X5 recomputes revision 1's figures.
+- `proof_e2_sim.py` and `proof_e2_lemmas.py` were rerun for revision 4: all pass, no failure.
+
+The scripts check toy versions and arithmetic. Sections 5 and 6 of `proof_e2_r3.py` restate the rules (V4, W2, L2)
+as arithmetic: they show the counterexamples are real, they are not independent evidence. HYB and SRCH check
+instances of Lemmas H and S, not the lemmas themselves; no script checks the probabilistic arguments in general.
+
+## 12. Status per claim
+
+"AI-checked" means checked by one AI agent (`PROOF-E2-CHECK3.md`), which found no break; the round-7 external review
+(`REVIEW-R7.md`) later found defects that check missed (Fact G, Lemmas L and L'). No human has reviewed any of it.
+Statuses: proved, sketch, conjecture, withdrawn, false, under revision, not covered.
+
+| Claim | Status |
+|---|---|
+| Format O ([A, S, control]) valid under BIP-360 as written | proved by inspection of the rules, checked with real hashes; BIP-360's unknown-leaf-version rule to be confirmed against its final text |
+| Format D (dedicated witness program, D32 and D40) | specified for the hash path; its post-quantum leaves are not specified; not implemented; needs a new witness version and a full consensus specification |
+| Lemma K (a) computable set, (b) single-release isolation, (c) chain verification given authenticated anchors | proved |
+| Lemma T (timing, needs D = 1) | proved; necessity shown by counterexample |
+| Lemmas C (targets), M (tree binding), I (intent uniqueness), Ret | proved |
+| Revision 4's Fact G (hidden values independent of the transcript in G') | **withdrawn**: false as stated (round-7 item 4, two-query counterexample; `proof_e2_r5.out` F1) |
+| Revision 4's change (2) (fresh value for every owner evaluation) | **withdrawn**: breaks the coupling on repeats (round-7 item 5; F3); replaced by memoised labels |
+| Fact D (detachment in G_det) and the coupling with a programming-overlap rule (4.1) | proved (revision 5); **not checked by anyone**; exhaustive toy in F2 |
+| Theorem 1, classical ROM, bound eps_cl (section 4), and its per-address form (one global union) | proved, with the proof rewritten in revision 5 (stopped experiment G_det); **not checked by anyone**; the bound is unchanged |
+| Theorem 1 with addresses created after the adversary starts | proved (overlap rule, 4.1; 4.2 item 3); same bound, except the single-chain key term m L q_k 2^-n; revision 5, unchecked |
+| Salt term N_A^3 2^-257 | proved under the wallet policy W9 (revision 5, unchecked); without W9 only N_T'^3 2^-257 (2^-125 at N_T' = 2^44), which fails the 2^-128 residual criterion |
+| Revision 2's classical marginal bounds (E_K, E_k, E_pre, E_s) | withdrawn; replaced by section 4.2 |
+| Lemma H (adaptive hybrid) | proved under hypotheses H1 to H3 (averaged form in `PROOF-E2-QROM.md`); accepted by the round-7 review under them |
+| Lemma S (staged marked search) | proved from Zhandry 2012 under S1 to S5; Lemma S' in `PROOF-E2-QROM.md` needs w <= t (round-7 item 9), under revision there |
+| Claim Q2.1 (revision 2) | **false** (counterexample, section 5.1); withdrawn |
+| Lemma L (SP) and Lemma L' (AC) of `PROOF-E2-QROM.md` revision 2, exact independence | **false as stated** (round-7 items 1 and 2; counterexamples inside B_coll and the candidate-output collisions); repair by Good-event exchangeability **under revision** in `PROOF-E2-QROM.md` |
+| Theorem 1-Q (QROM, SP) and Theorem 1-Q' (QROM, AC) | **under revision**; not claimed as proved (section 5) |
+| Theorem 1-Q with Lambda chosen at creation, or with t or B chosen after the first call | **not covered** |
+| Theorem 2, liveness (deadline on the inclusion chain, no Fork_alpha at every member, L5a, L5b) | proved, restated in revision 5; **not checked by anyone** |
+| Revision 4's Theorem 2 (deadline on the signer's tip; "without L5" conclusion) | **false** as stated: stale signer tip (sim S12, F6) and nLockTime beyond the window (sim S11, F5) |
+| Revision 2's Theorem 2 (C <= P - M, any W2 tip) | **false**; counterexample in `proof_e2_r3.py` 5 and sim S10 |
+| Freeze-only | conditional: attempts expire, retries bounded by L epochs and the horizon, a stale signer can let an attempt expire, a censoring majority can create Fork |
+| Sealing, D = 1, address tier, key tweak, one P per group, literal S, inclusion-chain deadline, salt policy are each necessary | shown by explicit attacks or checks |
+| 128 bits, E2's own quantum terms, n_v = 32 | **not met** by the displayed bound: 2^123.27 (SP), 2^118.49 (AC) |
+| 128 bits, E2's own quantum terms, n_v = 40 | displayed bound below Q 2^-128 (SP: 2^145.57; AC two chains: 2^145.53; AC one chain: 2^142.78 / 2^138.98); **proof under revision** |
+| 128 bits, ordinary P2MR (format O, 256-bit tree), any n_v | **not reachable**: 2^108.50 (budget I), 2^104.50 (budget II); a real multi-target tree search of about 2^110 at 2^36 nodes |
+| 128 bits, dedicated 40-byte program (format D40), n_v = 32 | **not met**: 2^123.27 (SP), 2^118.49 (AC) |
+| 128 bits, format D40, n_v = 40, for the terms of Theorem 1-Q / 1-Q' | crossovers of the displayed bound 2^140.50 (I) / 2^136.50 (II) with two chains, 2^140.26 / 2^136.27 with one chain under AC (reviewer's recomputation); bound about 2^-25 / 2^-17 at Q = 2^128; **proof under revision, so not claimed as met** |
+| 128 bits end to end, any deployment | **not established**: quantum proof under revision, Adv_fb^Q under Leaf40 unspecified, seed (about 2^112 at 2^32 wallets) excluded, Fork excluded and not bounded, format D not a deployed witness version |
+| Seed guessing (W6) | excluded; inherited by every hierarchical wallet (about 2^112 at 2^32 wallets) |
+| Probability of Fork, price of an eclipse under W2 | not bounded; idealised reorg estimate only; eclipse wording corrected |
+| Single-chain variant | covered by the same classical proof (key tweaked); saves n_v / 4 vB per input in format D, and in format O n_v bytes of A and n_v bytes of S, n_v / 2 vB in all (20 vB at n_v = 40); its quantum figures are under revision with the rest |
+| Self-carry (W8) | outside the theorems; forward dependency stated |
+| Costs | recomputed (1.5.4) and reproduced from byte-level serialisation by the checker and by the round-7 reviewer; carrier allowance is a cost model, not certified; the D40 single-chain headline (+23.9 %, 190.82 vB; 191.07 vB rounded) is a modelled weight comparison with the caption of 1.5.4, not a security level |
+| Whole-B salt, explicit relative index (reviewer's suggested simplification) | conjecture: not adopted, needs a new proof |
+
+Open: the revised quantum proof (`PROOF-E2-QROM.md` revision 3) and a check of it; a check of revision 5 (4.1, 4.2,
+Theorem 2, W9); Lambda chosen at creation; specify the post-quantum leaves under Leaf40 and their key commitments for
+format D40 (Adv_fb^Q); a bound or price for Fork, eclipse included; a proved signer-lag bound Delta, or a wallet
+procedure that checks the network's height before broadcasting; the wallet seed's multi-target term; confirm
+BIP-360's unknown-leaf-version rule and the placeholders 0xC6 / 0xC7; a full consensus specification of format D;
+choose the format, n_v and the chain variant; measure chain-step speed; specify the signer's header proof and PSBT
+fields; any human review.
+
+## 13. Revision 2 (findings of `PROOF-E2-CHECK.md`)
+
+| # | Finding (severity) | What was done |
+|---|---|---|
+| 1 | QROM: no term for a second preimage of a chain value (error) | **Fixed.** Term 8 (Q + 1)^2 m 2^-n in eps_G, from Lemma S (Q3(b)). "Best attack" sentences rewritten (sections 0, 5, 7). Check PRE. |
+| 2 | Single-chain variant not covered: untweaked key (error) | **Fixed.** Key input `sigma || le24(e) || f || g` in both variants (1.3, V6); E_k = m q_k 2^-n. Sim rerun for both variants and both profiles; check K3. |
+| 3 | Lemma C: target sets from up to 64 views (gap) | **Fixed.** rho_g is the earliest release of an epoch >= e; T(X) is the union over members; bound 64 q_c N_e 2^-320 (2^-166.2 at 2^128); QROM lambda = 64 N_e 2^-320 (2^145.6). Case B now splits on agreement at h_r, as finding 19 noted. |
+| 4 | Rest of the tree unspecified; classical leaf allowed by `spec.md` (gap) | **Fixed.** Tree fixed in 1.3, rule W7 (post-quantum leaves only), BAD(iii) and Theorem 1 restated; a classical leaf is out of scope. |
+| 5 | Two definitions of the salt (unclear) | **Fixed.** Depth exactly 1 (V1, V5); sigma is the first 16 bytes of the only path node B. |
+| 6 | 128 bits not met for E2's own terms (gap) | **Fixed in wording, and addressed by a parameter.** n_v = 32 is stated as "not met" (2^123.3); the new profile n_v = 40 meets it for E2's own terms (2^145.6) at +4 vB per input and a Keccak-f per step. The inherited tree term and the seed stay below 128 bits and are labelled so. *(Revision 4: "+4 vB" is the D32 figure; in format O, n_v 32 to 40 costs +8 vB per input with two chains and +4 with one, 1.5.4.)* |
+| 7 | Step Q2 a sketch, with two missing parts (gap) | **Fixed.** Part (a): Lemma H, the plain hybrid, which holds for sets that change per call. Part (b): Claim Q2.1 bounds each call's hit probability in the G-run directly, so AHU's search bound is not needed. The searches (records, second preimages, tree) are Lemma S. Theorem 1-Q is now marked proved, with the note that this revision is unchecked. |
+| 8 | BAD(ii) undefined with the fee ladder (unclear) | **Fixed.** tx_o(I, j) defined in 1.4; BAD(ii) and case A1 use it. |
+| 9 | Eclipse branch of Fork has no price (gap) | **Fixed in the rule, price left open.** W2 header rule (real difficulty from a recent checkpoint); section 6 estimate marked conditional on it; eclipse price listed as open. |
+| 10 | Mixed-P groups usually have no common window (gap) | **Fixed.** V7 requires one P per group; Theorem 2 extended to groups (window P - max M_T); sim S9 rewritten; check GRP. |
+| 11 | Spec allows 12-word seeds (gap) | **Fixed.** W6: at least 256-bit seeds; the seed term is named as excluded and inherited (sections 3, 9). |
+| 12 | Notation g_0' (unclear) | **Fixed.** g_key' in V5 and V6. |
+| 13 | Differences from the sources not listed (unclear) | **Fixed.** Rows for the Lambda set, the pcode without D, S_max and the halved lifetime, domain names, ladder field sizes, and the revision-2 changes (1.7). |
+| 14 | Summary drops a term; (1 + o(1)) (unclear) | **Fixed.** Section 0 gives eps_cl in full; c_F made explicit in Lemma K. |
+| 15 | Q1 not exact under collisions (unclear) | **Fixed.** Pr[E_coll] <= (N_A (2L + Lambda L + 2))^2 2^-(n+1) added (2^-153.8 at n = 256). |
+| 16 | R_max as a censorship vector (unclear) | **Fixed.** Named in sections 6 and 7: a freeze priced at the record fees. |
+| 17 | Lemma K for two chains (ok) | No change needed. |
+| 18 | Lemma T, A2, B2, F1 (ok, one precision) | Precision adopted: rho_2 precedes the first output of the witness (tau_w). |
+| 19 | Case split of Theorem 1 (ok, one remark) | Remark adopted: B1 uses only agreement at h_r. |
+| 20 | Theorem 2 arithmetic (ok) | No change needed. |
+| 21 | Numbers (ok) | Several numbers change with the fixes (classical records 2^-166.2, intents 2^-257, QROM crossing 2^123.27 at n = 256); all regenerated in `proof_e2_bounds.out`. |
+| 22 | Tools cited (ok) | Tools updated: AHU no longer used in a step; the hybrid (BBBV, Unruh), Zhandry 2012 and 2015 cited where used. |
+| 23 | Simulator scope (ok, remark) | Left as is and stated in section 11: the simulated adversary does not try hash events or its own group records. |
+
+Nothing was disputed. One change goes beyond the checker's text: the hiding constant is 2 Q rather than
+4 (Q + 1), because Lemma H replaces the semi-classical lemma; with the checker's own corrections and the old
+constant the n = 256 crossing would be 2^122.38 (`proof_e2_bounds.out` 6), with the new constant it is 2^123.27.
+
+Rows 1, 6, 7, 15 and 21 of this table rest on the quantum proof or its figures. Revision 3 withdrew them with
+revision 2's quantum proof; `PROOF-E2-QROM.md` revision 2 reinstated the figures 2^123.27 and 2^145.57 under SP with a
+new proof (section 5, section 14.1), which the round-7 review found incomplete; since revision 5 they are crossovers of
+the displayed bound with the proof under revision (section 14.2).
+
+## 14. Revision 3 (round-6 external review, `REVIEW-R6.md`)
+
+Every non-quantum item was done in this note in revision 3; the quantum items (item 2 and the quantum paragraphs of
+the review) were repaired in `PROOF-E2-QROM.md`, and revision 4 brings section 5 in line with it (14.1, finding 4).
+Nothing in the review was disputed. The table below is revision 3's record; the right-hand column of row 2 is
+superseded as marked.
+
+| # | Review item (severity) | What was done |
+|---|---|---|
+| 1 | Witness incompatible with BIP-360 (blocking) | **Fixed in the specification.** Format O: witness [A, S, control] with the literal committed S; the leaf-0xC6 rules check the chain values against the anchors in S (V5-O). Reconstruction kept only as format D, a separate witness program, in two widths, D32 and D40 (40-byte program, Leaf40 and Branch40 throughout) (1.5). Byte layouts for both; the review's cost table recomputed and every row reproduced (`proof_e2_r3.out` 1, 2); costs adopted in sections 0, 1.5.4 and 8. "Old nodes see an unknown leaf version and accept" removed; the soft-fork condition is stated as BIP-360's unknown-leaf-version rule, to be confirmed. |
+| 2 | Claim Q2.1 false (blocking) | **Revision 3:** Claim Q2.1, Theorem 1-Q and the figures 2^145.57 and 2^123.3 withdrawn; counterexample written out in 5.1. **Repaired in `PROOF-E2-QROM.md`:** a per-key counter mask (Lemma L), Theorem 1-Q proved under SP with the same figures, Theorem 1-Q' under AC (revision 4). |
+| 3 | Theorem 2 false for late releases (blocking) | **Fixed.** L3 is now the release deadline t_rel + C <= (e + 2) P - 1 (C <= P - M at the earliest release); W2 recommends the earliest release; theorem re-proved (section 6). Counterexample added as a negative test (`proof_e2_r3.py` 5; sim S10 with the real validator). |
+| 4 | Classical marginal bounds invalid (major) | **Fixed.** Theorem 1 re-proved in one experiment G' (4.1): owner values sampled fresh, non-owner calls at unexposed owner points answered from a separate table, identical to the real experiment until B_hit or B_coll (fundamental lemma); every event of 4.2 bounded in G' at the moment its later value is sampled, across all oracle types, none conditioned on the absence of another; the review's example worked through in 4.2. Lemma K(c) now takes authenticated anchors as a premise, supplied by the tree step (4.3 step 1). c_F removed (no longer needed). Bound and numbers recomputed (`proof_e2_r3.out` 4). |
+| 5 | Owner-owner intent collisions omitted (major) | **Fixed.** B_I covers all pairs: (q_I + N_I)^2 2^-513. tx_o(I, j) defined through the stored owner template (1.4, 2.4, Lemma I). |
+| 6 | Tree generation collisions (major) | **Fixed.** B_tree counts owner-owner pairs and owner-versus-non-owner pairs, discarded candidates included (N_T'), with the chronological "later value is fresh" argument and adaptive generation (4.2 event 7). The quantum Q3(d) remark is part of the withdrawn section. |
+| 7 | Group CP condition (major) | **Fixed.** Theorem 2's L4 requires no Fork at every release at a member address, each at its own tier, or fresh addresses; shown in `proof_e2_r3.py` 6 that CP(max M) is not enough; section 2.2 paragraph added. |
+| 8 | Authorized conflicting spends (major) | **Fixed.** L5 (no input consumed by another transaction, fee competitive) and the alternative conclusion without it ("tx* confirms, or an input is consumed by an authorised transaction"); the carrier must stay valid through its interval (L1). |
+| 9 | Tree layer below 128 bits (major) | **Fixed in the analysis.** Section 5.5: crossovers for 256, 296, 320, 384 bits at three populations; 48 bytes is not needed and cannot be encoded (programs are 2 to 40 bytes); widening only the outer root is insufficient; fallback key commitments need their own analysis. Stated: format O cannot reach 128 bits; format D40 with n_v = 40 is the only candidate, not established. |
+| 10 | "Independent per-coin keys" overstates (correction) | **Fixed in wording.** Address/epoch separation, address as disclosure unit, outpoint bound in the record; single-release isolation, intermediate epochs protected by closed windows (1.7 row 1, Lemma K(b), section 7). |
+| 11 | Self-carry is a forward dependency (correction) | **Fixed in wording.** Rule W8 states the dependency, the ladder's txid effect and the four options; self-carry is outside the theorems. |
+| 12 | Freeze-only conditional; eclipse wording (correction) | **Fixed.** Section 6: attempts expire, retries bounded by the address's L epochs and the horizon, a censoring majority can create Fork, retention does not extend authorisations. Eclipse wording corrected in 2.2, 6 and 7: the header rule does not show the attacker is M blocks ahead. |
+| 13 | Totals, populations, retries (correction) | **Fixed.** Two stated budgets; revision 2's inconsistent population noted; constant terms (salt 2^-161 or 2^-137, owner collisions) included in every total of 4.3; the carrier accounting written out (1.5.4, 407 vB carrier, allowance by batch size); finite lifetime qualified (section 6). The salt residual's effect on the withdrawn quantum table is recorded in 5.1. |
+| - | Quantum pieces judged usable (Lemma H, Lemma S) | **Kept** with the review's hypotheses H1 to H3 and S1 to S5 stated (5.2, 5.3); the factor-two remark added; their application to E2 marked as not done. Q1's unconditioned coupling and the explicit collision constant 216 (q + 1)^3 / N listed for the repair (5.1). |
+| - | Suggested public status | Adopted in substance in section 0: a candidate signature-free, epoch-delayed spending design with a conditional classical safety argument; no 128-bit post-quantum security proof is claimed. |
+
+Not done in revision 3: the quantum repair; a recheck of this revision; format D's post-quantum leaves; any
+measurement.
+
+### 14.1 Revision 4 (second AI check, `PROOF-E2-CHECK3.md`)
+
+The checker (an AI agent, not a human) examined revision 3 and `PROOF-E2-QROM.md` revision 1: 17 findings, 1 error,
+2 gaps, 6 unclear, 8 ok; no break of the quantum argument; every script and saved output reproduced. Each finding,
+and what was done (fixed / disputed / left open). Nothing was disputed.
+
+| # | Finding (severity) | What was done |
+|---|---|---|
+| 1 | Formats O and D and the cost table (ok) | No change. The checker's byte-level serialisation reproduces every row of 1.5.4. |
+| 2 | Record-hash inputs can hold 255 member fields, not 64; "at most 64 fields" false in both proofs (error) | **Fixed** by the checker's preferred route: member fields exist only for well-formed inputs (exact length, 1 <= n <= 64; 1.4); every other input has none, is answered by H in the masked run, and is outside B_pre, B_rec, S, D_c (4.2 items 4 and 6; `PROOF-E2-QROM.md` sections 2, 3, Corollary P, 5.2 (c)). No figure changes; the rejected alternative would give 2^122.38 at n_v = 32 (`proof_e2_r4.out` R1). |
+| 3 | The quantum theorem needs every address fixed before the first call (A1, now SP); a wallet that keeps creating addresses is only a sketch (gap) | **Fixed.** SP named in every quantum claim (sections 0, 5, 12; `PROOF-E2-QROM.md` status table, 0, 6). Theorem 1-Q' under AC written and proved in `PROOF-E2-QROM.md` section 9: candidate keys masked from setup (factor L in the hidden mass), candidate leaf inputs masked until creation, the chosen leaf value drawn at setup by deferred sampling (Lemma D), owner tree collisions bounded in the masked run. Values: n_v = 40 unchanged in substance (2^145.53, D40 2^140.50 / 2^136.50), n_v = 32 2^118.49. **Left open:** Lambda chosen at creation; no one has checked Theorem 1-Q'. While writing it we found that the classical key term needs a factor L in the single-chain variant under adaptive creation (4.2 item 3; `proof_e2_r4.out` R6); no verdict changes. |
+| 4 | `PROOF-E2.md` says the quantum theorem and its figures are withdrawn while `PROOF-E2-QROM.md` proves them (gap) | **Fixed.** Sections 0, 1.1, 1.7 row 15, 5 (header, 5.1 title and last paragraph, 5.3 "Factor", 5.4, 5.5), 7, 9, 11, 12 and 13 now state the proved results under SP and AC, the unchecked status of AC, and what stays open. |
+| 5 | QROM section 3: one sentence says H where W is meant (unclear) | **Fixed** in `PROOF-E2-QROM.md` section 3. |
+| 6 | Intent event undefined for superposition calls; constant 216 untraced (unclear) | **Fixed in part.** Event (e) now covers classically evaluated templates only, with the reduction outputting them (`PROOF-E2-QROM.md` 5.2). The constant 216 is **left open** (not traced to a numbered published statement), said so, and shown not to matter: any constant up to 2^60 keeps that term beyond 2^150. |
+| 7 | L4 says more than the CP condition gives; Theorem 1 only needs no Fork at the spent coin's address (unclear) | **Fixed.** Fork_alpha defined (2.2); Theorem 1 stated per address (section 4); L4 is now "no Fork_alpha at every member address", which CP(M_k) at every release at member k implies (section 6). |
+| 8 | Theorem 2's proof says more than L2 gives about where the record lands (unclear) | **Fixed.** The record's place in the final chain is derived from L3 and L4; L1 and L2 only make L3's premise reachable (section 6). |
+| 9 | "128 bits met" needs its convention; at 2^128 calls the D40 bound is 2^-17 (unclear) | **Fixed.** Convention stated (bound at most Q 2^-128 for every Q <= 2^128, constants at most 2^-128) and the value at Q = 2^128 printed beside every verdict (section 0, 5.5, 12; `PROOF-E2-QROM.md` 6; `proof_e2_r4.out` R3). |
+| 10 | Small items (unclear): (a) K = 3071 in `proof_e2_r3.py`; (b) single-chain saving worded wrongly in 12; (c) "A1" names two things; (d) section 13 row 6 stale | **Fixed.** (a) script corrected to 3072 and rerun, no figure moved; (b) row rewritten (n_v bytes of A and n_v bytes of S, n_v / 2 vB); (c) the assumption is now SP in `PROOF-E2-QROM.md`, A1 stays the case name; (d) row 6 annotated with the format O figure (+8 vB). |
+| 11 | Review item 3: Theorem 2 with the release deadline (ok) | No change. |
+| 12 | Review items 4, 5, 6: classical Theorem 1 (ok, subject to finding 2) | Finding 2 fixed; no other change. |
+| 13 | Review items 7, 8, 10 to 13 (ok; item 7 wording, finding 7) | Finding 7 fixed. |
+| 14 | Review item 9: tree width and D40 (ok) | Status rows updated to the quantum proof's figures (section 5.5). |
+| 15 | QROM Lemmas A, H (averaged), L and Corollary P (ok; Corollary P, finding 2) | Finding 2 fixed in Corollary P. |
+| 16 | QROM Lemma S' and its use (ok) | No change. |
+| 17 | Numbers (ok) | No change; new figures for AC in `proof_e2_r4.out`. |
+
+Not done in revision 4: a check of Theorem 1-Q' and of these changes by anyone; Lambda chosen at creation; the
+post-quantum leaves under Leaf40; a bound on Fork; the seed term; any measurement; any human review.
+
+
+### 14.2 Revision 5 (round-7 external review, `REVIEW-R7.md`)
+
+The round-7 reviewer examined revision 4 and `PROOF-E2-QROM.md` revision 2, found no efficient theft attack, accepted
+the counter mask's mechanism, Lemmas A / A', H, S' and D under stated hypotheses, the release deadline's shape, the
+protocol case analysis and the byte counts, and rejected the 128-bit claim on specific defects. This revision does the
+non-quantum items in this note. The quantum items (1, 2, 3, 9 and the quantum part of 10) are being repaired in
+`PROOF-E2-QROM.md` by another agent in parallel; here only the pointers and statuses are updated. Nothing was disputed.
+Revision 4 is kept as `PROOF-E2-r4.md`. Nothing below has been checked by anyone.
+
+| # | Review item (severity) | What was done |
+|---|---|---|
+| 1 | Lemma L (SP): exact independence false on collision histories (blocking) | **Under revision in `PROOF-E2-QROM.md`.** Here: section 0, 5, 9, 12 mark Theorem 1-Q as under revision, quote the counterexample (section 5) and the repair route (Good-event exchangeability, sampling without replacement, Good-projected hybrid, simulator on bad branches). |
+| 2 | Lemma L' (AC): counterexample via a candidate output equal to the chosen key (blocking) | **Under revision in `PROOF-E2-QROM.md`.** Here: counterexample quoted (section 5), Theorem 1-Q' marked under revision, the candidate-collision term J^2 / 2^321 named; `proof_e2_r4.py` R4 marked as not exercising it (section 11). |
+| 3 | Counters exceed 64 under AC (definition error) | Under revision in `PROOF-E2-QROM.md`; noted in section 5. |
+| 4 | Classical Fact G false; stopping not defined (blocking) | **Fixed in 4.1 and 4.2.** Fact G withdrawn, with the reviewer's two-query counterexample written out. New detached experiment G_det: one table for non-owner calls except at exposed owner points; an explicit **programming-overlap rule** (an earlier non-owner call that lands on a point which later becomes an owner input is charged as B_hit at the moment the owner point comes into existence, and the run stops there); a written coupling claim with its case proof; the stopped experiment with Flag = B_hit or B_coll or B_pre, aligned with `PROOF-E2-QROM.md` section 8; **Fact D** (in G_det the view is a function of H and exposed values only, on every branch), proved. Every event bound of 4.2 re-derived in G_det from Fact D or freshness, overlap included: B_hit at tops, steps and keys (m 2^-n per call; L 2^-n per key call before creation, single chain), B_pre (64 m 2^-n per call, keys of later addresses included), B_out, B_rec, B_tree (one table, no flag), B_I, B_coll, B_salt. eps_cl unchanged. Checks: `proof_e2_r5.out` F1 (counterexample, exhaustive), F2 (G_det independent of the hidden key for every adaptive second call; real = G_det on every unflagged assignment; Pr[flag] <= 2^-n per call). |
+| 5 | Repeated owner evaluations got fresh values (coupling) | **Fixed.** Owner values indexed by labels and memoised (repetition); accidental aliasing (two labels, one point) shown to imply B_coll (4.1). F3: revision 4's change (2) differs from the real experiment in 12 of 16 toy assignments with no flag; memoised labels in none; aliasing only on B_coll. |
+| 6 | "Without L5" corollary false; group union (liveness) | **Fixed.** L5 split into L5a (non-conflict validity: nLockTime, sequence locks, other inputs, amounts, fee premise) and L5b (no input consumed); the alternative conclusion drops only L5b. For groups, one global bound eps_cl + Adv_fb through the per-address form of Theorem 1 (section 4), no factor of the group size. nLockTime negative test: sim S11 (real validator) and F5. |
+| 7 | L2's tip ambiguous; stale signer (model clarification) | **Fixed.** Heights h(tau) on the final chain defined; L1 and L2 stated on it; L3 now requires max(h_b, (e + 1) P + M - 1) + C <= (e + 2) P - 1 with h_b the final chain's height at broadcast, or, with a stated signer lag Delta, t_rel + Delta + C <= (e + 2) P - 1. W2's timing note and section 8 updated. Negative test P = 6, M = 3, C = 3, e = 0, signer at 8, network at 20: sim S12 (real validator) and F6 (2,548,882 cases: revision 4's condition wrong in 184,585, revision 5's in 0; the lag form sufficient in all). Delta itself is an assumption, not proved. |
+| 8 | Salt distribution (accepted salts assumed uniform) | **Fixed by a wallet policy.** W9 (1.6): candidates may be discarded only for reasons that do not read the root, plus within-wallet duplicate rejection, with new derivation indices; no grinding, no dependence on other wallets. 4.2 item 1 proves N_A^3 2^-257 under W9 (2^-161 at budget I, 2^-137 at budget II) and shows the naive candidate figure N_T'^3 2^-257 = 2^-125 at N_T' = 2^44, which fails the 2^-128 residual criterion and which W9 avoids. F4: toy, W9 0.023 against the bound 0.031, root grinding 0.997. The whole-B salt is named as an alternative, not adopted (1.7 row 23). |
+| 9 | S1' needs w <= t (small lemma mismatch) | Under revision in `PROOF-E2-QROM.md`; noted in section 5 and 12. |
+| 10 | Single-chain headline inherits two-chain numbers; label crossovers | **Done in this note's wording.** Every quantum figure is labelled "crossover of the displayed upper bound", with the proof under revision; the reviewer's single-chain AC figures (2^140.26 / 2^136.27, bound 2^-24.5 / 2^-16.5 at Q = 2^128) added in sections 0, 5.5 and 12; the criterion is stated over 1 <= Q <= 2^128 (section 0). The B(Q)/Q check over Q belongs to the quantum revision. |
+| - | Headline wording | **Fixed.** Section 0 and 1.5.4 give "+23.9 % (D40, n_v = 40, single chain)" as a modelled weight comparison with the reviewer's caption (1 input, 2 D40 outputs, batch-100 registration, no ladder, 407 vB carrier, delayed path without retries or fallback), not a "full 128-bit option"; 190.82 vB, and 191.07 vB (+24.1 %) after rounding the spend transaction from 176.75 to 177 vB; equal weight is not equal fee percentage. F7 recomputes it. |
+| - | Suggested simplification (whole-B salt, explicit relative index) | Recorded as a conjecture (section 12); not adopted, needs a new proof. |
+| - | Reviewer's public status | Adopted verbatim in section 0. |
+
+Not done in revision 5: the quantum repair itself (in progress elsewhere); a check of this revision by anyone; a proof
+of a signer-lag bound; Lambda chosen at creation; the post-quantum leaves under Leaf40; a bound on Fork; the seed term;
+any measurement; any human review.

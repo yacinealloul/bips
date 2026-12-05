@@ -1,0 +1,130 @@
+X1  review item 1 (SP): shared salt and chain position, f^A = x exposed, f^B = z hidden
+    all assignments: 125 of 125 groups leak; Good: 0 of 60
+    Pr[z = x | answer at (x, sigma, L-1) != F_A] = 1
+  PASS  item 1: over all assignments the masked view depends on the hidden z (unconditional claim false)
+  PASS  item 1: on Good (injective table) the view depends on exposed values only
+X2  review item 2 (AC): chosen a = U(e', L-2), unchosen candidate b = U(e', L-1), single chain
+    phase 0: all assignments 0 of 6 groups leak; Good 0 of 6
+    phase 1: all assignments 1296 of 1296 groups leak; Good 0 of 360
+    Pr[b = a | G_c(X_a) != c after the release] = 1
+  PASS  item 2: revision 2's unconditional Lemma L' fails on the reviewer's counterexample (phase 1 leaks; a mismatch implies b = a)
+  PASS  item 2: with every candidate output in the injective table, no group leaks on Good (both phases)
+    revision 2's R4 toy: 0 leaking groups over permutations, 4 over all assignments
+  PASS  revision 2's toy R4 tested injective assignments only; over all assignments it leaks
+X3  conditional exchangeability, SP, m = 2: addresses A, B share a salt; keys in one (sigma, e) slot
+    phase 0: all assignments 0 of 36 groups leak; Good 0 of 30
+    phase 1: all assignments 1296 of 1296 groups leak; Good 0 of 360
+    phase 2: all assignments 0 of 46656 groups leak; Good 0 of 720
+  PASS  X3: over all assignments some group leaks (the item-1 and key-alias branches)
+  PASS  X3: on Good no group leaks in any phase (conditional exchangeability, instance)
+    largest ratio (Good-projected mass) / (matchable hidden coordinates / N) = 5/324 (0.0154)
+  PASS  X3: Good-projected mass of every point <= (hidden coordinates it can match) / N
+X4  counter range (item 3)
+    X2 toy (one field per input, m = 1, L = 2): max r(x) over all branches 2, on Good 1
+  PASS  off Good a field can contain up to m L identities (here 2), on Good at most one
+    deployment, well-formed input: r <= 64 m = 128 (SP) and 64 m L = 130944 (AC) on every branch outside B_salt; r <= 64 on Good
+X5  Lemma D, collision-aware: two addresses, beta created before alpha, single chain
+  PASS  Lemma D on Good (distinct prefixes): alpha's candidate slots unread before its creation
+  PASS  Lemma D off Good (equal prefixes): beta's own root computation reads alpha's candidate slot
+X6  Good projection: p_Good = (N)_Z / N^Z <= (N - Z + 1) / N; two coordinates: <= (N-Z+1)(N-Z+2) / N^2
+  PASS  exact for every 2 <= N <= 12, 1 <= Z <= N: p_Good/(N-Z+1) <= 1/N and p_Good/((N-Z+1)(N-Z+2)) <= 1/N^2
+    table sizes and Pr[not Good] < Z^2 2^-(n+1):
+    budget I  n_v = 32: SP Z = N_A K = 2^43.58, Pr <= 2^-169.8; AC J = N_A 2^24 L + N_A K = 2^66.00, Pr <= 2^-125.0
+    budget I  n_v = 40: SP Z = N_A K = 2^43.58, Pr <= 2^-233.8; AC J = N_A 2^24 L + N_A K = 2^66.00, Pr <= 2^-189.0
+    budget II n_v = 32: SP Z = N_A K = 2^51.58, Pr <= 2^-153.8; AC J = N_A 2^24 L + N_A K = 2^74.00, Pr <= 2^-109.0
+    budget II n_v = 40: SP Z = N_A K = 2^51.58, Pr <= 2^-217.8; AC J = N_A 2^24 L + N_A K = 2^74.00, Pr <= 2^-173.0
+  PASS  AC, n_v = 40: Pr[not Good] < 2^-173 (budget II) and < 2^-189 (budget I), as the reviewer computed
+  PASS  AC, n_v = 32: Pr[not Good] above 2^-128 at both budgets (2^-109.0, 2^-125.0): a further reason n_v = 32 fails
+X7  bounds, D40 (b = 320), n_v = 40 unless stated; every figure is a crossover of the displayed upper bound
+    (a) reviewer's round-7 table (revision 2 formula): log2 Q where the bound reaches 1 / log2 bound at Q = 2^128
+    SP two chains budget I : 140.4993 / -24.9986   (reviewer 140.4993 / -24.9986)
+    SP two chains budget II: 136.5000 / -17.0000   (reviewer 136.5 / -17.0)
+    AC two chains budget I : 140.4980 / -24.9959   (reviewer 140.498 / -24.9959)
+    AC two chains budget II: 136.4999 / -16.9998   (reviewer 136.4999 / -16.9998)
+    AC one chain  budget I : 140.2646 / -24.5292   (reviewer 140.2646 / -24.5292)
+    AC one chain  budget II: 136.2652 / -16.5303   (reviewer 136.2652 / -16.5303)
+  PASS  reviewer's round-7 crossover table reproduced to 4 decimals
+    (b, c) revision 3 bounds (AC constant J^2 2^-(n+1)); per-query criterion max_{1<=Q<=2^128} log2(B(Q)/Q)
+    SP 2ch n_v = 32 budget I  b = 320  : crossover 2^123.2652; bound(2^128) 2^  9.4697; max log2(B/Q) -118.530 at Q = 2^128.00; max constant 2^-161.0 -> NOT met
+    SP 2ch n_v = 32 budget I  b = 256  : crossover 2^108.5000; bound(2^128) 2^ 39.0001; max log2(B/Q)  -89.000 at Q = 2^128.00; max constant 2^-161.0 -> NOT met
+    SP 2ch n_v = 32 budget I  own terms: crossover 2^123.2652; bound(2^128) 2^  9.4697; max log2(B/Q) -118.530 at Q = 2^128.00; max constant 2^-161.0 -> NOT met
+    SP 2ch n_v = 32 budget II b = 320  : crossover 2^123.2652; bound(2^128) 2^  9.4697; max log2(B/Q) -118.530 at Q = 2^128.00; max constant 2^-137.0 -> NOT met
+    SP 2ch n_v = 32 budget II b = 256  : crossover 2^104.5000; bound(2^128) 2^ 47.0000; max log2(B/Q)  -81.000 at Q = 2^128.00; max constant 2^-137.0 -> NOT met
+    SP 2ch n_v = 32 budget II own terms: crossover 2^123.2652; bound(2^128) 2^  9.4697; max log2(B/Q) -118.530 at Q = 2^128.00; max constant 2^-137.0 -> NOT met
+    SP 2ch n_v = 40 budget I  b = 320  : crossover 2^140.4993; bound(2^128) 2^-24.9986; max log2(B/Q) -152.999 at Q = 2^128.00; max constant 2^-161.0 -> met
+    SP 2ch n_v = 40 budget I  b = 256  : crossover 2^108.5000; bound(2^128) 2^ 39.0000; max log2(B/Q)  -89.000 at Q = 2^128.00; max constant 2^-161.0 -> NOT met
+    SP 2ch n_v = 40 budget I  own terms: crossover 2^145.5746; bound(2^128) 2^-35.1492; max log2(B/Q) -161.000 at Q = 2^0.00; max constant 2^-161.0 -> met
+    SP 2ch n_v = 40 budget II b = 320  : crossover 2^136.5000; bound(2^128) 2^-17.0000; max log2(B/Q) -137.000 at Q = 2^0.00; max constant 2^-137.0 -> met
+    SP 2ch n_v = 40 budget II b = 256  : crossover 2^104.5000; bound(2^128) 2^ 47.0000; max log2(B/Q)  -81.000 at Q = 2^128.00; max constant 2^-137.0 -> NOT met
+    SP 2ch n_v = 40 budget II own terms: crossover 2^145.5746; bound(2^128) 2^-35.1492; max log2(B/Q) -137.000 at Q = 2^0.00; max constant 2^-137.0 -> met
+    AC 2ch n_v = 32 budget I  b = 320  : crossover 2^118.4928; bound(2^128) 2^ 19.0145; max log2(B/Q) -108.986 at Q = 2^128.00; max constant 2^-125.0 -> NOT met
+    AC 2ch n_v = 32 budget I  b = 256  : crossover 2^108.4986; bound(2^128) 2^ 39.0028; max log2(B/Q)  -88.997 at Q = 2^128.00; max constant 2^-125.0 -> NOT met
+    AC 2ch n_v = 32 budget I  own terms: crossover 2^118.4928; bound(2^128) 2^ 19.0145; max log2(B/Q) -108.986 at Q = 2^128.00; max constant 2^-125.0 -> NOT met
+    AC 2ch n_v = 32 budget II b = 320  : crossover 2^118.4928; bound(2^128) 2^ 19.0145; max log2(B/Q) -108.986 at Q = 2^128.00; max constant 2^-109.0 -> NOT met
+    AC 2ch n_v = 32 budget II b = 256  : crossover 2^104.4999; bound(2^128) 2^ 47.0002; max log2(B/Q)  -81.000 at Q = 2^128.00; max constant 2^-109.0 -> NOT met
+    AC 2ch n_v = 32 budget II own terms: crossover 2^118.4928; bound(2^128) 2^ 19.0145; max log2(B/Q) -108.986 at Q = 2^128.00; max constant 2^-109.0 -> NOT met
+    AC 2ch n_v = 40 budget I  b = 320  : crossover 2^140.4980; bound(2^128) 2^-24.9959; max log2(B/Q) -152.996 at Q = 2^128.00; max constant 2^-161.0 -> met
+    AC 2ch n_v = 40 budget I  b = 256  : crossover 2^108.5000; bound(2^128) 2^ 39.0000; max log2(B/Q)  -89.000 at Q = 2^128.00; max constant 2^-161.0 -> NOT met
+    AC 2ch n_v = 40 budget I  own terms: crossover 2^145.5293; bound(2^128) 2^-35.0587; max log2(B/Q) -161.000 at Q = 2^0.00; max constant 2^-161.0 -> met
+    AC 2ch n_v = 40 budget II b = 320  : crossover 2^136.4999; bound(2^128) 2^-16.9998; max log2(B/Q) -137.000 at Q = 2^0.00; max constant 2^-137.0 -> met
+    AC 2ch n_v = 40 budget II b = 256  : crossover 2^104.5000; bound(2^128) 2^ 47.0000; max log2(B/Q)  -81.000 at Q = 2^128.00; max constant 2^-137.0 -> NOT met
+    AC 2ch n_v = 40 budget II own terms: crossover 2^145.5293; bound(2^128) 2^-35.0587; max log2(B/Q) -137.000 at Q = 2^0.00; max constant 2^-137.0 -> met
+    AC 1ch n_v = 32 budget I  b = 320  : crossover 2^111.0000; bound(2^128) 2^ 34.0001; max log2(B/Q)  -94.000 at Q = 2^128.00; max constant 2^-125.0 -> NOT met
+    AC 1ch n_v = 32 budget I  b = 256  : crossover 2^108.2652; bound(2^128) 2^ 39.4697; max log2(B/Q)  -88.530 at Q = 2^128.00; max constant 2^-125.0 -> NOT met
+    AC 1ch n_v = 32 budget I  own terms: crossover 2^111.0000; bound(2^128) 2^ 34.0001; max log2(B/Q)  -94.000 at Q = 2^128.00; max constant 2^-125.0 -> NOT met
+    AC 1ch n_v = 32 budget II b = 320  : crossover 2^107.0000; bound(2^128) 2^ 42.0000; max log2(B/Q)  -86.000 at Q = 2^128.00; max constant 2^-109.0 -> NOT met
+    AC 1ch n_v = 32 budget II b = 256  : crossover 2^104.2652; bound(2^128) 2^ 47.4697; max log2(B/Q)  -80.530 at Q = 2^128.00; max constant 2^-109.0 -> NOT met
+    AC 1ch n_v = 32 budget II own terms: crossover 2^107.0000; bound(2^128) 2^ 42.0000; max log2(B/Q)  -86.000 at Q = 2^128.00; max constant 2^-109.0 -> NOT met
+    AC 1ch n_v = 40 budget I  b = 320  : crossover 2^140.2646; bound(2^128) 2^-24.5292; max log2(B/Q) -152.529 at Q = 2^128.00; max constant 2^-161.0 -> met
+    AC 1ch n_v = 40 budget I  b = 256  : crossover 2^108.5000; bound(2^128) 2^ 39.0000; max log2(B/Q)  -89.000 at Q = 2^128.00; max constant 2^-161.0 -> NOT met
+    AC 1ch n_v = 40 budget I  own terms: crossover 2^142.7763; bound(2^128) 2^-29.5527; max log2(B/Q) -157.553 at Q = 2^128.00; max constant 2^-161.0 -> met
+    AC 1ch n_v = 40 budget II b = 320  : crossover 2^136.2652; bound(2^128) 2^-16.5303; max log2(B/Q) -137.000 at Q = 2^0.00; max constant 2^-137.0 -> met
+    AC 1ch n_v = 40 budget II b = 256  : crossover 2^104.5000; bound(2^128) 2^ 47.0000; max log2(B/Q)  -81.000 at Q = 2^128.00; max constant 2^-137.0 -> NOT met
+    AC 1ch n_v = 40 budget II own terms: crossover 2^138.9850; bound(2^128) 2^-21.9699; max log2(B/Q) -137.000 at Q = 2^0.00; max constant 2^-137.0 -> met
+  PASS  revision 3, D40 n_v = 40: crossovers unchanged to 4 decimals from the reviewer's table (SP 140.4993/136.5000, AC two chains 140.4980/136.4999, AC one chain 140.2646/136.2652)
+  PASS  per-query criterion met for D40 n_v = 40 in every model and budget
+  PASS  per-query criterion: on every row the maximum of log2(B(Q)/Q) over the grid is at an endpoint, Q = 1 (constants dominate) or Q = 2^128, so the criterion reads B(1) <= 2^-128 and B(2^128) <= 1 on these rows
+  PASS  not met: b = 256 (every row) and n_v = 32 (every row)
+    (d) optional variant (whole-B salt, explicit index i): figures IF its proof is completed (section 7.2)
+    variant SP 2ch n_v = 32 budget I  own terms: crossover 2^123.77; bound(2^128) 2^8.47
+    variant SP 2ch n_v = 32 budget I  b = 320  : crossover 2^123.77; bound(2^128) 2^8.47
+    variant SP 2ch n_v = 32 budget II own terms: crossover 2^123.77; bound(2^128) 2^8.47
+    variant SP 2ch n_v = 32 budget II b = 320  : crossover 2^123.77; bound(2^128) 2^8.47
+    variant SP 2ch n_v = 40 budget I  own terms: crossover 2^145.58; bound(2^128) 2^-35.15
+    variant SP 2ch n_v = 40 budget I  b = 320  : crossover 2^140.50; bound(2^128) 2^-25.00
+    variant SP 2ch n_v = 40 budget II own terms: crossover 2^145.58; bound(2^128) 2^-35.15
+    variant SP 2ch n_v = 40 budget II b = 320  : crossover 2^136.50; bound(2^128) 2^-17.00
+    variant AC 2ch n_v = 32 budget I  own terms: crossover 2^123.77; bound(2^128) 2^8.47
+    variant AC 2ch n_v = 32 budget I  b = 320  : crossover 2^123.77; bound(2^128) 2^8.47
+    variant AC 2ch n_v = 32 budget II own terms: crossover 2^123.77; bound(2^128) 2^8.47
+    variant AC 2ch n_v = 32 budget II b = 320  : crossover 2^123.77; bound(2^128) 2^8.47
+    variant AC 2ch n_v = 40 budget I  own terms: crossover 2^145.58; bound(2^128) 2^-35.15
+    variant AC 2ch n_v = 40 budget I  b = 320  : crossover 2^140.50; bound(2^128) 2^-25.00
+    variant AC 2ch n_v = 40 budget II own terms: crossover 2^145.58; bound(2^128) 2^-35.15
+    variant AC 2ch n_v = 40 budget II b = 320  : crossover 2^136.50; bound(2^128) 2^-17.00
+    variant AC 1ch n_v = 32 budget I  own terms: crossover 2^111.00; bound(2^128) 2^34.00
+    variant AC 1ch n_v = 32 budget I  b = 320  : crossover 2^111.00; bound(2^128) 2^34.00
+    variant AC 1ch n_v = 32 budget II own terms: crossover 2^107.00; bound(2^128) 2^42.00
+    variant AC 1ch n_v = 32 budget II b = 320  : crossover 2^107.00; bound(2^128) 2^42.00
+    variant AC 1ch n_v = 40 budget I  own terms: crossover 2^142.78; bound(2^128) 2^-29.55
+    variant AC 1ch n_v = 40 budget I  b = 320  : crossover 2^140.26; bound(2^128) 2^-24.53
+    variant AC 1ch n_v = 40 budget II own terms: crossover 2^138.98; bound(2^128) 2^-21.97
+    variant AC 1ch n_v = 40 budget II b = 320  : crossover 2^136.27; bound(2^128) 2^-16.53
+  PASS  variant: n_v = 32 own terms still below 2^128 (hiding and chain second-preimage terms, 2^123.77 with two chains)
+  PASS  variant, D40 n_v = 40, budget II: one chain no better than 2^136.3 (the candidate leaf mass N_A 2^-n stays)
+X8  the intent-collision constant
+    pi^2 (2q)^3 / 3 = 26.3189 q^3 < 27 q^3
+  PASS  pi^2 (2q)^3 / 3 < 27 q^3 for every q >= 1
+    budget I: C = 2^7.75: the intent term alone reaches 1 at 2^168.08
+    budget I: C = 2^60.00: the intent term alone reaches 1 at 2^150.67
+    budget II: C = 2^7.75: the intent term alone reaches 1 at 2^168.08
+    budget II: C = 2^60.00: the intent term alone reaches 1 at 2^150.67
+  PASS  with any C <= 2^60 the intent term alone stays below 1 up to 2^150
+  PASS  D40 n_v = 40 crossovers move by < 0.01 when 216 is replaced by 2^60
+X9  optional variant on the toys: explicit index i in key points and member fields; one address per salt
+    AC counterexample toy: phase 1 all assignments 0 of 1296 groups leak; max r over all branches 1
+  PASS  variant: the reviewer's AC toy leaks in no group over ALL assignments, r <= 1 per field
+    SP toy with one address per salt: 0 leaking groups over all assignments
+  PASS  variant: SP toy with one address per tweak leaks in no group over ALL assignments
+
+26 of 26 checks pass

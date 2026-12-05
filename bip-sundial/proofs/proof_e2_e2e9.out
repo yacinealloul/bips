@@ -1,0 +1,67 @@
+Y1  common weights: E[1_Good' ||Pi phi||^2] <= sum_D omega_D c_D / N with omega_D = Pr[w in D | Good']
+    N = 5, policy a: mu = 0.096000 <= sum omega_D c_D / N = 0.200000: True; Pr[Good'] = 0.480000 <= (N-J+1)/N = 0.600000; omega (non-branch, branch) = (1.000000, 0.000000), unconditioned (0.800000, 0.200000), differ True; per point <= c/(N-J+1), c/N: True; product step True
+    N = 5, policy b: mu = 0.096000 <= sum omega_D c_D / N = 0.200000: True; Pr[Good'] = 0.480000 <= (N-J+1)/N = 0.600000; omega (non-branch, branch) = (1.000000, 0.000000), unconditioned (1.000000, 0.000000), differ False; per point <= c/(N-J+1), c/N: True; product step True
+    N = 5, policy c: mu = 0.112000 <= sum omega_D c_D / N = 0.200000: True; Pr[Good'] = 0.480000 <= (N-J+1)/N = 0.600000; omega (non-branch, branch) = (0.500000, 0.500000), unconditioned (0.533333, 0.466667), differ True; per point <= c/(N-J+1), c/N: True; product step True
+    N = 5, policy d: mu = 0.160000 <= sum omega_D c_D / N = 0.200000: True; Pr[Good'] = 0.480000 <= (N-J+1)/N = 0.600000; omega (non-branch, branch) = (1.000000, 0.000000), unconditioned (0.900000, 0.100000), differ True; per point <= c/(N-J+1), c/N: True; product step True
+    N = 5, policy e: mu = 0.048000 <= sum omega_D c_D / N = 0.200000: True; Pr[Good'] = 0.480000 <= (N-J+1)/N = 0.600000; omega (non-branch, branch) = (0.500000, 0.500000), unconditioned (0.400000, 0.600000), differ True; per point <= c/(N-J+1), c/N: True; product step True
+    N = 7, policy a: mu = 0.087464 <= sum omega_D c_D / N = 0.142857: True; Pr[Good'] = 0.612245 <= (N-J+1)/N = 0.714286; omega (non-branch, branch) = (1.000000, 0.000000), unconditioned (0.857143, 0.142857), differ True; per point <= c/(N-J+1), c/N: True; product step True
+    N = 7, policy b: mu = 0.087464 <= sum omega_D c_D / N = 0.142857: True; Pr[Good'] = 0.612245 <= (N-J+1)/N = 0.714286; omega (non-branch, branch) = (1.000000, 0.000000), unconditioned (1.000000, 0.000000), differ False; per point <= c/(N-J+1), c/N: True; product step True
+    N = 7, policy c: mu = 0.097182 <= sum omega_D c_D / N = 0.142857: True; Pr[Good'] = 0.612245 <= (N-J+1)/N = 0.714286; omega (non-branch, branch) = (0.500000, 0.500000), unconditioned (0.523810, 0.476190), differ True; per point <= c/(N-J+1), c/N: True; product step True
+    N = 7, policy d: mu = 0.122449 <= sum omega_D c_D / N = 0.142857: True; Pr[Good'] = 0.612245 <= (N-J+1)/N = 0.714286; omega (non-branch, branch) = (1.000000, 0.000000), unconditioned (0.928571, 0.071429), differ True; per point <= c/(N-J+1), c/N: True; product step True
+    N = 7, policy e: mu = 0.043732 <= sum omega_D c_D / N = 0.142857: True; Pr[Good'] = 0.612245 <= (N-J+1)/N = 0.714286; omega (non-branch, branch) = (0.500000, 0.500000), unconditioned (0.428571, 0.571429), differ True; per point <= c/(N-J+1), c/N: True; product step True
+  PASS  Y1 the common-weight argument holds exactly on every toy policy (per-point conditional bounds, Pr[Good'] <= (N - J + 1)/N, weights summing to one, mu <= sum_D omega_D c_D / N <= max_D c_D / N)
+Y2  the salt coupling used directly: Pr[B_salt and not Rep_K] <= Pr_fresh[B_salt], no conditioning on not Rep_K
+    caps [1, 1, 1], S = 2, SP = 4, K = 3: Pr[B_salt and not Rep_K] real = fresh = 3/32: True; <= Pr_fresh[B_salt] = 0.250000: True; Pr[B_salt or Rep_K] = 0.718750 <= 0.875000: True; Pr[B_salt | not Rep_K] = 0.250000 (above Pr_fresh[B_salt]: False)
+    caps [2, 1, 1], S = 2, SP = 5, K = 5: Pr[B_salt and not Rep_K] real = fresh = 33/625: True; <= Pr_fresh[B_salt] = 0.375000: True; Pr[B_salt or Rep_K] = 0.937600 <= 1.259800: True; Pr[B_salt | not Rep_K] = 0.458333 (above Pr_fresh[B_salt]: True)
+    caps [2, 1, 1], S = 3, SP = 6, K = 5: Pr[B_salt and not Rep_K] real = fresh = 100/2187: True; <= Pr_fresh[B_salt] = 0.197531: True; Pr[B_salt or Rep_K] = 0.829675 <= 0.981481: True; Pr[B_salt | not Rep_K] = 0.211640 (above Pr_fresh[B_salt]: True)
+    caps [2, 1, 1], S = 3, SP = 5, K = 6: Pr[B_salt and not Rep_K] real = fresh = 512/16875: True; <= Pr_fresh[B_salt] = 0.213992: True; Pr[B_salt or Rep_K] = 0.893807 <= 1.077458: True; Pr[B_salt | not Rep_K] = 0.222222 (above Pr_fresh[B_salt]: True)
+    caps [1, 1, 1, 1], S = 2, SP = 6, K = 4: Pr[B_salt and not Rep_K] real = fresh = 25/144: True; <= Pr_fresh[B_salt] = 0.625000: True; Pr[B_salt or Rep_K] = 0.895833 <= 1.347222: True; Pr[B_salt | not Rep_K] = 0.625000 (above Pr_fresh[B_salt]: False)
+    a toy where conditioning on not Rep_K raises the B_salt probability above the fresh one: True
+  PASS  Y2 on every toy the coupling gives Pr[B_salt and not Rep_K] = Pr_fresh[B_salt and not Rep_K] <= Pr_fresh[B_salt] and Pr[B_salt or Rep_K] <= Pr_fresh[B_salt] + Pr[Rep_K]; on a toy where the cap can fire the conditional probability given not Rep_K exceeds the fresh one
+Y3  rounding of the Rep_K and per-root liveness figures
+    budget I : log2 C(14 N_A, 2) 2^-256 = -185.385290155909; with the fresh-salt term -185.385290155909; 2^-185.39 lies below it: True; 2^-185.38 and 2^-185.3852 are upper bounds: True; fresh-salt per-root exponent -1210.802747, printed -1210.8 (an upper bound: True)
+    budget II: log2 C(14 N_A, 2) 2^-256 = -169.385290155885; with the fresh-salt term -169.385290155885; 2^-169.39 lies below it: True; 2^-169.38 and 2^-169.3852 are upper bounds: True; fresh-salt per-root exponent -1098.802747, printed -1098.8 (an upper bound: True)
+  PASS  Y3 2^-185.39 / 2^-169.39 are nearest roundings below the value (to be read 'approximately'); 2^-185.38 / 2^-169.38 and 2^-185.3852 / 2^-169.3852 are outward; 2^-1210.8 / 2^-1098.8 are outward
+Y4  content binding: the last integer Q certified by the generic bound 8 (Q + 1)^2 N 2^-256 <= Q 2^-128
+    N = 2^16: last certified integer Q = 2^109 - 3 (exact): True; Q = 1 certified: True; Q = 2^109 - 2 not certified: True
+    N = 2^24: last certified integer Q = 2^101 - 3 (exact): True; Q = 1 certified: True; Q = 2^101 - 2 not certified: True
+  PASS  Y4 the last certified integer Q is 2^109 - 3 for 2^16 targets and 2^101 - 3 for 2^24; the certified set is the interval [1, Q_max]
+Y5  room in the per-query budget for a binding allowance
+    budget I : max B_comb(Q) / (Q 2^-128) = 2^-23.972236621 (at Q = 2^128); room for every other term: Q 2^-128 (1 - 2^-23.972237), at least 0.999999939 Q 2^-128; an allowance Q 2^-129 fits: True
+    budget I : with the generic binding bound (2^16 targets) added, the sum meets Q 2^-128 only up to Q = 2^109.000000000000, 1.672e-13 bit below 2^109 - 3
+    budget II: max B_comb(Q) / (Q 2^-128) = 2^-8.999999997 (at Q = 2^0); room for every other term: Q 2^-128 (1 - 2^-9.000000), at least 0.998046875 Q 2^-128; an allowance Q 2^-129 fits: True
+    budget II: with the generic binding bound (2^16 targets) added, the sum meets Q 2^-128 only up to Q = 2^108.999999999957, 4.274e-11 bit below 2^109 - 3
+  PASS  Y5 the composed hash bound leaves room Q 2^-128 (1 - 2^-23.97) (I) and Q 2^-128 (1 - 2^-9.00) (II); an allowance of Q 2^-129 fits at both budgets; B_comb plus the generic binding bound stops a little below 2^109 - 3
+Y6  figures (100 digits, eps_TB <= 2^-1000 added): every printed digit of round 14's table
+    I  RC        Q=1: 2^-160.999999350  Q=2^128: 2^-30.000000000  max log2(B/Q) -158.000000000 at 2^128  convex True  printed digits kept True
+    I  BB        Q=1: 2^-160.999999350  Q=2^128: 2^-24.527598014  max log2(B/Q) -152.527598014 at 2^128  convex True  printed digits kept True
+    I  composed  Q=1: 2^-160.999999178  Q=2^128: 2^-23.972236621  max log2(B/Q) -151.972236621 at 2^128  convex True  printed digits kept True
+    II RC        Q=1: 2^-136.999999997  Q=2^128: 2^-22.000000000  max log2(B/Q) -136.999999997 at 2^0  convex True  printed digits kept True
+    II BB        Q=1: 2^-136.999999997  Q=2^128: 2^-16.530308199  max log2(B/Q) -136.999999997 at 2^0  convex True  printed digits kept True
+    II composed  Q=1: 2^-136.999999997  Q=2^128: 2^-15.974472112  max log2(B/Q) -136.999999997 at 2^0  convex True  printed digits kept True
+    budget II composed at 2^128: log2(B/Q) = -143.974472112; Theorem F B_F(2^128 + V_F) = 2^-59.456893394
+    budget I : eps_TB <= 2^(c N_A), c = -1243.252979590252
+    budget II: eps_TB <= 2^(c N_A), c = -1139.252979590252
+  PASS  Y6 every figure of round 14's verdict table is recomputed and equal to the printed digits
+Y7  text
+    E2E: status line says revision 9: True
+    E2E: section 22 present: True
+    E2E 5.5: the 'Literal form' paragraph and its mixed weights are gone: True
+    E2E 5.5: common weights with c_D / (N - J + 1) and Pr[Good' | sigma] <= (N - J + 1) / N: True
+    QROM 9.7: the mixed-weights paragraph is gone: True
+    QROM 9.7: common weights with c_D / (N - J + 1): True
+    E2E 3.3: Rep_K an upper bound on the exception: True
+    E2E 5.5: coupling used directly, no conditioning on no repeat: True
+    E2E 5.6: per-root liveness row approximate / outward: True
+    E2E 6.4: the automatic-body sentence is gone: True
+    E2E 6.4: last certified integer Q = 2^109 - 3: True
+    E2E 6.4: allowance in the same Q 2^-128 budget: True
+    E2E 6.4: witness commitment 32-byte double SHA-256: True
+    E2E: Fork_P in 3.3, Lemma BB, 5.7, 6.1, section 7: True
+    E2E 3.3 and 5.6: displays read 'and not Fork_P': True
+    E2E 3.3: the conditional-on-TD opening is replaced: True
+    E2E section 7: Theorem RC needs no ledger premise: True
+    no note claims human review: True
+  PASS  Y7 the revision-9 passages are in place and the replaced ones are gone
+
+7 of 7 checks pass

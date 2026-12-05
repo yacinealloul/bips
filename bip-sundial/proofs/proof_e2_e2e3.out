@@ -1,0 +1,74 @@
+A1  chosen-message collision attack on F3 revision 2 (toy: digest cut to 24 bits), and revision 3
+    claw found after 2^13 approved and 232 diverting candidates: True
+    owner signs the approved T_g once with key 1; the same signature verifies on the diverting T_b: True
+  PASS  revision 2 (deterministic digest): a precomputed claw transfers the one signature (no fork, no key reuse)
+    revision 3: the claw does not transfer: True; post-release search over 2^13 diverting templates hits the 24-bit signed digest 0 times (expected 2^-11)
+  PASS  revision 3 (randomiser fixed after the message, revealed in the signature): the claw no longer transfers
+    full size: claw search of order q^3 2^-320 reaches one at q = 2^106.67; it exceeds Q 2^-128 from q = 2^96 (q^3 2^-320 = q 2^-128), constants ignored
+  PASS  generic figures: 2^106.67 to success, the criterion broken from about 2^96
+A2  F3 revision 3 at full size (n = 40, w = 16, h = 2) with real SHAKE256
+    l = 83 chains; signature 3441 bytes; verifies True; other intent False; zero randomiser False; key 1 on another intent True; a second signature under key 0 refused True
+    test vector: R_fb = de7c6bcefe17d0ff...8be348ba, R_0 = b9b73a57b41654e4...
+  PASS  3,441-byte signature; correct intent verifies; wrong intent, wrong randomiser fail; FB2 enforced in code
+A3  fallback variants: bytes, vB (conventions of vault_fix_costs.py), fallback-specific Keccak-f
+    F3 rev 2, w16 h2 (attacked)        chains 80+3= 83; sig  3401 B; witness  3520 B; input   921.00 vB; 1-in/2-D40-out  1033.50 vB; <=   1276 Keccak-f (msg input 145 B)
+    F3 rev 3, w16 h2 + R_o (adopted)   chains 80+3= 83; sig  3441 B; witness  3560 B; input   931.00 vB; 1-in/2-D40-out  1043.50 vB; <=   1276 Keccak-f (msg input 185 B)
+    randomised w16 h0                  chains 80+3= 83; sig  3360 B; witness  3479 B; input   910.75 vB; 1-in/2-D40-out  1023.25 vB; <=   1274 Keccak-f (msg input 185 B)
+    randomised w256 h2                 chains 40+2= 42; sig  1801 B; witness  1920 B; input   521.00 vB; 1-in/2-D40-out   633.50 vB; <=  10729 Keccak-f (msg input 185 B)
+    full 64-byte I, w16 h2             chains 128+3=131; sig  5321 B; witness  5440 B; input  1401.00 vB; 1-in/2-D40-out  1513.50 vB; <=   2008 Keccak-f (msg input 145 B)
+    full 64-byte I, w256 h2            chains 64+2= 66; sig  2721 B; witness  2840 B; input   751.00 vB; 1-in/2-D40-out   863.50 vB; <=  16854 Keccak-f (msg input 145 B)
+  PASS  every row of the round-9 cost table reproduced (3,441 B, 931.00 vB, 1,043.50 vB for the adopted repair)
+  PASS  the randomiser keeps the digest input at two Keccak-f blocks: 1,276 fallback-specific Keccak-f, as before
+    exact worst-case chain steps (w = 16, 83 chains): 1230 (the count above assumes 1,245)
+  PASS  exact worst case 1,230 chain steps <= 1,245 assumed
+A4  deterministic facts used by Theorem F
+  PASS  checksum lemma, exhaustive on 6-bit digests with w = 4: every other digest has a lower digit somewhere
+    1294 accepted walks on 8 toy chains (all 15 start positions, all 256 start values)
+  PASS  first-agreement extraction: every accepted walk starts on an owner value or makes a non-owner call that returns the next owner value
+A5  Theorem F (F3 revision 3, QROM, ideal-derivation experiment)
+    budget I  (N_fb = N_T' = 2^36): Adv_fb at 2^128 2^-59.4569; at Q = 1 2^-185.00; crossover 2^157.7284; max log2(Adv/Q) -185.000
+    budget II (N_fb = N_T' = 2^44): Adv_fb at 2^128 2^-59.4569; at Q = 1 2^-169.00; crossover 2^157.7284; max log2(Adv/Q) -169.000
+    owner points per leaf counted in B_mask: 4987 (4 keys x 83 chains x 15 steps, 4 key commitments, 3 nodes)
+  PASS  Theorem F meets the per-query criterion at both budgets (2^-59.46 at 2^128; 2^-185 / 2^-169 at Q = 1)
+A6  Lemma W with the round-9 repairs (projected conditioning, delta_R = N_T'^2 2^-257 charged)
+    budget I , eps_seed sum form, Adv_fb symbolic (0): at 2^128 2^-23.973593; at Q = 1 2^-161.00; crossover 2^139.9868; max log2(B/Q) -151.974
+    budget I , eps_seed sum form, Adv_fb Theorem F: at 2^128 2^-23.973593; at Q = 1 2^-161.00; crossover 2^139.9868; max log2(B/Q) -151.974
+    budget I , eps_seed max form, Adv_fb symbolic (0): at 2^128 2^-24.125560; at Q = 1 2^-161.00; crossover 2^140.0628; max log2(B/Q) -152.126
+    budget I , eps_seed max form, Adv_fb Theorem F: at 2^128 2^-24.125560; at Q = 1 2^-161.00; crossover 2^140.0628; max log2(B/Q) -152.126
+    budget II, eps_seed sum form, Adv_fb symbolic (0): at 2^128 2^-15.974477; at Q = 1 2^-137.00; crossover 2^135.9872; max log2(B/Q) -137.000
+    budget II, eps_seed sum form, Adv_fb Theorem F: at 2^128 2^-15.974477; at Q = 1 2^-137.00; crossover 2^135.9872; max log2(B/Q) -137.000
+    budget II, eps_seed max form, Adv_fb symbolic (0): at 2^128 2^-16.126493; at Q = 1 2^-137.00; crossover 2^136.0632; max log2(B/Q) -137.000
+    budget II, eps_seed max form, Adv_fb Theorem F: at 2^128 2^-16.126493; at Q = 1 2^-137.00; crossover 2^136.0632; max log2(B/Q) -137.000
+  PASS  reviewer's figures reproduced: -23.973593 (I), -15.974477 (II) at 2^128; max log2(B/Q) -151.974 / -137
+  PASS  every composed row is log-convex and meets the criterion, with Theorem F included
+    end to end (hash components, sum form, Theorem F): I 2^-23.973593, II 2^-15.974477 at 2^128
+A7  A_ent counterexample: high min-entropy, constant root (root cut to 1 byte)
+    244 of 65,536 two-byte inputs give root 0x00: a source uniform on them has min-entropy 7.93 bits and the root takes one value
+  PASS  an oracle-dependent source defeats an entropy-only A_ent: independence from the oracle is needed
+A8  ML-DSA stock keygen with 2 oracle calls per Grover iteration (ideal marked search, no false positives)
+    one exposed key: max over the grid of log2(p(Q)/Q) = -128.498; first Q above Q 2^-128: None
+  PASS  one key: the ideal attack does not break the criterion; revision 2's '2^126.15' conclusion is withdrawn
+    N_pk = 2^20: the ideal multi-target attack exceeds Q 2^-128 from about Q = 2^108.02
+    N_pk = 2^32: the ideal multi-target attack exceeds Q 2^-128 from about Q = 2^96.02
+    N_pk = 2^40: the ideal multi-target attack exceeds Q 2^-128 from about Q = 2^88.02
+  PASS  many keys: the multi-target weakness stays (about 2^(128 - log2 N_pk), ideal attack)
+A9  ledger estimates at depth z = M_T + 1 (comparison only; neither is a bound or an E2 requirement)
+    share 0.10: Poisson estimate first below 2^-128 at M_T = 67; fixed deficit (q/p)^z at M_T = 40
+    share 0.25: Poisson estimate first below 2^-128 at M_T = 203; fixed deficit (q/p)^z at M_T = 80
+  PASS  Poisson: 67 (10 %) and 203 (25 %); fixed deficit: 40 and 80
+A10 rebasing on a toy single-chain address (Lambda = 1, N = 8, n_v = 40, real SHAKE256)
+    from public g_4 the attacker computes g_1 and the new first-epoch key: True; the subtree B (fallback leaf) is the same for both births: True
+  PASS  rebasing exposes the new address's first key and shares its fallback leaf
+  PASS  with the birth epoch in the label (option, not adopted) the old g_1 does not open the new key
+A11 derivation framing (revision 3 adds QW1/fbrnd)
+    QW1/e2addr  input 77 bytes, 1 Keccak-f
+    QW1/fbpub   input 80 bytes, 1 Keccak-f
+    QW1/fbsk    input 82 bytes, 1 Keccak-f
+    QW1/fbrnd   input 81 bytes, 1 Keccak-f
+    QW1/mldsa   input 80 bytes, 1 Keccak-f
+  PASS  every Der input is 77 to 82 bytes (one Keccak-f), shorter than any QW1/root input (>= 153), framings prefix-free
+A12 the text of PROOF-E2-E2E.md revision 3
+    missing: none; stale: none
+  PASS  revision 3 carries every round-9 item this note owns, and the withdrawn statements are gone
+
+20 of 20 checks pass

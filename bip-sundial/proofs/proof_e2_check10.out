@@ -1,0 +1,75 @@
+C1  TB discard bound: closed form at x = 13, saddle point, exact per-A exponents, old union
+    budget I: c(x=13) = -1243.252979590252 (notes: -1243.252979590); gain over the old union per A -0.450232163225 = (1/2) log2(15/28) = -0.450232163225
+    budget I: old union per A: limit -1242.802747427028, exact at A = N_A (Stirling) -1242.802747431049259; above the old printed -1242.803: True
+    budget I: optimal x = 13.435213074, per-A exponent there -1243.253711389121 (x = 13 loses 7.318e-4 bit per A)
+    budget I: exact per-A exponent of p^(13A)[x^(13A)]...: A=2: -1244.169111, A=4: -1243.828971, A=8: -1243.601962, A=16: -1243.458616 ... A=2048: -1243.257018
+    budget I: every exact value <= the saddle value -1243.253711389 <= c(x=13): True; increasing in A: True; the limit in A is the saddle value, not c(x=13)
+    budget II: c(x=13) = -1139.252979590252 (notes: -1139.252979590); gain over the old union per A -0.450232163225 = (1/2) log2(15/28) = -0.450232163225
+    budget II: old union per A: limit -1138.802747427028, exact at A = N_A (Stirling) -1138.802747427047088; above the old printed -1138.803: True
+    budget II: optimal x = 13.435213074, per-A exponent there -1139.253711389121 (x = 13 loses 7.318e-4 bit per A)
+    budget II: exact per-A exponent of p^(13A)[x^(13A)]...: A=2: -1140.169111, A=4: -1139.828971, A=8: -1139.601962, A=16: -1139.458616 ... A=2048: -1139.257018
+    budget II: every exact value <= the saddle value -1139.253711389 <= c(x=13): True; increasing in A: True; the limit in A is the saddle value, not c(x=13)
+  ok    C1 the x = 13 closed form, -1243.252979590 / -1139.252979590 per N_A, is a valid bound for every even A; the old union exceeds -1242.803 / -1138.803 at A = N_A; x = 13 is near-optimal, not optimal
+C2  TB on exact toys (fresh salts): Pr[TB_fire] <= e_{13A}(q) <= old union; setup orders interleaved too
+    order [0, 0], S = 4: exact 2^-54.00 <= e_(13A+1) 2^-23.14 <= e_13A 2^-18.34 <= old 2^-17.44: True
+    order [0, 1], S = 4: exact 0 <= e_(13A+1) 2^-23.14 <= e_13A 2^-18.34 <= old 2^-17.44: True
+    order [0, 0, 0, 0], S = 8: exact 2^-73.43 <= e_(13A+1) 2^-40.09 <= e_13A 2^-35.32 <= old 2^-33.51: True
+    order [0, 1, 0, 1], S = 8: exact 2^-153.43 <= e_(13A+1) 2^-40.09 <= e_13A 2^-35.32 <= old 2^-33.51: True
+    order [0, 0, 1, 1], S = 6: exact 2^-131.51 <= e_(13A+1) 2^-18.09 <= e_13A 2^-13.73 <= old 2^-11.93: True
+    order [0, 0, 0, 1, 1, 1], S = 12: exact 2^-196.44 <= e_(13A+1) 2^-56.87 <= e_13A 2^-52.11 <= old 2^-49.40: True
+    order [0, 1, 2, 0, 1, 2], S = 12: exact 2^-271.80 <= e_(13A+1) 2^-56.87 <= e_13A 2^-52.11 <= old 2^-49.40: True
+    order [0, 0, 0, 0, 0, 0], S = 9: exact 2^-64.25 <= e_(13A+1) 2^-24.08 <= e_13A 2^-19.73 <= old 2^-17.03: True
+    TB_fire needs at least K - A + 1 = 13A + 1 discards; the notes' union over 13A positions is conservative (by a factor of order 1/p, i.e. about 96 or 88 bits in total, not per A)
+  ok    C2 on every toy and order the exact firing probability is below the new union, which is below the old one
+C3  the prefix event: Rep_K, delta_R, and the uncapped-repeat toy
+    budget I: log2 C(K,2) 2^-256 = -185.3853; delta_R = -185.0000; within: True
+    budget I: Pr[some repeated seed in the uncapped run] <= C(K,2) 2^-256 + eps_TB = 2^-185.3853 <= delta_R: True (E2E 3.4 item 2's sentence is true, by this route)
+    budget II: log2 C(K,2) 2^-256 = -169.3853; delta_R = -169.0000; within: True
+    budget II: Pr[some repeated seed in the uncapped run] <= C(K,2) 2^-256 + eps_TB = 2^-169.3853 <= delta_R: True (E2E 3.4 item 2's sentence is true, by this route)
+    toy (4 labels, 4 salts, 1024 seeds): Pr[some repeated seed, uncapped] >= 0.035512; C(8,2)/SP = 0.027344 (cap K = 2A, the toy's), C(56,2)/SP = 1.504 (K = 14A, the notes' ratio)
+    so the toy shows the logical gap (a count cap cannot bound an uncapped run) at K = 2A; at the notes' ratio the allowance exceeds 1 on this toy and the toy says nothing about revision 7's number
+  ok    C3 Rep_K <= 2^-185.39 / 2^-169.39 <= delta_R; the 0.0355 > 0.0273 toy is reproduced but uses K = 2A
+C4  salt-domain weighting: constants and the mixed-weight inequality
+    budget I: c_D = record 2^22.46, leaf 2^32.00, chain 2^26.46, branch 2^27.46; max = N_A: True
+    budget II: c_D = record 2^22.46, leaf 2^40.00, chain 2^26.46, branch 2^27.46; max = N_A: True
+    mixed route Pr[G] w_br c_br + Pr[other] c_other <= max c on 2,000 random cases: worst ratio 1.000000
+  ok    C4 N_A is the largest domain constant at both budgets; the final bound max_D c_D 2^-n holds by the mixed route even where the Good'-conditioned display is not literal
+C5  absorption ratio and content-binding crossovers
+    budget I: ratio = 0.333333392705147; < 0.33333340: True; <= 0.33333339: False
+    budget II: ratio = 0.333333333565254; < 0.33333340: True; <= 0.33333339: True
+    sup over N_A >= 2^32: (1 + 2^-63)^2/3 + 2^-24 = 0.333333392937978 < 0.33333340: True
+    N = 2^16: per-query crossover log2 Q* = 109.000000000; bound reaches 1 at log2 Q = 118.500000000
+    N = 2^24: per-query crossover log2 Q* = 101.000000000; bound reaches 1 at log2 Q = 114.500000000
+  ok    C5 ratio 0.333333392705147 at I (so 'at most 0.33333339' was false, 'less than 0.33333340' holds); crossovers 2^109 / 2^101 and 2^118.5 / 2^114.5
+C6  composed figures from the displays (eps_TB = 2^-1000 as an upper bound; 100 digits)
+    I  RC       Q=1 2^-160.999999350  Q=2^128 2^-30.000000000  max log2(B/Q) -158.000000000 at 2^128.000  as quoted: True
+    I  BB       Q=1 2^-160.999999350  Q=2^128 2^-24.527598014  max log2(B/Q) -152.527598014 at 2^128.000  as quoted: True
+    I  composed Q=1 2^-160.999999178  Q=2^128 2^-23.972236621  max log2(B/Q) -151.972236621 at 2^128.000  as quoted: True
+    I  Theorem F B_F(Q + 1,237): Q=1 2^-185.000000  Q=2^128 2^-59.456893394
+    II RC       Q=1 2^-136.999999997  Q=2^128 2^-22.000000000  max log2(B/Q) -136.999999997 at 2^0.000  as quoted: True
+    II BB       Q=1 2^-136.999999997  Q=2^128 2^-16.530308199  max log2(B/Q) -136.999999997 at 2^0.000  as quoted: True
+    II composed Q=1 2^-136.999999997  Q=2^128 2^-15.974472112  max log2(B/Q) -136.999999997 at 2^0.000  as quoted: True
+    II Theorem F B_F(Q + 1,237): Q=1 2^-169.000000  Q=2^128 2^-59.456893394
+    budget II composed at 2^128: log2(B/Q) = -143.974472112
+    eps_TB = 2^-1000 against 0 moves composed I at Q = 1 by 0.00e+00 bit
+  ok    C6 every round-13 figure reproduced to the printed digits; criterion met at both budgets
+C7  premise TD on an exhaustive two-height toy ledger (own model)
+    331776 runs; TD holds on 124416; the TD procedure returns the true body* on 124416 of them
+    transcripts with TV and AVT at both heights: 4960; with more than one body*: 1264; of those, containing a run with a CB failure: 1264
+    runs with TV and CB: 6912; the TV procedure (positive verdict on the established prefix) is right on 6912; of these runs, TD fails on 2112
+    TD and AV without AVT: 0; prefix clause dropped (verdict on any prefix counts): wrong on 3480 TD runs
+  ok    C7 TD fixes body*; TV/AVT do not, but every ambiguous TV transcript involves a CB failure; TV with CB also fixes body*, and TD fails on runs where TV and CB hold
+C8  text: where premise TD and the round-13 edits reached the notes
+    E2E mentions premise TD anywhere: False
+    E2E Lemma BB / 3.3 state a TD condition: False
+    QROM Theorem 1-Q statement mentions TD: False
+    QROM Theorem 1-Q' statement mentions TD: False
+    QROM 5.2 (c) points to TD: True
+    QROM section 26 still says 'changes section 9.7 only': True
+    main section 9, first bullet, still gives the TV/AVT unconditional form without TD: True
+    main section 6 'Theorem 1 still holds with no condition on censorship' (no TD): True
+    E2E 3.4 item 2 still: 'all candidate inputs are distinct except with probability **delta_R': True
+    E2E 3.3 parenthetical: delta_R bounds the at most N_T' candidates 'that the budget allows': True
+  ok    C8 TD reached the main note and QROM 5.2 (c) only; E2E, the QROM theorem statements, main sections 6 and 9 and QROM section 26 are stale; E2E 3.4 item 2 keeps the uncapped delta_R sentence
+
+8 of 8 checks as expected

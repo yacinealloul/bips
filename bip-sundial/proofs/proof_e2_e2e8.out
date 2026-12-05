@@ -1,0 +1,76 @@
+X1  the TB prefix event: K = 14 A in the notes; generic K on exact toys
+    caps [2], S = 2, SP = 16, K = 4: Pr[Rep_K] = 0.159546 <= C(K,2)/SP = 0.375000: True; Pr[TB_fire and not Rep_K] real = fresh = 1365/16384: True; Pr[TB_fire] = 0.173279 <= 0.284546: True
+    caps [2, 1], S = 2, SP = 24, K = 4: Pr[Rep_K] = 0.176432 <= C(K,2)/SP = 0.250000: True; Pr[TB_fire and not Rep_K] real = fresh = 1771/9216: True; Pr[TB_fire] = 0.281250 <= 0.426432: True
+    caps [2, 1], S = 3, SP = 40, K = 6: Pr[Rep_K] = 0.109996 <= C(K,2)/SP = 0.375000: True; Pr[TB_fire and not Rep_K] real = fresh = 63973/7680000: True; Pr[TB_fire] = 0.019138 <= 0.122342: True
+    caps [3], S = 3, SP = 64, K = 6: Pr[Rep_K] = 0.138191 <= C(K,2)/SP = 0.234375: True; Pr[TB_fire and not Rep_K] real = fresh = 27334405/134217728: True; Pr[TB_fire] = 0.288360 <= 0.397450: True
+    caps [2, 2], S = 3, SP = 64, K = 6: Pr[Rep_K] = 0.139906 <= C(K,2)/SP = 0.234375: True; Pr[TB_fire and not Rep_K] real = fresh = 11714745/134217728: True; Pr[TB_fire] = 0.126722 <= 0.251017: True
+    uncapped run, caps [4], S = 4, SP = 1024: Pr[some repeated seed] >= 0.035512 > C(K,2)/SP = 0.027344 at K = 8: True (seeds repeat after the cap fired)
+    budget I : Pr[Rep_K] <= C(14 N_A, 2) 2^-256 = 2^-185.3853 <= N_T'^2 2^-257 = 2^-185.0000 (the delta_R allowance): True
+    budget II: Pr[Rep_K] <= C(14 N_A, 2) 2^-256 = 2^-169.3853 <= N_T'^2 2^-257 = 2^-169.0000 (the delta_R allowance): True
+  PASS  X1 Rep_K within C(K,2)/SP and the delta_R allowance; the run couples to fresh salts until a repeat; Pr[TB_fire] <= Pr[Rep_K] + Pr_fresh[TB_fire]; the bounded-count allowance does not bound the uncapped run
+X2  the sharper discard bound p^(13A) [x^(13A)] (1 + x/2)^(A/2) (1 + x)^(27A/2), evaluated at x = 13
+    caps [1, 1], 3 salt values (A = 2): exact 0 <= new 2^-7.547 <= old 2^-6.647; x = 13 form 2^-5.715: True
+    caps [2, 2], 16 salt values (A = 4): exact 2^-206.336 <= new 2^-87.316 <= old 2^-85.513; x = 13 form 2^-85.012: True
+    caps [3, 1], 16 salt values (A = 4): exact 2^-158.093 <= new 2^-87.316 <= old 2^-85.513; x = 13 form 2^-85.012: True
+    caps [4], 12 salt values (A = 4): exact 2^-104.219 <= new 2^-65.734 <= old 2^-63.931; x = 13 form 2^-63.430: True
+    caps [2, 2, 2], 24 salt values (A = 6): exact 2^-350.671 <= new 2^-130.106 <= old 2^-127.401; x = 13 form 2^-127.518: True
+    caps [3, 3], 24 salt values (A = 6): exact 2^-275.173 <= new 2^-130.106 <= old 2^-127.401; x = 13 form 2^-127.518: True
+    budget I's p, exact per-A exponent A^-1 log2(p^(13A) [x^(13A)] ...): A=2: -1244.169111, A=4: -1243.828971, A=8: -1243.601962, A=16: -1243.458616, A=32: -1243.371671, A=64: -1243.320474, A=128: -1243.290992
+    every one <= the x = 13 value -1243.252980 (the x = 13 form is a bound for every even A, not a limit); increasing in A: True
+    budget I : old union, entropy form, per A: -1242.802747427028 (above -1242.803: the old second inequality was false)
+    budget I : new bound, per A:                   -1243.252979590252 <= -1242.803: True; gain (1/2) log2(15/28) = -0.450232163225 per A
+    budget II: old union, entropy form, per A: -1138.802747427028 (above -1138.803: the old second inequality was false)
+    budget II: new bound, per A:                   -1139.252979590252 <= -1138.803: True; gain (1/2) log2(15/28) = -0.450232163225 per A
+    c(N_A) = 13 log2(N_A 2^-128 (1 + 2^-63)) + (1/2) log2(15/2) + (27/2) log2 14 - 13 log2 13 is increasing in N_A: True
+    printed (exponents rounded up, toward zero): eps_TB <= 2^(-1243.252 N_A) (I) and 2^(-1139.252 N_A) (II)
+  PASS  X2 the sharper bound holds on every toy; the x = 13 evaluation gives eps_TB <= 2^(-1243.252 N_A) (I) and 2^(-1139.252 N_A) (II), hence <= 2^(-1242.803 N_A) and 2^(-1138.803 N_A); the old exponent was above them
+X3  the optional per-root rule (not adopted): a liveness figure
+    budget I : fresh salts: some root stops with probability <= 2^-1210.8; a repeated seed among the at most 14 N_A evaluations: <= 2^-185.39; together <= 2^-185.39
+    budget II: fresh salts: some root stops with probability <= 2^-1098.8; a repeated seed among the at most 14 N_A evaluations: <= 2^-169.39; together <= 2^-169.39
+  PASS  X3 the per-root liveness figure is 2^-1210.8 (I) / 2^-1098.8 (II) under fresh salts, and 2^-185.39 / 2^-169.39 once a repeated seed is counted
+X4  recovery figures with eps_TB explicit (uncapped E_ideal), 100 digits; eps_TB <= 2^-1000 at either budget
+    I  RC        Q=1: 2^-160.999999350  Q=2^128: 2^-30.000000000  max log2(B/Q) -158.000000000 at 2^128  convex True  printed digits kept True
+    I  BB        Q=1: 2^-160.999999350  Q=2^128: 2^-24.527598014  max log2(B/Q) -152.527598014 at 2^128  convex True  printed digits kept True
+    I  composed  Q=1: 2^-160.999999178  Q=2^128: 2^-23.972236621  max log2(B/Q) -151.972236621 at 2^128  convex True  printed digits kept True
+    II RC        Q=1: 2^-136.999999997  Q=2^128: 2^-22.000000000  max log2(B/Q) -136.999999997 at 2^0  convex True  printed digits kept True
+    II BB        Q=1: 2^-136.999999997  Q=2^128: 2^-16.530308199  max log2(B/Q) -136.999999997 at 2^0  convex True  printed digits kept True
+    II composed  Q=1: 2^-136.999999997  Q=2^128: 2^-15.974472112  max log2(B/Q) -136.999999997 at 2^0  convex True  printed digits kept True
+    budget II composed: log2(B/Q) at Q = 2^128 = -143.974472
+    comparison (not the adopted accounting): Rep_K charged once more, C(14 N_A, 2) 2^-256 added outside
+    I  RC        Q=1: 2^-160.999999284 (moves by 6.58e-08 bit)  max log2(B/Q) -158.000000000  convex True
+    I  BB        Q=1: 2^-160.999999284 (moves by 6.58e-08 bit)  max log2(B/Q) -152.527598014  convex True
+    I  composed  Q=1: 2^-160.999999112 (moves by 6.58e-08 bit)  max log2(B/Q) -151.972236621  convex True
+    II RC        Q=1: 2^-136.999999997 (moves by 2.57e-10 bit)  max log2(B/Q) -136.999999997  convex True
+    II BB        Q=1: 2^-136.999999997 (moves by 2.57e-10 bit)  max log2(B/Q) -136.999999997  convex True
+    II composed  Q=1: 2^-136.999999997 (moves by 2.57e-10 bit)  max log2(B/Q) -136.999999997  convex True
+  PASS  X4 with eps_TB explicit every printed recovery digit stays (RC uncapped, BB, composed, both budgets); convex; criterion met; a second charge of Rep_K would move the Q = 1 exponents by less than 1e-7 bit
+X5  salt-term absorption: [C(N_A,3) (1 + 2^-63)^2 2^-256 + N_T'^2 2^-257] / [N_A^3 2^-257] at N_T' = 16 N_A
+    budget I : ratio = 0.333333392705147; with the prefix count C(14 N_A, 2) 2^-256 in place of N_T'^2 2^-257: 0.333333378735309
+    budget II: ratio = 0.333333333565254; with the prefix count C(14 N_A, 2) 2^-256 in place of N_T'^2 2^-257: 0.333333333510685
+    every N_A >= 2^32: ratio <= (1 + 2^-63)^2 / 3 + 2^-24 = 0.333333392937978 < 0.33333340: True; the old 'at most 0.33333339' is false at budget I
+  PASS  X5 the ratio is less than 0.33333340 for every N_A >= 2^32 (0.333333392705147 at budget I)
+X6  content binding: generic bound 8 (Q + 1)^2 N 2^-256 against the criterion Q 2^-128
+    N = 2^16: per-query criterion certified only up to Q* = 2^109.000000000000; the bound reaches 1 at Q = 2^118.500000000000
+    N = 2^24: per-query criterion certified only up to Q* = 2^101.000000000000; the bound reaches 1 at Q = 2^114.500000000000
+  PASS  X6 the generic content-binding bound stops certifying the per-query criterion near 2^109 (N = 2^16) and 2^101 (N = 2^24), and reaches 1 near 2^118.5 and 2^114.5
+X7  text
+    E2E: revision 8 in the status line: True
+    E2E: section 20 present: True
+    E2E: prefix event Rep_K and K = 14 N_A in 5.6: True
+    E2E: sharper bound in 5.6: True
+    E2E: eps_TB inside the square root of 3.3: True
+    E2E: uncapped RC (ii) display with eps_TB: True
+    E2E: ratio 'less than 0.33333340': True
+    E2E: salt-domain weighting in 5.5: True
+    E2E: DP post-issuance wording (another label): True
+    E2E: 'freezes the coin for good' replaced: True
+    E2E: 6.4 per-query crossover near 2^109: True
+    QROM: revision 12 in the status line: True
+    QROM: section 26 present: True
+    QROM: salt-domain weighting in 9.7: True
+    QROM: DP post-issuance wording (another label): True
+    QROM: TB prefix and sharper bound in 9.7: True
+    QROM: no unqualified old exponent claim in 9.7: True
+  PASS  X7 the round-13 edits are in both notes and the replaced passages are gone
+
+7 of 7 checks pass

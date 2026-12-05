@@ -1,0 +1,56 @@
+H1  the reference run Ref with two branch tables, coupled to the masked run M (exact toys)
+    toy A: 3456 outcomes (subtree values, leaf vector, two tables on the readable inputs), 112 policies
+      (a) swap preserves the joint law for every pool partition: True
+      (b) M and Ref agree pointwise on Gamma (transcript, Spoof, hidden-call indicators): True
+      (c) disagreements off Gamma: 19456 (policy, outcome) pairs, all on Coinc': True; attack policy: answer at the issued input != p in 9216 outcomes, the unheld slot repeats the issued one in 9216
+      (d) Ref's transcript never depends on an unheld slot: True
+      (e) policy 0: Pr_M[Gamma, call 1 hidden] = 5/54 = Pr_Ref[Gamma, ...] <= Pr_Ref[call 1 hidden] = 5/9 <= 2/3; call 2: 0 <= 1/3 <= 1/3; all policies: True
+      (e) after conditioning on Gamma, Pr_Ref[the unheld slot equals the issued value | Gamma] = 0 (1/3 without conditioning): not uniform, never claimed
+      (f) Pr_Ref[X = D(z_u), z_u not open] = Pr_Ref[z_u not open] / 2 for every program X and unheld pair u, every policy: True; Pr_M[Spoof and Gamma] = 0 <= Pr_Ref[Spoof and not Coinc'] = 1/3
+    toy B: 30088 outcomes (subtree values, leaf vector, two tables on the readable inputs), 6 policies
+      (a) swap preserves the joint law for every pool partition: True
+      (b) M and Ref agree pointwise on Gamma (transcript, Spoof, hidden-call indicators): True
+      (c) disagreements off Gamma: 1176 (policy, outcome) pairs, all on Coinc': True; attack policy: answer at the issued input != p in 904 outcomes, the unheld slot repeats the issued one in 904
+      (d) Ref's transcript never depends on an unheld slot: True
+      (e) policy 0: Pr_M[Gamma, call 1 hidden] = 0 = Pr_Ref[Gamma, ...] <= Pr_Ref[call 1 hidden] = 0 <= 0; call 2: 0 <= 113/3761 <= 1085/15044; all policies: True
+      (f) Pr_Ref[X = D(z_u), z_u not open] = Pr_Ref[z_u not open] / 2 for every program X and unheld pair u, every policy: True; Pr_M[Spoof and Gamma] = 0 <= Pr_Ref[Spoof and not Coinc'] = 1824/3761
+  PASS  H1 the swap preserves the joint law for every pool partition; M and the unhalted issued-only Ref agree pointwise on Gamma; they differ only on Coinc' (round 12's counterexample, within and across labels); in Ref no unheld slot determines an answer; the projected masses and the Spoof step are bounded by the reference quantities
+H2  the tree exception charged once outside the hybrid
+    budget I : outside-charged 2^-160.999999350 at Q = 1, 2^-24.527598014 at 2^128; printed 2^-160.999999350 / 2^-24.527598014
+    budget II: outside-charged 2^-136.999999997 at Q = 1, 2^-16.530308199 at 2^128; printed 2^-136.999999997 / 2^-16.530308199
+    smallest gap log2(printed) - log2(outside-charged) over both budgets and the grid: 0.000e+00 (>= 0)
+  PASS  H2 r + (sqrt(a) + h)^2 <= (sqrt(a + r) + h)^2, so the printed Lemma BB expression is a conservative upper bound on the outside-charged form at every Q of the grid
+H3  delta_R absorbed in the salt term (exact rationals)
+    budget I : (C(N_A, 3) (1 + 2^-63)^2 2^-256 + N_T'^2 2^-257) / (N_A^3 2^-257) = 0.333333392705
+    budget II: (C(N_A, 3) (1 + 2^-63)^2 2^-256 + N_T'^2 2^-257) / (N_A^3 2^-257) = 0.333333333565
+    every N_A >= 2^32: the ratio is at most (1/3)(1 + 2^-63)^2 + 256 / N_A <= 0.333333392938 < 1
+  PASS  H3 C(N_A, 3) (1 + 2^-63)^2 2^-256 + N_T'^2 2^-257 <= N_A^3 2^-257 at N_T' = 16 N_A for every N_A >= 2^32, so the printed Pr[B_salt] term absorbs delta_R in E_ideal
+H4  the figures (Q = 1; Q = 2^128; max log2(B/Q) over 1 <= Q <= 2^128 and its location; log2(B/Q) at 2^128)
+    budget I  RC                        : 2^-160.999999350 at Q = 1, 2^-30.000000000 at 2^128; max log2(B/Q) -158.000000000 at Q = 2^128; log2(B/Q) at 2^128 -158.000000; convex True
+    budget I  BB                        : 2^-160.999999350 at Q = 1, 2^-24.527598014 at 2^128; max log2(B/Q) -152.527598014 at Q = 2^128; log2(B/Q) at 2^128 -152.527598; convex True
+    budget I  BB plus Adv_fb            : 2^-160.999999264 at Q = 1, 2^-24.527598014 at 2^128; max log2(B/Q) -152.527598014 at Q = 2^128; log2(B/Q) at 2^128 -152.527598; convex True
+    budget I  BB outside-charged        : 2^-160.999999350 at Q = 1, 2^-24.527598014 at 2^128; max log2(B/Q) -152.527598014 at Q = 2^128; log2(B/Q) at 2^128 -152.527598; convex True
+    budget I  composed                  : 2^-160.999999178 at Q = 1, 2^-23.972236621 at 2^128; max log2(B/Q) -151.972236621 at Q = 2^128; log2(B/Q) at 2^128 -151.972237; convex True
+    budget I  composed outside-charged  : 2^-160.999999178 at Q = 1, 2^-23.972236621 at 2^128; max log2(B/Q) -151.972236621 at Q = 2^128; log2(B/Q) at 2^128 -151.972237; convex True
+    budget I  Theorem F, B_F(Q + V_F)   : 2^-185.000000000 at Q = 1, 2^-59.456893394 at 2^128; max log2(B/Q) -185.000000000 at Q = 2^0; log2(B/Q) at 2^128 -187.456893; convex True
+    budget I  Theorem RC at 2^128 exceeds 2^-30 by a factor 1 + 2^-95.27
+    budget II RC                        : 2^-136.999999997 at Q = 1, 2^-22.000000000 at 2^128; max log2(B/Q) -136.999999997 at Q = 2^0; log2(B/Q) at 2^128 -150.000000; convex True
+    budget II BB                        : 2^-136.999999997 at Q = 1, 2^-16.530308199 at 2^128; max log2(B/Q) -136.999999997 at Q = 2^0; log2(B/Q) at 2^128 -144.530308; convex True
+    budget II BB plus Adv_fb            : 2^-136.999999997 at Q = 1, 2^-16.530308199 at 2^128; max log2(B/Q) -136.999999997 at Q = 2^0; log2(B/Q) at 2^128 -144.530308; convex True
+    budget II BB outside-charged        : 2^-136.999999997 at Q = 1, 2^-16.530308199 at 2^128; max log2(B/Q) -136.999999997 at Q = 2^0; log2(B/Q) at 2^128 -144.530308; convex True
+    budget II composed                  : 2^-136.999999997 at Q = 1, 2^-15.974472112 at 2^128; max log2(B/Q) -136.999999997 at Q = 2^0; log2(B/Q) at 2^128 -143.974472; convex True
+    budget II composed outside-charged  : 2^-136.999999997 at Q = 1, 2^-15.974472112 at 2^128; max log2(B/Q) -136.999999997 at Q = 2^0; log2(B/Q) at 2^128 -143.974472; convex True
+    budget II Theorem F, B_F(Q + V_F)   : 2^-169.000000000 at Q = 1, 2^-59.456893394 at 2^128; max log2(B/Q) -169.000000000 at Q = 2^0; log2(B/Q) at 2^128 -187.456893; convex True
+    budget II Theorem RC at 2^128 exceeds 2^-22 by a factor 1 + 2^-95.27
+    external review round 12 digits (9 decimals): all match
+    budget II composed: max log2(B/Q) -136.999999997 at Q = 2^0; log2(B/Q) at 2^128 = -143.974472
+  PASS  H4 charged RC, Lemma BB and the composed bound reproduce external review round 12's digits (-160.999999350 / -136.999999997; -24.527598014 / -16.530308199; -160.999999178 / -136.999999997; -23.972236621 / -15.974472112; -143.974472 at 2^128, budget II; F -59.456893394); every row meets the criterion and is convex on the grid
+H5  the budget cap TB
+    budget I : N_T' = 2^36 = 16 N_A = 14 N_A (candidate subtree evaluations, total cap) + 2 N_A (distinguished slot value and its root, reserved per label)
+    budget II: N_T' = 2^44 = 16 N_A = 14 N_A (candidate subtree evaluations, total cap) + 2 N_A (distinguished slot value and its root, reserved per label)
+  PASS  H5 TB as a cap on the experiment fits N_T' exactly at both budgets
+H6  the text of PROOF-E2-E2E.md revision 7 and PROOF-E2-QROM.md revision 11
+    missing: none; stale: none
+  PASS  H6 every round-12 recovery item is in the note it concerns, and none of the corrected passages remains
+
+6 of 6 checks pass

@@ -1,0 +1,44 @@
+H1  Theorem F after the round-11 corrections: B_F(Q + V_F), V_F = 1,237
+    budget I : 2^-185.000000 at Q = 1, 2^-59.456893394 at Q = 2^128, max log2(B/Q) -185.000000, convex True
+    budget II: 2^-169.000000 at Q = 1, 2^-59.456893394 at Q = 2^128, max log2(B/Q) -169.000000, convex True
+    the 'unauthorized when accepted' form (run stopped at the first such acceptance) makes at most Q calls before the stop and V_F after it, so the same function bounds it
+  PASS  H1 2^-59.456893 at Q = 2^128 at both budgets, 2^-185 / 2^-169 at Q = 1, max log2(B/Q) below -128, convex: Theorem F's figures stand after the corrections
+H2  programming the digest point: unmasked against fully masked game (exact one-qubit toy)
+    unmasked game: total variation between 'H(x_o) as sampled' and 'H(x_o) := t at signing' = 1/2 (the earlier phase query fixed b = H(0) xor H(1))
+    fully masked game (the pre-signing query answered by R): total variation = 0
+  PASS  H2 adaptive programming of the digest is law-preserving in the fully masked game only (1/2 against 0): Lemma H must be applied before the digest is programmed
+H3  hidden-coordinate mass: the merged table and the signing-prefix switch (exact toys)
+    (a) n = 3: law of (exposed c1, merged table U) identical for every hidden c0: True; over all 27 first-query rules the hit probability is [Fraction(1, 3)] and the posterior of c0 given (c1, answer) is uniform: True
+    (b) n = 3: for all 24 one-query strategies the pre-signing hit probability is [Fraction(1, 3)] and the view (answer, intent, t, post-switch answer) has the same law for every hidden r: True
+  PASS  H3 the factorization holds on both toys: the view is a function of the merged table, the exposed coordinates and independent post-switch values, so the per-call hidden mass is exactly 1/n here (2^-320 in F3)
+H4  freshness: 'never signed during the run' against 'not signed when accepted'
+    9087 event sequences (up to 5 events, at most 4 signatures): Forge^end in 5715, Forge^acc in 7629, Forge^acc only in 1914; example (('acc', 0), ('sign', 0))
+  PASS  H4 Forge^end is contained in Forge^acc, the stop comes no later, and every run in the difference is one where the owner signs the accepted intent after the acceptance
+H5  reorganisations at both window edges (toy ledger: validator, mempool recheck, reorganisations)
+    10766 reorganisation runs over 11 (P, M_T) pairs, records at both ends of the epoch, spends at both window edges
+    window edges: lo - 1 rejected, lo accepted, hi accepted, hi + 1 rejected on every branch: True
+    inclusions outside [(e+1)P + M_T, (e+2)P - 1] on any branch (Lemma T(ii) broken): 0
+    verdicts that changed when the tip advanced 300 blocks: 0
+    mempool decisions that differ from 'evict iff expired or record gone': 0
+    runs where a reorganisation removed only the spend (record kept) and the spend expired: 590
+    example P 6, M_T 3, e 10: window [69, 71]; spend at 71, reorganisation from 71 to a branch of tip 72 without it: mempool evicted, record at 60 kept
+    extended window ('valid again once confirmed'): 23 re-inclusions above (e+2)P - 1 over the (P, M_T) pairs; Lemma T(ii) needs every allowed height for a record of epoch e < e_2 to be at most (e_2 + 1)P - 1, which for e_2 = e + 1 is (e+2)P - 1 = 71 at P 6 (e = 10)
+    confirmation depth as consensus status: one block at height 73 is valid after one history (True) and invalid after another (False)
+  PASS  H5 the per-branch window keeps Lemma T(ii) on every branch, never changes a verdict as the tip advances, and the mempool evicts exactly the expired spends; a spend-only reorganisation can expire the spend
+  PASS  H5 both alternatives fail: an extended window puts spends above (e+2)P - 1, a depth rule makes the verdict history-dependent
+H6  wallet slack at the earliest release: W + C <= P - M_T (brute force)
+    max W at C = 3: P 6, M_T 3: 0; P 12, M_T 3: 6; P 12, M_T 6: 3; P 36, M_T 3: 30; P 36, M_T 6: 27; P 36, M_T 20: 13; P 144, M_T 3: 138; P 144, M_T 6: 135; P 144, M_T 20: 121; P 144, M_T 50: 91; P 144, M_T 100: 41
+  PASS  H6 'safe for every final-chain lead up to W' equals W + C <= P - M_T in every case; P 6, M_T 3, C 3 leaves W = 0
+H7  Lemma W, optional v2
+    N_W = 2, tweak space 2: E[max multiplicity] = 3/2 <= 1 + C(N_W, 2)/T = 3/2 <= 1 + N_W^2/(2T) = 2
+    N_W = 4, tweak space 8: E[max multiplicity] = 211/128 <= 1 + C(N_W, 2)/T = 7/4 <= 1 + N_W^2/(2T) = 2
+    N_W = 6, tweak space 8: E[max multiplicity] = 35703/16384 <= 1 + C(N_W, 2)/T = 23/8 <= 1 + N_W^2/(2T) = 13/4
+    Pr[(u_1, e_1) = (u_2, e_2)]: tweak = e mod 2 gives 1/4 = Pr[e_1 = e_2]; independent tweak gives 1/8 = Pr[e_1 = e_2] / 2: the product in v2's delta_seed needs the tweak drawn independently
+    budget I : v2 with independent tweaks 2^-24.125560, with v1's allowance for the entropy pairs 2^-24.125560 at Q = 2^128; max log2(B/Q) -152.126 / -152.126
+    budget II: v2 with independent tweaks 2^-16.126493, with v1's allowance for the entropy pairs 2^-16.126493 at Q = 2^128; max log2(B/Q) -137.000 / -137.000
+  PASS  H7 1 + N_W^2 2^-129 bounds the expected largest multiplicity; the v2 delta_seed product needs independent tweaks, and with v1's allowance instead the v2 rows keep -24.125560 / -16.126493
+H8  the text of the notes
+    missing: none; stale: none
+  PASS  H8 every round-11 item handled here is in the note it concerns, and none of the corrected passages remains
+
+9 of 9 checks pass

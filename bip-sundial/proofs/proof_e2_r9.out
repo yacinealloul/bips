@@ -1,0 +1,51 @@
+N1  Lemma C with T*(X): counts per field and per input, record terms
+    P =   6: at most 6 heights x 6553 ordinals = 39,318 targets per field
+    P =  12: at most 12 heights x 6553 ordinals = 78,636 targets per field
+    P =  36: at most 36 heights x 6553 ordinals = 235,908 targets per field
+    P = 144: at most 144 heights x 6553 ordinals = 943,632 targets per field
+    N_e = 943,632 = 2^19.8479; 64 N_e = 2^25.8479
+    classical record term 64 q_c N_e 2^-320 at q = 2^128: 2^-166.15
+    quantum record term 8 (Q + 1)^2 64 N_e 2^-320 at Q = 2^128: 2^-35.15
+  PASS  T* has at most N_e targets per field and 64 N_e per input; the record terms are revision 8's
+N2  4.3 step 6 on an exhaustive toy ledger (P = 2 heights, commitments in {0, 1}, 2 ordinals per valid body)
+    runs without Fork: 49; named commitments outside T*: 0; |T*| above P x cap: 0
+    false claimed inclusion with a valid owner pointer: 0; true claim with an invalid pointer: 0
+    Fork by a different body under the checked header: 34,300 runs, of which a named commitment lies outside T*: 22,400
+  PASS  without Fork every commitment a pointer can name in C_inf is in T* (case B1), and |T*| <= P x cap
+  PASS  without Fork a false claimed owner inclusion makes the owner's pointer fail, and a true one never does
+  PASS  the same header with another body is Fork, and there the named commitment can lie outside T* (so Fork cannot be narrowed to header divergence without content binding)
+N3  premise R for the F3 leaf: exact W9 process over a random root domain (salt space S = 8)
+    self-test pattern 1111: given the first accepted salt, the second is uniform on the other 7: True; each accepted salt exactly uniform: True
+    self-test pattern 1011: given the first accepted salt, the second is uniform on the other 7: True; each accepted salt exactly uniform: True
+    self-test pattern 0101: given the first accepted salt, the second is uniform on the other 7: True; each accepted salt exactly uniform: True
+  PASS  the k-th accepted salt is uniform outside the earlier ones (sampling without replacement), whatever the self-test pattern
+    3 wallets x cap 2, Pr[some salt at three potential addresses] = 97/784 (= 0.1237) <= C(6,3) p^2 = 20/49 (= 0.4082), p = 1/(S - cap + 1)
+    one fixed triple of potential addresses in three wallets: Pr[equal salts] = 1/64 exactly (independent, uniform marginals)
+  PASS  triples over setup-capped potential addresses stay within C(N_A, 3) p^2
+N4  domain separation of the root domain and the candidate root input
+    20 SH framings byte(len(d)) || d, pairwise prefix-free: True
+  PASS  the SE2D/leaf root domain, the QFB WOTS domains, the QW1 derivation domains and the SE2 domains are disjoint parts of one oracle
+    candidate input byte(0xC8) || compact_size(72) || P || R_fb: 74 bytes; B = Leaf40(0xC8, 00..47) = c36830ced19ecf4e...0f81784a52e9d00a; sigma = c36830ced19ecf4efa952b1042746277
+  PASS  a candidate root input never equals a hash-path leaf input (leaf version 0xC8 against 0xC6)
+N5  the round-9 reviewer's figures (single-chain AC D40, Adv_fb symbolic, set to 0 here)
+    budget I : log2 B_E2(2^128) = -24.529242; log2 B_E2(1) = -161.000
+    budget II: log2 B_E2(2^128) = -16.530315; log2 B_E2(1) = -137.000
+  PASS  log2 B_E2(2^128) = -24.529242 (I) and -16.530315 (II); log2 B(1) about -161 and -137
+    budget I : Lemma W composed, delta_R = N_T'^2 2^-257 = 2^-185 charged, s = k_in = 320: log2 at 2^128 = -23.973593; max log2 B(Q)/Q = -151.974
+    budget II: Lemma W composed, delta_R = N_T'^2 2^-257 = 2^-169 charged, s = k_in = 320: log2 at 2^128 = -15.974477; max log2 B(Q)/Q = -137.000
+  PASS  composed: -23.973593 (I), -15.974477 (II) at 2^128; max log2 B(Q)/Q about -151.974 / -137; criterion met
+N6  the intent constant: 632 (q + 1)^3 kept as conservative
+    27 (q + 2)^3 <= 216 (q + 1)^3 < 632 (q + 1)^3 for q in [0, 1e5) and asymptotically; 64 pi^2 = 631.6547
+  PASS  27 (q + 2)^3 <= 216 (q + 1)^3 < 632 (q + 1)^3 and 64 pi^2 < 632
+    budget I : at 2^128 2^-24.5292 (632) / 2^-24.5292 (27 (q+2)^3); crossover 2^140.2646 / 2^140.2646
+    budget II: at 2^128 2^-16.5303 (632) / 2^-16.5303 (27 (q+2)^3); crossover 2^136.2652 / 2^136.2652
+  PASS  the single-chain AC D40 rows are the same to four decimals with either constant
+N7  recovery rebasing with real hashes (n_v = 40, Lambda = 1, L = 8)
+    one chain : old e_0 = 100, release at index 0 exposes g_1; rebased to e_0' = 200: attacker computes the new key: True; fresh secret (DESC): True; birth epoch in the derivation: True
+    two chains: old e_0 = 100, release at index 0 exposes f_0, g_1; rebased to e_0' = 200: attacker computes the new key: True; fresh secret (DESC): True; birth epoch in the derivation: True
+  PASS  rebasing exposes the new address's first key; a fresh secret or a birth-bound derivation does not
+N8  the two notes carry the round-9 changes
+    missing: none; stale: none
+  PASS  every round-9 change is in the body of the note it concerns and no corrected phrase remains
+
+14 of 14 checks pass

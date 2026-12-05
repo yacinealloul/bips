@@ -1,0 +1,96 @@
+R1  record-hash inputs: well-formed lengths and the 255-field alternative
+    n_v = 32: member field 87 bytes; well-formed lengths 152 .. 5633 bytes, 64 distinct values
+    n_v = 40: member field 95 bytes; well-formed lengths 160 .. 6145 bytes, 64 distinct values
+  PASS  well-formed record-hash inputs (1 <= n <= 64, exact length) are decided by byte(n) and the length
+    n_v = 32: E2's own terms reach 1 at 2^123.27 with the domain restriction; 2^122.38 if 255 fields were counted instead
+    n_v = 40: E2's own terms reach 1 at 2^145.57 with the domain restriction; 2^145.57 if 255 fields were counted instead
+R2  bounds: SP (addresses fixed at setup) and AC (addresses created adaptively); log2 values
+    Pr <= (sqrt(eps_G) + 2 Q sqrt(eps_S))^2 + constants + Adv_fb^Q
+    SP: eps_S = 64 m 2^-n.  AC: eps_S = max(64 m L 2^-n, N_A 2^-2n (two chains) or N_A 2^-n (one chain)), L = 1023
+    eps_G = Q eps_S + 8 (Q+1)^2 (m 2^-n + 64 N_e 2^-320 + N_T' 2^-b) + 216 (Q + N_I + 2)^3 2^-512
+    constants: N_A^3 2^-257, (N_A K)^2 2^-(n+1), N_T'^2 2^-(b+1) (SP: outside the square; AC: B_treeown inside eps_G)
+    SP 2 chains n_v = 32 budget I  b = 256: eps_S 2^-249.0; hiding alone 2^123.50; E2 own 2^123.27; with tree 2^108.50; max constant 2^-161.0
+    SP 2 chains n_v = 32 budget I  b = 320: eps_S 2^-249.0; hiding alone 2^123.50; E2 own 2^123.27; with tree 2^123.27; max constant 2^-161.0
+    SP 2 chains n_v = 32 budget II b = 256: eps_S 2^-249.0; hiding alone 2^123.50; E2 own 2^123.27; with tree 2^104.50; max constant 2^-137.0
+    SP 2 chains n_v = 32 budget II b = 320: eps_S 2^-249.0; hiding alone 2^123.50; E2 own 2^123.27; with tree 2^123.27; max constant 2^-137.0
+    SP 2 chains n_v = 40 budget I  b = 256: eps_S 2^-313.0; hiding alone 2^155.50; E2 own 2^145.57; with tree 2^108.50; max constant 2^-161.0
+    SP 2 chains n_v = 40 budget I  b = 320: eps_S 2^-313.0; hiding alone 2^155.50; E2 own 2^145.57; with tree 2^140.50; max constant 2^-161.0
+    SP 2 chains n_v = 40 budget II b = 256: eps_S 2^-313.0; hiding alone 2^155.50; E2 own 2^145.57; with tree 2^104.50; max constant 2^-137.0
+    SP 2 chains n_v = 40 budget II b = 320: eps_S 2^-313.0; hiding alone 2^155.50; E2 own 2^145.57; with tree 2^136.50; max constant 2^-137.0
+    SP 1 chain  n_v = 32 budget I  b = 256: eps_S 2^-249.0; hiding alone 2^123.50; E2 own 2^123.27; with tree 2^108.50; max constant 2^-161.0
+    SP 1 chain  n_v = 32 budget I  b = 320: eps_S 2^-249.0; hiding alone 2^123.50; E2 own 2^123.27; with tree 2^123.27; max constant 2^-161.0
+    SP 1 chain  n_v = 32 budget II b = 256: eps_S 2^-249.0; hiding alone 2^123.50; E2 own 2^123.27; with tree 2^104.50; max constant 2^-137.0
+    SP 1 chain  n_v = 32 budget II b = 320: eps_S 2^-249.0; hiding alone 2^123.50; E2 own 2^123.27; with tree 2^123.27; max constant 2^-137.0
+    SP 1 chain  n_v = 40 budget I  b = 256: eps_S 2^-313.0; hiding alone 2^155.50; E2 own 2^145.57; with tree 2^108.50; max constant 2^-161.0
+    SP 1 chain  n_v = 40 budget I  b = 320: eps_S 2^-313.0; hiding alone 2^155.50; E2 own 2^145.57; with tree 2^140.50; max constant 2^-161.0
+    SP 1 chain  n_v = 40 budget II b = 256: eps_S 2^-313.0; hiding alone 2^155.50; E2 own 2^145.57; with tree 2^104.50; max constant 2^-137.0
+    SP 1 chain  n_v = 40 budget II b = 320: eps_S 2^-313.0; hiding alone 2^155.50; E2 own 2^145.57; with tree 2^136.50; max constant 2^-137.0
+    AC 2 chains n_v = 32 budget I  b = 256: eps_S 2^-239.0; hiding alone 2^118.50; E2 own 2^118.49; with tree 2^108.50; max constant 2^-161.0
+    AC 2 chains n_v = 32 budget I  b = 320: eps_S 2^-239.0; hiding alone 2^118.50; E2 own 2^118.49; with tree 2^118.49; max constant 2^-161.0
+    AC 2 chains n_v = 32 budget II b = 256: eps_S 2^-239.0; hiding alone 2^118.50; E2 own 2^118.49; with tree 2^104.50; max constant 2^-137.0
+    AC 2 chains n_v = 32 budget II b = 320: eps_S 2^-239.0; hiding alone 2^118.50; E2 own 2^118.49; with tree 2^118.49; max constant 2^-137.0
+    AC 2 chains n_v = 40 budget I  b = 256: eps_S 2^-303.0; hiding alone 2^150.50; E2 own 2^145.53; with tree 2^108.50; max constant 2^-161.0
+    AC 2 chains n_v = 40 budget I  b = 320: eps_S 2^-303.0; hiding alone 2^150.50; E2 own 2^145.53; with tree 2^140.50; max constant 2^-161.0
+    AC 2 chains n_v = 40 budget II b = 256: eps_S 2^-303.0; hiding alone 2^150.50; E2 own 2^145.53; with tree 2^104.50; max constant 2^-137.0
+    AC 2 chains n_v = 40 budget II b = 320: eps_S 2^-303.0; hiding alone 2^150.50; E2 own 2^145.53; with tree 2^136.50; max constant 2^-137.0
+    AC 1 chain  n_v = 32 budget I  b = 256: eps_S 2^-224.0; hiding alone 2^111.00; E2 own 2^111.00; with tree 2^108.27; max constant 2^-161.0
+    AC 1 chain  n_v = 32 budget I  b = 320: eps_S 2^-224.0; hiding alone 2^111.00; E2 own 2^111.00; with tree 2^111.00; max constant 2^-161.0
+    AC 1 chain  n_v = 32 budget II b = 256: eps_S 2^-216.0; hiding alone 2^107.00; E2 own 2^107.00; with tree 2^104.27; max constant 2^-137.0
+    AC 1 chain  n_v = 32 budget II b = 320: eps_S 2^-216.0; hiding alone 2^107.00; E2 own 2^107.00; with tree 2^107.00; max constant 2^-137.0
+    AC 1 chain  n_v = 40 budget I  b = 256: eps_S 2^-288.0; hiding alone 2^143.00; E2 own 2^142.78; with tree 2^108.50; max constant 2^-161.0
+    AC 1 chain  n_v = 40 budget I  b = 320: eps_S 2^-288.0; hiding alone 2^143.00; E2 own 2^142.78; with tree 2^140.26; max constant 2^-161.0
+    AC 1 chain  n_v = 40 budget II b = 256: eps_S 2^-280.0; hiding alone 2^139.00; E2 own 2^138.98; with tree 2^104.50; max constant 2^-137.0
+    AC 1 chain  n_v = 40 budget II b = 320: eps_S 2^-280.0; hiding alone 2^139.00; E2 own 2^138.98; with tree 2^136.27; max constant 2^-137.0
+
+R3  what 'met' means: max over 1 <= Q <= 2^128 of log2(bound / Q) must be <= -128 (equivalently,
+    success at most Q / 2^128 for every Q up to 2^128), and every constant <= 2^-128
+    SP 2ch n_v = 32 budget I  b = 256: own: max log2(bound/Q) -118.53, at Q = 2^128 2^   9.47 -> NOT met; with tree:  -89.00, at 2^128 2^  39.00 -> NOT met
+    SP 2ch n_v = 32 budget I  b = 320: own: max log2(bound/Q) -118.53, at Q = 2^128 2^   9.47 -> NOT met; with tree: -118.53, at 2^128 2^   9.47 -> NOT met
+    SP 2ch n_v = 32 budget II b = 256: own: max log2(bound/Q) -118.53, at Q = 2^128 2^   9.47 -> NOT met; with tree:  -81.00, at 2^128 2^  47.00 -> NOT met
+    SP 2ch n_v = 32 budget II b = 320: own: max log2(bound/Q) -118.53, at Q = 2^128 2^   9.47 -> NOT met; with tree: -118.53, at 2^128 2^   9.47 -> NOT met
+    SP 2ch n_v = 40 budget I  b = 256: own: max log2(bound/Q) -161.00, at Q = 2^128 2^ -35.15 -> met; with tree:  -89.00, at 2^128 2^  39.00 -> NOT met
+    SP 2ch n_v = 40 budget I  b = 320: own: max log2(bound/Q) -161.00, at Q = 2^128 2^ -35.15 -> met; with tree: -153.00, at 2^128 2^ -25.00 -> met
+    SP 2ch n_v = 40 budget II b = 256: own: max log2(bound/Q) -137.00, at Q = 2^128 2^ -35.15 -> met; with tree:  -81.00, at 2^128 2^  47.00 -> NOT met
+    SP 2ch n_v = 40 budget II b = 320: own: max log2(bound/Q) -137.00, at Q = 2^128 2^ -35.15 -> met; with tree: -137.00, at 2^128 2^ -17.00 -> met
+    AC 2ch n_v = 32 budget I  b = 256: own: max log2(bound/Q) -108.99, at Q = 2^128 2^  19.01 -> NOT met; with tree:  -89.00, at 2^128 2^  39.00 -> NOT met
+    AC 2ch n_v = 32 budget I  b = 320: own: max log2(bound/Q) -108.99, at Q = 2^128 2^  19.01 -> NOT met; with tree: -108.99, at 2^128 2^  19.01 -> NOT met
+    AC 2ch n_v = 32 budget II b = 256: own: max log2(bound/Q) -108.99, at Q = 2^128 2^  19.01 -> NOT met; with tree:  -81.00, at 2^128 2^  47.00 -> NOT met
+    AC 2ch n_v = 32 budget II b = 320: own: max log2(bound/Q) -108.99, at Q = 2^128 2^  19.01 -> NOT met; with tree: -108.99, at 2^128 2^  19.01 -> NOT met
+    AC 2ch n_v = 40 budget I  b = 256: own: max log2(bound/Q) -161.00, at Q = 2^128 2^ -35.06 -> met; with tree:  -89.00, at 2^128 2^  39.00 -> NOT met
+    AC 2ch n_v = 40 budget I  b = 320: own: max log2(bound/Q) -161.00, at Q = 2^128 2^ -35.06 -> met; with tree: -153.00, at 2^128 2^ -25.00 -> met
+    AC 2ch n_v = 40 budget II b = 256: own: max log2(bound/Q) -137.00, at Q = 2^128 2^ -35.06 -> met; with tree:  -81.00, at 2^128 2^  47.00 -> NOT met
+    AC 2ch n_v = 40 budget II b = 320: own: max log2(bound/Q) -137.00, at Q = 2^128 2^ -35.06 -> met; with tree: -137.00, at 2^128 2^ -17.00 -> met
+    AC 1ch n_v = 32 budget I  b = 256: own: max log2(bound/Q)  -94.00, at Q = 2^128 2^  34.00 -> NOT met; with tree:  -88.53, at 2^128 2^  39.47 -> NOT met
+    AC 1ch n_v = 32 budget I  b = 320: own: max log2(bound/Q)  -94.00, at Q = 2^128 2^  34.00 -> NOT met; with tree:  -94.00, at 2^128 2^  34.00 -> NOT met
+    AC 1ch n_v = 32 budget II b = 256: own: max log2(bound/Q)  -86.00, at Q = 2^128 2^  42.00 -> NOT met; with tree:  -80.53, at 2^128 2^  47.47 -> NOT met
+    AC 1ch n_v = 32 budget II b = 320: own: max log2(bound/Q)  -86.00, at Q = 2^128 2^  42.00 -> NOT met; with tree:  -86.00, at 2^128 2^  42.00 -> NOT met
+    AC 1ch n_v = 40 budget I  b = 256: own: max log2(bound/Q) -157.55, at Q = 2^128 2^ -29.55 -> met; with tree:  -89.00, at 2^128 2^  39.00 -> NOT met
+    AC 1ch n_v = 40 budget I  b = 320: own: max log2(bound/Q) -157.55, at Q = 2^128 2^ -29.55 -> met; with tree: -152.53, at 2^128 2^ -24.53 -> met
+    AC 1ch n_v = 40 budget II b = 256: own: max log2(bound/Q) -137.00, at Q = 2^128 2^ -21.97 -> met; with tree:  -81.00, at 2^128 2^  47.00 -> NOT met
+    AC 1ch n_v = 40 budget II b = 320: own: max log2(bound/Q) -137.00, at Q = 2^128 2^ -21.97 -> met; with tree: -137.00, at 2^128 2^ -16.53 -> met
+  PASS  for every row, 'order one at >= 2^128' and 'bound <= Q 2^-128 for all Q <= 2^128' agree
+  PASS  SP, two chains, n_v = 40: E2's own terms met at both budgets (2^145.57)
+  PASS  SP, n_v = 40, D40 (b = 320): total met, 2^140.50 (I) and 2^136.50 (II)
+  PASS  AC, two chains, n_v = 40: E2's own terms still met (>= 2^145.5), hiding alone about 2^150.5
+  PASS  AC, two chains, n_v = 40, D40: total unchanged from SP (2^140.50 / 2^136.50), constants <= 2^-128
+  PASS  AC, single chain, n_v = 40, budget II: E2's own terms about 2^139 (tree-call mass N_A 2^-n), still >= 2^128
+  PASS  AC, n_v = 32: E2's own terms below 2^128 (about 2^118.4 with two chains)
+  PASS  b = 256 (formats O, D32): total below 2^128 in every model (inherited tree term)
+R4  toy for Lemma L' (AC): candidate keys masked from setup, creation, releases
+    mask every candidate from setup: 0 of 30 (phase, exposed values) groups have a view that depends on a hidden key
+    mask chosen keys from creation: 5 of 30 (phase, exposed values) groups have a view that depends on a hidden key
+  PASS  AC mask (every candidate key masked from setup): view depends only on exposed values
+  PASS  control: masking only the chosen keys from creation on leaks them
+R5  toy for the AC tree step: candidate leaf inputs masked before creation
+    with the leaf mask: candidate leaf values uniform True; independent of view and branch table True
+  PASS  with the mask, candidate leaf values are fresh at creation (exact)
+    without the leaf mask: candidate leaf values uniform True; independent of view and branch table False
+  PASS  control: without the leaf mask the chosen leaf value is fixed by the earlier view
+R6  classical hiding group m (q_s + 2 q_F + c q_k + 64 q_c) 2^-n at q = 2^128, m = 2
+    n_v = 32, SP or two chains: 2^-120.9
+    n_v = 32, one chain, created later: 2^-116.9
+    n_v = 40, SP or two chains: 2^-184.9
+    n_v = 40, one chain, created later: 2^-180.9
+  PASS  classical, n_v = 32: -120.9 becomes -116.9 with the single-chain key term times L; n_v = 40 stays below 2^-180
+
+14 of 14 checks pass

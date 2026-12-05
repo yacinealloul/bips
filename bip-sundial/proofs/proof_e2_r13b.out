@@ -1,0 +1,55 @@
+T1  the TB cap is charged: Pr[TB_fire and R] <= C(14 N_A, 13 N_A) p^(13 N_A), p = N_A 2^-128 (1 + 2^-63)
+    caps [1, 1], 2 salt values: exact Pr[TB fires] = 0 <= bound 2^-17.438: True
+    caps [2, 1], 3 salt values: exact Pr[TB fires] = 2^-63.399 <= bound 2^-9.327: True
+    caps [2, 2], 3 salt values: exact Pr[TB fires] = 2^-78.820 <= bound 2^-11.931: True
+    caps [3], 4 salt values: exact Pr[TB fires] = 2^-39.415 <= bound 2^-2.700: True
+    caps [2, 2, 1], 5 salt values: exact Pr[TB fires] = 2^-147.498 <= bound 2^-62.396: True
+    caps [3, 2], 4 salt values: exact Pr[TB fires] = 2^-64.830 <= bound 2^-3.449: True
+    log2 C(14 N, 13 N) <= 14 N H2(1/14) on spot checks: True
+    budget I : Pr[TB_fire and R] <= 2^(-1242.803 N_A) = 2^-5.3378e+12; per-root rule (liveness only): some root stops with probability <= 2^-1210.8
+    budget II: Pr[TB_fire and R] <= 2^(-1138.803 N_A) = 2^-1.2521e+15; per-root rule (liveness only): some root stops with probability <= 2^-1098.8
+    the not-R part of TB_fire is the same event not R that the salt term already absorbs (5.5), so the only new term is eps_TB
+  PASS  T1 the TB charge eps_TB is at most 2^(-1242.803 N_A) (I) and 2^(-1138.803 N_A) (II); the counting bound holds exactly on six small populations
+T2  figures with the TB charge added (2^-1000 >= eps_TB), 100 digits
+    I  RC        Q=1: 2^-160.999999350  Q=2^128: 2^-30.000000000  max log2(B/Q) -158.000000000 at 2^128  convex True  printed digits kept True  charge/bound at Q=1 2^-839.0
+    I  BB        Q=1: 2^-160.999999350  Q=2^128: 2^-24.527598014  max log2(B/Q) -152.527598014 at 2^128  convex True  printed digits kept True  charge/bound at Q=1 2^-839.0
+    I  composed  Q=1: 2^-160.999999178  Q=2^128: 2^-23.972236621  max log2(B/Q) -151.972236621 at 2^128  convex True  printed digits kept True  charge/bound at Q=1 2^-839.0
+    II RC        Q=1: 2^-136.999999997  Q=2^128: 2^-22.000000000  max log2(B/Q) -136.999999997 at 2^0  convex True  printed digits kept True  charge/bound at Q=1 2^-863.0
+    II BB        Q=1: 2^-136.999999997  Q=2^128: 2^-16.530308199  max log2(B/Q) -136.999999997 at 2^0  convex True  printed digits kept True  charge/bound at Q=1 2^-863.0
+    II composed  Q=1: 2^-136.999999997  Q=2^128: 2^-15.974472112  max log2(B/Q) -136.999999997 at 2^0  convex True  printed digits kept True  charge/bound at Q=1 2^-863.0
+    budget II composed: log2(B/Q) at Q = 2^128 = -143.974472
+  PASS  T2 with eps_TB charged every printed recovery digit stays (RC, BB, composed, both budgets); every row convex; criterion met
+T3  Coinc' is contained in (B_treeown+ or not Good'), not in B_treeown+ alone
+    46656 configurations, Coinc' in 41952, of which inside (B_treeown+ or not Good'): 41952
+    a Coinc' outcome with no owner collision (even with injective pool roots): anchors (0, 0, 0, 0), subtree inputs (0, 0); pairs with the same candidate leaf input [((0, 0), (1, 0)), ((0, 1), (1, 1))] (so not Good', and premise R fails)
+  PASS  T3 every Coinc' outcome is in B_treeown+ or not Good'; some Coinc' outcome is in neither B_treeown+ nor Good' (the old wording 'Coinc' implies B_treeown+' is false, the corrected one holds)
+T4  the law of an unheld slot given the owner's read slot, for V in Good' and outside it
+    Good'    : unheld slot uniform given the read slot: True
+    not Good': unheld slot uniform given the read slot: False
+  PASS  T4 the unheld slot is uniform given the owner state for V in Good' and is not otherwise, so the sentence needs 'for V in Good''
+T5  the N_X cap as a rule of every run: a never-issued root D uniform in NO values, an unhalted adversary
+    NO = 8, N_X = 2: no rule 1 > bound 1/4; with the rule, worst choice 1/4 <= 1/4
+    NO = 16, N_X = 3: no rule 1 > bound 3/16; with the rule, worst choice 3/16 <= 3/16
+  PASS  T5 the union over N_X programs holds in Ref only if N_X is a rule of every run
+T6  text
+    main: section 3 no longer credits E2E revision 6 with the bound: True
+    main: section 7 cites revision 7: True
+    main: section 8 row no longer cites revision 5: True
+    main: DESC row no longer says 'rebuilt in revision 6 ... unchecked' as the current proof: True
+    main: open list asks for an external check of E2E revision 7: True
+    main: section 14.13 present: True
+    E2E: TB no longer 'costs liveness, not security' unqualified: True
+    E2E: eps_TB charged in 5.6: True
+    E2E: RC3 states where its determinism holds: True
+    E2E: N_X a rule of every run: True
+    E2E: 'without conditioning on Gamma' replaced: True
+    E2E: Coinc' wording: True
+    E2E: header (d) RC8 qualified: True
+    E2E: section 7 cites round 12's NO-GO: True
+    E2E: section 19 present: True
+    QROM: eps_TB and the N_X rule in 9.7: True
+    QROM: 'without conditioning on Gamma' replaced: True
+    QROM: section 25 present: True
+  PASS  T6 the answers to check 9 are in the three notes, and the stale passages are gone
+
+6 of 6 checks pass

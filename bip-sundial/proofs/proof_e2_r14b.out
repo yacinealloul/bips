@@ -1,0 +1,47 @@
+E1  premises that fix body* from the pre-opening transcript (procedure P: earliest positive verdict on the established prefix)
+    two heights: 45657 runs; TD on 9991, P right on 9991; TV and local CB at both heights on 2800, P right on 2800
+    per height TD or (TV and local CB): 11866 runs, P right on 11866 (747 of them satisfy neither TD at both heights nor TV and CB at both); one body* per transcript among them: True
+    TV and CB hold, TD fails: 1128 runs, each with an earlier invalid candidate whose verdict is pending: True
+    TV at both heights: P wrong on 1992 runs, local CB fails on 1992 of them; transcripts with TV at both heights and two values of body*: 681
+    TD and AV imply TV at each height: True
+    one height, three candidates: 493 runs; TD on 175, P right on 175; TV and CB on 99, P right on 99 (TD fails on 36 of them); TV runs with P wrong: 60, CB fails on 60
+  PASS  E1 P is a transcript function equal to body* under TD, under TV with local CB, and under the per-height mixture; with TV, P errs only on CB failures; TD fails on some TV-and-CB runs; TD and AV imply TV
+E2  check-10 findings 5 and 6: a repeated seed in the uncapped run, through the prefix route
+    budget I : C(K, 2) 2^-256 = 2^-185.3853 at K = 14 N_A; with eps_TB <= 2^-1000 the sum is below delta_R = N_T'^2 2^-257 = 2^-185: True
+    budget II: C(K, 2) 2^-256 = 2^-169.3853 at K = 14 N_A; with eps_TB <= 2^-1000 the sum is below delta_R = N_T'^2 2^-257 = 2^-169: True
+    toy (one root, 4 labels, 4 salts, 1024 seeds), K = 8: P[repeat in the uncapped run] in [0.035512, 0.035512]; P[Rep_K] = 0.019909 <= C(K,2)/SP = 0.027344; P[Rep_K] + P[TB_fire and not Rep_K] = 0.386788: bound holds True
+    toy (one root, 4 labels, 4 salts, 1024 seeds), K = 56: P[repeat in the uncapped run] in [0.035512, 0.035512]; P[Rep_K] = 0.035512 <= C(K,2)/SP = 1.503906; P[Rep_K] + P[TB_fire and not Rep_K] = 0.035512: bound holds True
+    at K = 2A = 8 the uncapped repeat probability exceeds the bounded allowance 0.027344: True; at K = 14 A = 56 the allowance is 1.503906 > 1
+  PASS  E2 the uncapped repeat event is bounded by C(K,2) 2^-256 + eps_TB <= delta_R; the toy obeys the prefix route at K = 2A and K = 14A, and refutes the bounded allowance only at K = 2A
+E3  check-10 findings 7 and 8: the x = 13 evaluation point of the TB discard bound
+    budget I : c(13) = -1243.252979590, x* = 13.435213074, c(x*) = -1243.253711389, gain 0.000732 bit per A
+    budget II: c(13) = -1139.252979590, x* = 13.435213074, c(x*) = -1139.253711389, gain 0.000732 bit per A
+    budget I exact per-A exponent of the union: A = 2: -1244.169110951; A = 128: -1243.290991626; A = 2048: -1243.257017535; increasing: True; below c(x*): True
+  PASS  E3 x = 13 is a valid, near-optimal evaluation point (x* gains under 0.001 bit per A); the exact per-A exponents increase toward c(x*), not toward c(13)
+E4  check-10 finding 9: per-domain constants c_D of the mass bound mu_k^Gamma <= max_D c_D 2^-n
+    budget I : record (64 m L N_PV) 2^22.46, chain-top (m N_beta) 2^26.46, branch (2 m N_beta) 2^27.46, leaf (N_A) 2^32.00; largest: leaf (N_A)
+    budget II: record (64 m L N_PV) 2^22.46, chain-top (m N_beta) 2^26.46, branch (2 m N_beta) 2^27.46, leaf (N_A) 2^40.00; largest: leaf (N_A)
+  PASS  E4 N_A is the largest domain constant at both budgets
+E5  figures of the final status, 100 digits, eps_TB <= 2^-1000 added
+    I  RC        Q=1: 2^-160.999999350  Q=2^128: 2^-30.000000000  max log2(B/Q) -158.000000000 at Q = 2^128  as printed: True
+    I  BB        Q=1: 2^-160.999999350  Q=2^128: 2^-24.527598014  max log2(B/Q) -152.527598014 at Q = 2^128  as printed: True
+    I  composed  Q=1: 2^-160.999999178  Q=2^128: 2^-23.972236621  max log2(B/Q) -151.972236621 at Q = 2^128  as printed: True
+    II RC        Q=1: 2^-136.999999997  Q=2^128: 2^-22.000000000  max log2(B/Q) -136.999999997 at Q = 2^0  as printed: True
+    II BB        Q=1: 2^-136.999999997  Q=2^128: 2^-16.530308199  max log2(B/Q) -136.999999997 at Q = 2^0  as printed: True
+    II composed  Q=1: 2^-136.999999997  Q=2^128: 2^-15.974472112  max log2(B/Q) -136.999999997 at Q = 2^0  as printed: True
+    budget II composed at Q = 2^128: log2(B/Q) = -143.974472112
+    Theorem F, budget I: B_F(Q + 1,237) = 2^-185.000000 at Q = 1, 2^-59.456893394 at Q = 2^128
+    Theorem F, budget II: B_F(Q + 1,237) = 2^-169.000000 at Q = 1, 2^-59.456893394 at Q = 2^128
+    absorption ratio at budget I: 0.333333392705147 < 0.33333340: True
+    content binding, N = 2^16: criterion certified up to Q = 2^109.000000000; bound reaches 1 at Q = 2^118.500
+    content binding, N = 2^24: criterion certified up to Q = 2^101.000000000; bound reaches 1 at Q = 2^114.500
+  PASS  E5 every figure of the final status is recomputed as printed; the criterion is met at both budgets
+E6  text
+    missing: none
+    stale: none
+    PROOF-E2.md: claims of human review: none
+    PROOF-E2-QROM.md: claims of human review: none
+    PROOF-E2-E2E.md: claims of human review: none
+  PASS  E6 the check-10 answers are in the notes, the replaced passages are gone, and no note claims human review
+
+6 of 6 checks pass

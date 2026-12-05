@@ -1,0 +1,70 @@
+T1  reviewer's counterexample, exact over all tables
+    K = 3, 1-bit outputs: Pr[final query in S] OLD = 7/12 (0.5833), NEW = 1/3, a-priori bound max_x Pr[x in S] = 1/3
+    K = 3, 2-bit outputs: Pr[final query in S] OLD = 37/48 (0.7708), NEW = 1/3, a-priori bound max_x Pr[x in S] = 1/3
+    K = 4, 2-bit outputs: Pr[final query in S] OLD = 175/256 (0.6836), NEW = 1/4, a-priori bound max_x Pr[x in S] = 1/4
+  PASS  OLD rule leaks b (hit probability above the bound); NEW rule meets it exactly
+T2  equality patterns, three keys (two share a slot), owner commitment, four phases
+    OLD phase 0 (open []): 1 groups of equal open values, 0 with a view pattern that depends on hidden keys
+    OLD phase 1 (open ['a']): 4 groups of equal open values, 4 with a view pattern that depends on hidden keys
+    OLD phase 2 (open ['a', 'b']): 16 groups of equal open values, 16 with a view pattern that depends on hidden keys
+    OLD phase 3 (open ['a', 'b', 'c']): 48 groups of equal open values, 0 with a view pattern that depends on hidden keys
+    NEW phase 0 (open []): 1 groups of equal open values, 0 with a view pattern that depends on hidden keys
+    NEW phase 1 (open ['a']): 4 groups of equal open values, 0 with a view pattern that depends on hidden keys
+    NEW phase 2 (open ['a', 'b']): 16 groups of equal open values, 0 with a view pattern that depends on hidden keys
+    NEW phase 3 (open ['a', 'b', 'c']): 48 groups of equal open values, 0 with a view pattern that depends on hidden keys
+  PASS  NEW: the view law depends only on open keys, in every phase and every assignment
+  PASS  NEW equals H at every point outside S (hypothesis of Lemma H)
+  PASS  OLD: some view pattern depends on a hidden key (counterexample reproduced)
+T3  exact density matrices: superposition calls, adaptive unitaries, all tables, all keys
+    OLD: max |rho(b) - rho(b')| = 2.91e-02; max E-mass / bound = 1.0186; |E-mass - sum_x p(x) Pr[x in S]| = 1.51e-02; min Lemma H slack = 9.3525
+    NEW: max |rho(b) - rho(b')| = 2.22e-16; max E-mass / bound = 1.0000; |E-mass - sum_x p(x) Pr[x in S]| = 4.55e-15; min Lemma H slack = 9.3411
+  PASS  NEW: G-run state independent of hidden keys (Lemma L), to 1e-12
+  PASS  NEW: per-call mass equals sum_x p(x) Pr[x in S_k] and is <= max_x Pr[x in S_k]
+  PASS  Lemma H (averaged form) holds for every basis event, both rules
+  PASS  OLD: G-run state depends on a hidden key (difference > 1e-6)
+T4  one call to b simulates the oracle of F_b(x) = u_{b(x)}(x) (Lemma S, no factor two)
+  PASS  one b-call per F-call reproduces F_b exactly (40 random (u0, u1), all 8 b, all inputs); calls per F-call: [1]
+B   bounds of Theorem 1-Q (PROOF-E2-QROM.md); log2 values
+    Pr[BAD and not Fork] <= ( sqrt(eps_G) + 2 Q sqrt(eps_S) )^2 + Adv_fb^Q + B_salt + B_coll + B_treeown
+    eps_S = 64 m 2^-n
+    eps_G = 64 m Q 2^-n + 8 (Q+1)^2 ( m 2^-n + 64 N_e 2^-320 + N_T' 2^-b ) + 216 (Q + N_I + 2)^3 2^-512
+    constants: B_salt = N_A^3 2^-257 (m = 2 only), B_coll = (N_A K)^2 2^-(n+1), B_treeown = N_T'^2 2^-(b+1)
+    N_e = 943632 = 2^19.85; K = 3072; budgets I (N_A, N_T', N_I) = (2^32, 2^36, 2^40), II = (2^40, 2^44, 2^44)
+  n = 256 (n_v = 32), m = 2  [16-byte salt]: eps_S = 2^-249.0
+    query-dependent E2 terms reach 1 at Q = 2^123.27 (hiding alone 2^123.50, chain 2nd preimage 2^126.00, records 2^145.58, intent collisions 2^168.08); two-call Lemma S: 2^123.06
+    budget I, b = 256: E2 own at Q = 2^64: 2^-118.5, at 2^128: 2^9.5; with tree: 2^-89.0, 2^39.0; total order one at 2^108.50; [B_salt 2^-161.0, B_coll 2^-169.8, B_treeown 2^-185.0]
+    budget I, b = 320: E2 own at Q = 2^64: 2^-118.5, at 2^128: 2^9.5; with tree: 2^-118.5, 2^9.5; total order one at 2^123.27; [B_salt 2^-161.0, B_coll 2^-169.8, B_treeown 2^-249.0]
+    budget II, b = 256: E2 own at Q = 2^64: 2^-118.5, at 2^128: 2^9.5; with tree: 2^-81.0, 2^47.0; total order one at 2^104.50; [B_salt 2^-137.0, B_coll 2^-153.8, B_treeown 2^-169.0]
+    budget II, b = 320: E2 own at Q = 2^64: 2^-118.5, at 2^128: 2^9.5; with tree: 2^-118.5, 2^9.5; total order one at 2^123.27; [B_salt 2^-137.0, B_coll 2^-153.8, B_treeown 2^-233.0]
+  n = 320 (n_v = 40), m = 2  [16-byte salt]: eps_S = 2^-313.0
+    query-dependent E2 terms reach 1 at Q = 2^145.57 (hiding alone 2^155.50, chain 2nd preimage 2^158.00, records 2^145.58, intent collisions 2^168.08); two-call Lemma S: 2^144.58
+    budget I, b = 256: E2 own at Q = 2^64: 2^-160.7, at 2^128: 2^-35.1; with tree: 2^-89.0, 2^39.0; total order one at 2^108.50; [B_salt 2^-161.0, B_coll 2^-233.8, B_treeown 2^-185.0]
+    budget I, b = 320: E2 own at Q = 2^64: 2^-160.7, at 2^128: 2^-35.1; with tree: 2^-153.0, 2^-25.0; total order one at 2^140.50; [B_salt 2^-161.0, B_coll 2^-233.8, B_treeown 2^-249.0]
+    budget II, b = 256: E2 own at Q = 2^64: 2^-137.0, at 2^128: 2^-35.1; with tree: 2^-81.0, 2^47.0; total order one at 2^104.50; [B_salt 2^-137.0, B_coll 2^-217.8, B_treeown 2^-169.0]
+    budget II, b = 320: E2 own at Q = 2^64: 2^-137.0, at 2^128: 2^-35.1; with tree: 2^-137.0, 2^-17.0; total order one at 2^136.50; [B_salt 2^-137.0, B_coll 2^-217.8, B_treeown 2^-233.0]
+  n = 320 (n_v = 40), m = 1  [salt = all of B]: eps_S = 2^-314.0
+    query-dependent E2 terms reach 1 at Q = 2^145.58 (hiding alone 2^156.00, chain 2nd preimage 2^158.50, records 2^145.58, intent collisions 2^168.08); two-call Lemma S: 2^144.58
+    budget I, b = 256: E2 own at Q = 2^64: 2^-163.2, at 2^128: 2^-35.2; with tree: 2^-89.0, 2^39.0; total order one at 2^108.50; [B_salt 0, B_coll 2^-233.8, B_treeown 2^-185.0]
+    budget I, b = 320: E2 own at Q = 2^64: 2^-163.2, at 2^128: 2^-35.2; with tree: 2^-153.0, 2^-25.0; total order one at 2^140.50; [B_salt 0, B_coll 2^-233.8, B_treeown 2^-249.0]
+    budget II, b = 256: E2 own at Q = 2^64: 2^-163.2, at 2^128: 2^-35.2; with tree: 2^-81.0, 2^47.0; total order one at 2^104.50; [B_salt 0, B_coll 2^-217.8, B_treeown 2^-169.0]
+    budget II, b = 320: E2 own at Q = 2^64: 2^-163.2, at 2^128: 2^-35.2; with tree: 2^-145.0, 2^-17.0; total order one at 2^136.50; [B_salt 0, B_coll 2^-217.8, B_treeown 2^-233.0]
+
+    128-bit verdicts (order one at >= 2^128 and every constant <= 2^-128):
+      n_v = 32, m = 2, budget I, b = 256: E2's own terms 2^123.27 NOT met; with the tree term 2^108.50 NOT met
+      n_v = 32, m = 2, budget I, b = 320: E2's own terms 2^123.27 NOT met; with the tree term 2^123.27 NOT met
+      n_v = 32, m = 2, budget II, b = 256: E2's own terms 2^123.27 NOT met; with the tree term 2^104.50 NOT met
+      n_v = 32, m = 2, budget II, b = 320: E2's own terms 2^123.27 NOT met; with the tree term 2^123.27 NOT met
+      n_v = 40, m = 2, budget I, b = 256: E2's own terms 2^145.57 MET; with the tree term 2^108.50 NOT met
+      n_v = 40, m = 2, budget I, b = 320: E2's own terms 2^145.57 MET; with the tree term 2^140.50 MET
+      n_v = 40, m = 2, budget II, b = 256: E2's own terms 2^145.57 MET; with the tree term 2^104.50 NOT met
+      n_v = 40, m = 2, budget II, b = 320: E2's own terms 2^145.57 MET; with the tree term 2^136.50 MET
+      n_v = 40, m = 1, budget I, b = 256: E2's own terms 2^145.58 MET; with the tree term 2^108.50 NOT met
+      n_v = 40, m = 1, budget I, b = 320: E2's own terms 2^145.58 MET; with the tree term 2^140.50 MET
+      n_v = 40, m = 1, budget II, b = 256: E2's own terms 2^145.58 MET; with the tree term 2^104.50 NOT met
+      n_v = 40, m = 1, budget II, b = 320: E2's own terms 2^145.58 MET; with the tree term 2^136.50 MET
+  PASS  n_v = 40: E2's own terms >= 2^128 with every constant <= 2^-128, both budgets
+  PASS  n_v = 40, b = 320 (format D40): total including the tree term >= 2^128, both budgets
+  PASS  b = 256 (formats O, D32): total below 2^128 at both budgets (inherited tree term)
+  PASS  n_v = 32: E2's own terms below 2^128 (not met)
+
+13 of 13 checks pass

@@ -1,0 +1,66 @@
+K1  figures, recomputed from the displays (100 digits)
+    I  Theorem RC (ii)              Q=1: 2^-160.999999350  Q=2^128: 2^-30.000000000  max log2(B/Q) -158.000000000 at 2^128  convex True
+    I  Lemma BB, printed            Q=1: 2^-160.999999350  Q=2^128: 2^-24.527598014  max log2(B/Q) -152.527598014 at 2^128  convex True
+    I  Lemma BB, outside-charged    Q=1: 2^-160.999999350  Q=2^128: 2^-24.527598014  max log2(B/Q) -152.527598014 at 2^128  convex True
+    I  BB + Adv_fb                  Q=1: 2^-160.999999264  Q=2^128: 2^-24.527598014  max log2(B/Q) -152.527598014 at 2^128  convex True
+    I  composed (Lemma W v1, 320)   Q=1: 2^-160.999999178  Q=2^128: 2^-23.972236621  max log2(B/Q) -151.972236621 at 2^128  convex True
+    I  composed, outside-charged    Q=1: 2^-160.999999178  Q=2^128: 2^-23.972236621  max log2(B/Q) -151.972236621 at 2^128  convex True
+    I  Theorem F, B_F(Q + V_F)      Q=1: 2^-185.000000000  Q=2^128: 2^-59.456893394  max log2(B/Q) -185.000000000 at 2^0  convex True
+    I  Theorem RC at 2^128 / 2^-30 - 1 = 2^-95.27
+    I  parts: not Good' 2^-182.081841, B_salt 2^-161.000000, B_treeown+ 2^-204.081136, masked union 2^-222.540568, eps_S' 2^-288.000000
+    II Theorem RC (ii)              Q=1: 2^-136.999999997  Q=2^128: 2^-22.000000000  max log2(B/Q) -136.999999997 at 2^0  convex True
+    II Lemma BB, printed            Q=1: 2^-136.999999997  Q=2^128: 2^-16.530308199  max log2(B/Q) -136.999999997 at 2^0  convex True
+    II Lemma BB, outside-charged    Q=1: 2^-136.999999997  Q=2^128: 2^-16.530308199  max log2(B/Q) -136.999999997 at 2^0  convex True
+    II BB + Adv_fb                  Q=1: 2^-136.999999997  Q=2^128: 2^-16.530308199  max log2(B/Q) -136.999999997 at 2^0  convex True
+    II composed (Lemma W v1, 320)   Q=1: 2^-136.999999997  Q=2^128: 2^-15.974472112  max log2(B/Q) -136.999999997 at 2^0  convex True
+    II composed, outside-charged    Q=1: 2^-136.999999997  Q=2^128: 2^-15.974472112  max log2(B/Q) -136.999999997 at 2^0  convex True
+    II Theorem F, B_F(Q + V_F)      Q=1: 2^-169.000000000  Q=2^128: 2^-59.456893394  max log2(B/Q) -169.000000000 at 2^0  convex True
+    II Theorem RC at 2^128 / 2^-22 - 1 = 2^-95.27
+    II parts: not Good' 2^-166.081841, B_salt 2^-137.000000, B_treeown+ 2^-188.081136, masked union 2^-214.540568, eps_S' 2^-280.000000
+    printed digits (E2E 5.5, 5.6, 17; QROM 9.7) against this recomputation: all equal
+    budget II composed: max log2(B/Q) -136.999999997 at Q = 2^0; log2(B/Q) at 2^128 -143.974472
+    smallest log2(printed BB) - log2(outside-charged BB) on a grid: 2.265e-55
+    B_F(Q) = 1 at Q = 2^157.73
+  PASS  K1 every printed recovery digit of the three notes is reproduced independently; every row convex, criterion met (RC, BB, composed at both budgets)
+K2  the coupling's joint law (full Branch40 tables; would a wrong swap be detected?)
+    coupling correct  : bijection for every configuration True; (C, D) independent of the configuration and uniform True
+    coupling none     : bijection for every configuration True; (C, D) independent of the configuration and uniform True
+    coupling all      : bijection for every configuration True; (C, D) independent of the configuration and uniform True
+    coupling dep_on_H : bijection for every configuration False; (C, D) independent of the configuration and uniform False
+    coupling on P with B computed from H on Branch40 (D5 violated): (C, D) uniform False; independent of B False
+    'none' and 'all' preserve the law (a law test alone cannot detect them); K3 detects them by agreement
+  PASS  K2 the swap on the setup-fixed pool set preserves the joint law for every configuration; a partition that reads H on Branch40, or a setup value computed from Branch40, is detected by the law test
+K3  the reference run Ref against the masked run M (one toy: within-label and cross-label collisions)
+    values in a set of 3, 96 policies, Branch40 outputs in {0,1}, lazy exact enumeration
+      correct coupling: M and Ref agree pointwise off Coinc' (transcript, Spoof, hidden indicators): True; scan outputs equal off Coinc' and off Spoof: True
+      disagreements: 221944 leaves, all on Coinc': True; attack: answer at the issued input != p in 78744 leaves, an unheld slot repeats it in 78744
+      Ref: every unheld slot uniform given (B, issued birth and slot, transcript): True; M: non-uniform in 320 of 408 conditional laws
+      masses Pr_M[not Coinc', call k hidden] = Pr_Ref[...] <= Pr_Ref[hidden] <= uniform-slot bound, k = 1, 2, 3, every policy: True; Spoof: Pr_M[Spoof, not Coinc'] = Pr_Ref[...] <= union bound: True
+      policy 1, k = 2: 0 = 0 <= 37/81 <= 14/27
+      not degenerate: Pr_M[Spoof, not Coinc'] > 0 for 96 of 96 policies (policy 0: 17/54 = 17/54 <= 1); a positive projected mass for 96 policies
+      wrong couplings, pointwise agreement off Coinc': {'none': False, 'all': False, 'P_minus_issued': False} (all must be False)
+    values in a set of 4, 24 policies, Branch40 outputs in {0,1}, lazy exact enumeration
+      correct coupling: M and Ref agree pointwise off Coinc' (transcript, Spoof, hidden indicators): True; scan outputs equal off Coinc' and off Spoof: True
+      disagreements: 49038 leaves, all on Coinc': True; attack: answer at the issued input != p in 28932 leaves, an unheld slot repeats it in 28932
+      Ref: every unheld slot uniform given (B, issued birth and slot, transcript): True; M: non-uniform in 716 of 992 conditional laws
+      masses Pr_M[not Coinc', call k hidden] = Pr_Ref[...] <= Pr_Ref[hidden] <= uniform-slot bound, k = 1, 2, 3, every policy: True; Spoof: Pr_M[Spoof, not Coinc'] = Pr_Ref[...] <= union bound: True
+      policy 1, k = 2: 21/128 = 21/128 <= 85/256 <= 23/64
+      not degenerate: Pr_M[Spoof, not Coinc'] > 0 for 24 of 24 policies (policy 0: 225/512 = 225/512 <= 1); a positive projected mass for 24 policies
+      wrong couplings, pointwise agreement off Coinc': {'none': False} (all must be False)
+  PASS  K3 Ref with the correct swap agrees with M pointwise off Coinc' (Gamma included), the scan outputs agree before a Spoof, unheld slots are uniform given Ref's transcript and not given M's, the projected masses and the Spoof union bound hold; three wrong couplings break the agreement
+K4  the tree exception charged once outside the hybrid
+    budget I : at Q = 2^128 a = 2^-24.996798, r = 2^-204.081136, h = 2^-15.000000; a contains Q eps_S' = 2^-160.000000 (event (a)) and the Spoof union 2^-222.540568
+    budget II: at Q = 2^128 a = 2^-16.999987, r = 2^-188.081136, h = 2^-11.000000; a contains Q eps_S' = 2^-152.000000 (event (a)) and the Spoof union 2^-214.540568
+  PASS  K4 r + (sqrt(a) + h)^2 <= (sqrt(a + r) + h)^2 with difference 2h(sqrt(a + r) - sqrt(a)), exact; the printed Lemma BB display bounds the outside-charged form
+K5  delta_R absorption, and the probability that the population cap TB fires
+    budget I : absorption ratio 0.333333393
+    budget I : Pr[TB fires and premise R holds] <= 2^(-1242.803 N_A) = 2^-5.3378e+12
+    budget II: absorption ratio 0.333333334
+    budget II: Pr[TB fires and premise R holds] <= 2^(-1138.803 N_A) = 2^-1.2521e+15
+  PASS  K5 delta_R is absorbed in N_A^3 2^-257 at both budgets; the TB cap fires in E_ideal with probability at most delta_R + 2^(-1138 N_A), so charging it costs nothing, but the notes do not say so
+K6  stale recovery citations
+    PROOF-E2.md lines quoting E2E revision 6 as the source of the recovery bound or the item to check: [994, 2227, 2638, 2695]
+    E2E: TB stated as a wallet rule or with a charged overflow event: False
+  PASS  K6 text: the main note still cites E2E revision 6 for the recovery bound in sections 3, 7, 12 and the open list; TB is an E_ideal-only cap (recorded as findings, not as a failure of this script)
+
+6 of 6 checks pass

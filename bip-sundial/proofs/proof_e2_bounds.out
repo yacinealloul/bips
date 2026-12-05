@@ -1,0 +1,124 @@
+1. Parameter conditions
+  ok    n_v = 32: chain step input 52 bytes <= 55: one SHA-256 compression after the tag midstate
+  ok    n_v = 40: chain step SHAKE256 input 1 + 5 + 60 = 66 bytes < 136 (rate): one Keccak-f per step
+  ok    Lambda = 1, L = 1023: largest chain work per input = 1024 <= S_max = 1024
+  ok    Lambda = 4, L = 255: largest chain work per input = 1021 <= S_max = 1024
+  ok    tiers allowed (M_T <= P - 3): 11 pairs [(6, 0), (12, 0), (12, 1), (36, 0), (36, 1), (36, 2), (144, 0), (144, 1), (144, 2), (144, 3), (144, 4)]
+  ok    P = 6: oldest record the epoch rule allows = 2P - 1 = 11 <= 288 (retention never binds)
+  ok    P = 12: oldest record the epoch rule allows = 2P - 1 = 23 <= 288 (retention never binds)
+  ok    P = 36: oldest record the epoch rule allows = 2P - 1 = 71 <= 288 (retention never binds)
+  ok    P = 144: oldest record the epoch rule allows = 2P - 1 = 287 <= 288 (retention never binds)
+  ok    records per block <= 6553 < 2^16 (2-byte ordinal)
+  ok    heights and e_0 fit in 3 bytes for the next 10^7 blocks
+    N_e(P = 6) = 39,318 records per epoch (2^15.26)
+    N_e(P = 12) = 78,636 records per epoch (2^16.26)
+    N_e(P = 36) = 235,908 records per epoch (2^17.85)
+    N_e(P = 144) = 943,632 records per epoch (2^19.85)
+    record targets per Hc query <= 64 N_e = 2^25.85
+  ok    same-P groups at P = 6: window P - max M_T = 3 >= 3 for every tier mix
+  ok    same-P groups at P = 12: window P - max M_T = 6 >= 3 for every tier mix
+  ok    same-P groups at P = 36: window P - max M_T = 16 >= 3 for every tier mix
+  ok    same-P groups at P = 144: window P - max M_T = 44 >= 3 for every tier mix
+
+2. Witness size and vB (per-input vB = 41 + witness / 4; witness = count, len, element, len, control block 33)
+    n_v = 32, two chains           : element  73 B, witness 109 B,  68.25 vB
+    n_v = 32, two chains, ladder   : element  79 B, witness 115 B,  69.75 vB
+    n_v = 32, single chain         : element  41 B, witness  77 B,  60.25 vB
+    n_v = 32, single chain, ladder : element  47 B, witness  83 B,  61.75 vB
+    n_v = 32, two chains   at batch 100: 1 input  82.32 vB (+43.2 % vs P2TR 57.5); 1 in 2 out 178.82 vB (+16.1 % vs 154.0)
+    n_v = 32, single chain at batch 100: 1 input  74.32 vB (+29.3 % vs P2TR 57.5); 1 in 2 out 170.82 vB (+10.9 % vs 154.0)
+    n_v = 40, two chains           : element  89 B, witness 125 B,  72.25 vB
+    n_v = 40, two chains, ladder   : element  95 B, witness 131 B,  73.75 vB
+    n_v = 40, single chain         : element  49 B, witness  85 B,  62.25 vB
+    n_v = 40, single chain, ladder : element  55 B, witness  91 B,  63.75 vB
+    n_v = 40, two chains   at batch 100: 1 input  86.32 vB (+50.1 % vs P2TR 57.5); 1 in 2 out 182.82 vB (+18.7 % vs 154.0)
+    n_v = 40, single chain at batch 100: 1 input  76.32 vB (+32.7 % vs P2TR 57.5); 1 in 2 out 172.82 vB (+12.2 % vs 154.0)
+
+3. Validation work (E2-D)
+    n_v = 32: at most 14,652 hash-path inputs per block; 14,652 x (1024 chain + ~4) = 15.1 M SHA-256 compressions
+      0.75 s at 50 ns per call (assumed, not measured)
+      1.51 s at 100 ns per call (assumed, not measured)
+      3.01 s at 200 ns per call (assumed, not measured)
+    n_v = 40: at most 13,840 hash-path inputs per block; 13,840 x (1024 chain + ~4) = 14.2 M Keccak-f[1600] permutations (+ ~4 SHA-256 for the tree)
+      1.42 s at 100 ns per call (assumed, not measured)
+      2.85 s at 200 ns per call (assumed, not measured)
+      5.69 s at 400 ns per call (assumed, not measured)
+    plus per input one SHAKE256 key and per group one SHAKE256 record (a few Keccak-f each)
+
+4. Address lifetime of the hash path (epochs L, absolute from e_0)
+    P =   6, Lambda = 1: 1023 epochs = 6,138 blocks = 43 days
+    P =   6, Lambda = 4: 255 epochs = 1,530 blocks = 11 days
+    P =  12, Lambda = 1: 1023 epochs = 12,276 blocks = 85 days
+    P =  12, Lambda = 4: 255 epochs = 3,060 blocks = 21 days
+    P =  36, Lambda = 1: 1023 epochs = 36,828 blocks = 256 days
+    P =  36, Lambda = 4: 255 epochs = 9,180 blocks = 64 days
+    P = 144, Lambda = 1: 1023 epochs = 147,312 blocks = 1,023 days
+    P = 144, Lambda = 4: 255 epochs = 36,720 blocks = 255 days
+    (vault_record_fixes.md 3.2 had S_max = 2,048, which doubles every lifetime: 85 days at P = 6)
+
+5. Classical ROM bound of Theorem 1 (log2 of each term); q = total oracle evaluations
+    n = 256, q = 2^64: hiding  -184.9  records  -230.2  intents  -385.0  salts  -137.0  | inherited P2MR tree  -160.0
+    n = 256, q = 2^90: hiding  -158.9  records  -204.2  intents  -333.0  salts  -137.0  | inherited P2MR tree  -134.0
+    n = 256, q = 2^128: hiding  -120.9  records  -166.2  intents  -257.0  salts  -137.0  | inherited P2MR tree   -96.0
+    n = 256: hiding coefficient 2m c_F + m + 64m + m = 136 (c_F - 1 = 2^-128 at q = 2^128); the hiding group reaches 1 at q = 2^248.9
+    n = 320, q = 2^64: hiding  -248.9  records  -230.2  intents  -385.0  salts  -137.0  | inherited P2MR tree  -160.0
+    n = 320, q = 2^90: hiding  -222.9  records  -204.2  intents  -333.0  salts  -137.0  | inherited P2MR tree  -134.0
+    n = 320, q = 2^128: hiding  -184.9  records  -166.2  intents  -257.0  salts  -137.0  | inherited P2MR tree   -96.0
+    n = 320: hiding coefficient 2m c_F + m + 64m + m = 136 (c_F - 1 = 2^-192 at q = 2^128); the hiding group reaches 1 at q = 2^312.9
+
+6. QROM bound of Theorem 1-Q (log2); Q = total quantum oracle calls, including validation
+    Pr <= ( sqrt(eps_G) + 2 Q sqrt(eps_S) )^2 + Adv_fb^Q + Pr[E_salt] + Pr[E_coll]
+    eps_S = 64 m 2^-n;  eps_G = 2 m Q 2^-n + 8 (Q+1)^2 ( m 2^-n + 64 N_e 2^-320 + N_T 2^-256 ) + C_Z (Q+1)^3 2^-512
+  n = 256: eps_S = 2^-249.0
+    Q = 2^64: hiding   -59.5  chain 2nd preimage  -124.0  records  -163.2  collision  -310.0  E2 total  -118.5  | inherited tree  -93.0
+    Q = 2^100: hiding   -23.5  chain 2nd preimage   -52.0  records   -91.2  collision  -202.0  E2 total   -46.5  | inherited tree  -21.0
+    Q = 2^120: hiding    -3.5  chain 2nd preimage   -12.0  records   -51.2  collision  -142.0  E2 total    -6.5  | inherited tree   19.0
+    Q = 2^128: hiding     4.5  chain 2nd preimage     4.0  records   -35.2  collision  -118.0  E2 total     9.5  | inherited tree   35.0
+    Q = 2^140: hiding    16.5  chain 2nd preimage    28.0  records   -11.2  collision   -82.0  E2 total    33.5  | inherited tree   59.0
+    E2 terms reach 1 at Q = 2^123.27  (hiding alone 2^123.50, chain second preimage alone 2^126.00, records alone 2^145.58); with the inherited tree term at 2^32 nodes: 2^110.50
+    best known attack on E2's own terms: one Grover preimage of an n-bit chain value, about 2^128 iterations; record search about 2^147.1
+  n = 320: eps_S = 2^-313.0
+    Q = 2^64: hiding   -91.5  chain 2nd preimage  -188.0  records  -163.2  collision  -310.0  E2 total  -163.1  | inherited tree  -93.0
+    Q = 2^100: hiding   -55.5  chain 2nd preimage  -116.0  records   -91.2  collision  -202.0  E2 total   -91.1  | inherited tree  -21.0
+    Q = 2^120: hiding   -35.5  chain 2nd preimage   -76.0  records   -51.2  collision  -142.0  E2 total   -51.1  | inherited tree   19.0
+    Q = 2^128: hiding   -27.5  chain 2nd preimage   -60.0  records   -35.2  collision  -118.0  E2 total   -35.1  | inherited tree   35.0
+    Q = 2^140: hiding   -15.5  chain 2nd preimage   -36.0  records   -11.2  collision   -82.0  E2 total   -11.1  | inherited tree   59.0
+    E2 terms reach 1 at Q = 2^145.57  (hiding alone 2^155.50, chain second preimage alone 2^158.00, records alone 2^145.58); with the inherited tree term at 2^32 nodes: 2^110.50
+    best known attack on E2's own terms: one Grover preimage of an n-bit chain value, about 2^160 iterations; record search about 2^147.1
+  ok    n = 256 profile: certified 2^123.27 < 2^128 (128-bit target NOT met)
+  ok    n = 320 profile: certified 2^145.57 >= 2^128 (128-bit target met for E2's own terms)
+    inherited P2MR term alone reaches 1 at Q = 2^110.5 with 2^32 tree nodes; it is below 2^128 for every N_T >= 1 (8 Q^2 2^-256 = 1 at Q = 2^126.5); 48-byte programs would be needed
+    record term with 32-byte commitments would reach 1 at 2^113.6; 40-byte: 2^145.6
+
+    Revision 1 formula, for comparison: ( sqrt(eps_G) + 4 (Q+1) sqrt(eps_S) )^2 without the chain-preimage term
+    reached 1 at 2^122.50; with the checker's two corrections and the AHU constant: 2^122.38
+
+    Constant events (not scaling with Q)
+    n = 256: E_salt <= N_A^3 2^-257 = 2^-137; E_coll <= (N_A (2L + Lambda L + 2))^2 2^-(n+1) = 2^-153.8 (N_A = 2^40, 2L + Lambda L + 2 <= 3071)
+    n = 320: E_salt <= N_A^3 2^-257 = 2^-137; E_coll <= (N_A (2L + Lambda L + 2))^2 2^-(n+1) = 2^-217.8 (N_A = 2^40, 2L + Lambda L + 2 <= 3071)
+
+7. Excluded event: catch-up probability (gambler's ruin, idealised, ties counted for the attacker)
+    fork must replace at least M_T + 1 blocks of the release-time view; estimate (a / (1 - a))^(M_T + 1)
+    assumes the header rule of W2 (real difficulty); an eclipse with cheap headers would not be priced
+      M_T   a = 0.1     a = 0.25    a = 0.3     a = 0.4     a = 0.45 
+        3    1.52e-04    1.23e-02    3.37e-02    1.98e-01    4.48e-01
+        6    2.09e-07    4.57e-04    2.66e-03    5.85e-02    2.45e-01
+       20    9.14e-21    9.56e-11    1.87e-08    2.00e-04    1.48e-02
+       50    2.16e-49    4.64e-25    1.71e-19    1.05e-09    3.59e-05
+      100    4.18e-97    6.47e-49    6.83e-38    1.64e-18    1.58e-09
+
+8. Liveness windows (blocks the spend has to be mined in, after the earliest release)
+    P =   6, M_T =   3: window W = P - M_T =   3 blocks; inclusion delay C <= 3 needed; latency from the start of the record's epoch to the earliest spend = P + M_T = 9
+    P =  12, M_T =   3: window W = P - M_T =   9 blocks; inclusion delay C <= 9 needed; latency from the start of the record's epoch to the earliest spend = P + M_T = 15
+    P =  12, M_T =   6: window W = P - M_T =   6 blocks; inclusion delay C <= 6 needed; latency from the start of the record's epoch to the earliest spend = P + M_T = 18
+    P =  36, M_T =   3: window W = P - M_T =  33 blocks; inclusion delay C <= 33 needed; latency from the start of the record's epoch to the earliest spend = P + M_T = 39
+    P =  36, M_T =   6: window W = P - M_T =  30 blocks; inclusion delay C <= 30 needed; latency from the start of the record's epoch to the earliest spend = P + M_T = 42
+    P =  36, M_T =  20: window W = P - M_T =  16 blocks; inclusion delay C <= 16 needed; latency from the start of the record's epoch to the earliest spend = P + M_T = 56
+    P = 144, M_T =   3: window W = P - M_T = 141 blocks; inclusion delay C <= 141 needed; latency from the start of the record's epoch to the earliest spend = P + M_T = 147
+    P = 144, M_T =   6: window W = P - M_T = 138 blocks; inclusion delay C <= 138 needed; latency from the start of the record's epoch to the earliest spend = P + M_T = 150
+    P = 144, M_T =  20: window W = P - M_T = 124 blocks; inclusion delay C <= 124 needed; latency from the start of the record's epoch to the earliest spend = P + M_T = 164
+    P = 144, M_T =  50: window W = P - M_T =  94 blocks; inclusion delay C <= 94 needed; latency from the start of the record's epoch to the earliest spend = P + M_T = 194
+    P = 144, M_T = 100: window W = P - M_T =  44 blocks; inclusion delay C <= 44 needed; latency from the start of the record's epoch to the earliest spend = P + M_T = 244
+    groups (one P by V7): W = P - max M_T over the members
+
+ALL CONDITIONS HOLD

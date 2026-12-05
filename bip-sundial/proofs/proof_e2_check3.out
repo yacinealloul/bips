@@ -1,0 +1,59 @@
+C1  cost table from byte-level serialisation (n_v = 40, batch-100 registration allowance)
+    P2TR key path      weight  616  input  57.50  +reg  57.50  1in2out  154.00  ( +0.0 %)  review (57.5, 57.5, 154.0)  same
+    O, two chains      weight  756  input  92.50  +reg 106.57  1in2out  203.07  (+31.9 %)  review (92.5, 106.57, 203.07)  same
+    O, single chain    weight  676  input  72.50  +reg  86.57  1in2out  183.07  (+18.9 %)  review (72.5, 86.57, 183.07)  same
+    D32, two chains    weight  675  input  72.25  +reg  86.32  1in2out  182.82  (+18.7 %)  review (72.25, 86.32, 182.82)  same
+    D32, single chain  weight  635  input  62.25  +reg  76.32  1in2out  172.82  (+12.2 %)  review (62.25, 76.32, 172.82)  same
+    D40, two chains    weight  747  input  74.25  +reg  88.32  1in2out  200.82  (+30.4 %)  review (74.25, 88.32, 200.82)  same
+    D40, single chain  weight  707  input  64.25  +reg  78.32  1in2out  190.82  (+23.9 %)  review (64.25, 78.32, 190.82)  same
+  PASS  every row of the review's table reproduced from explicit serialisation
+    registration allowance at batch 100: 14.07 vB; carried alone: 417.00 vB
+C2  crossovers of PROOF-E2-QROM.md, closed form against the full bound
+    n = 256, m = 2: closed form 2^123.265, full bound 2^123.265, file says 2^123.27
+    n = 320, m = 2: closed form 2^145.575, full bound 2^145.575, file says 2^145.57
+    n = 320, m = 1: closed form 2^145.575, full bound 2^145.575, file says 2^145.58
+    n_v = 40, b = 320, N_T' = 2^36: total crosses 1 at 2^140.499 (file: 2^140.5)
+    n_v = 40, b = 320, N_T' = 2^44: total crosses 1 at 2^136.500 (file: 2^136.5)
+    n_v = 40, b = 256, N_T' = 2^36: total crosses 1 at 2^108.500 (file: 2^108.5)
+    n_v = 40, b = 256, N_T' = 2^44: total crosses 1 at 2^104.500 (file: 2^104.5)
+    n_v = 40, E2's own terms at Q = 2^128: 2^-35.15 (file: 2^-35.1); with the 40-byte tree at budget II: 2^-17.00 (file: 2^-17.0)
+  PASS  every QROM crossover and Q = 2^128 figure reproduced
+    classical budget I, n_v = 32, b = 256, q = 2^64: own 2^-161.0, total 2^-156.0
+    classical budget I, n_v = 32, b = 256, q = 2^128: own 2^-120.9, total 2^ -92.0
+    classical budget I, n_v = 40, b = 256, q = 2^64: own 2^-161.0, total 2^-156.0
+    classical budget I, n_v = 40, b = 256, q = 2^128: own 2^-161.0, total 2^ -92.0
+    classical budget I, n_v = 40, b = 320, q = 2^64: own 2^-161.0, total 2^-161.0
+    classical budget I, n_v = 40, b = 320, q = 2^128: own 2^-161.0, total 2^-156.0
+    classical budget II, n_v = 32, b = 256, q = 2^64: own 2^-137.0, total 2^-137.0
+    classical budget II, n_v = 32, b = 256, q = 2^128: own 2^-120.9, total 2^ -84.0
+    classical budget II, n_v = 40, b = 256, q = 2^64: own 2^-137.0, total 2^-137.0
+    classical budget II, n_v = 40, b = 256, q = 2^128: own 2^-137.0, total 2^ -84.0
+    classical budget II, n_v = 40, b = 320, q = 2^64: own 2^-137.0, total 2^-137.0
+    classical budget II, n_v = 40, b = 320, q = 2^128: own 2^-137.0, total 2^-137.0
+  PASS  classical table of PROOF-E2.md 4.3 reproduced (K = 3072)
+C3  record-hash domain: byte(n) allows up to 255 member fields per Hc input
+    n_v = 32: hiding term alone 2^123.50 with 64 fields, 2^122.50 with 255; E2's own terms 2^123.27 -> 2^122.38
+    n_v = 40: hiding term alone 2^155.50 with 64 fields, 2^154.50 with 255; E2's own terms 2^145.57 -> 2^145.57
+  PASS  n_v = 40 verdict unchanged with 255 fields (own terms still >= 2^128)
+  PASS  n_v = 32 verdict unchanged with 255 fields (own terms still < 2^128)
+C4  Lemma L toy: 3 slots x 3 values, keys a (slot 0), b (slot 1), c and d (slot 2, m = 2),
+    owner commitments H(a, b, c) and H(a, b, d) published at the start, every exposure order, adversary
+    reads every point in every phase
+    NEW: 0 of 2136 (order, phase, exposed values) groups have a view law that depends on a hidden key
+    OLD: 816 of 2136 (order, phase, exposed values) groups have a view law that depends on a hidden key
+  PASS  NEW mask: view law depends only on exposed keys, r up to 3, every order (Lemma L instance)
+  PASS  NEW mask equals H outside S on this toy (Lemma H hypothesis)
+  PASS  OLD joint mask leaks on the same toy (control)
+C5  key point (f, g) masked as one point while either component is hidden; f exposed first, then g
+  PASS  partial exposure of a key point leaks nothing (0 dependent groups)
+C6  Theorem 2: explicit block-by-block adversary (omits the spend unless every block of an L2 interval would hold it)
+    80,946 cases; revision 2's statement fails in 33,403
+  PASS  80,946 cases, deadline condition exact, 33,403 failures of revision 2's Theorem 2
+C7  small arithmetic
+    K = 1 + (L+1) + (Lambda L + 1) + L: 3072 (Lambda = 1), 1533 (Lambda = 4); proof_e2_r3.py uses 3071
+  PASS  K = 3072 as in the note; proof_e2_r3.py's 3071 is off by one (no visible effect)
+    n_v = 32: format O saves 16.0 vB with one chain = 2 n_v witness bytes (n_v bytes of A and n_v bytes of S), not 'n_v / 2 bytes of A and of S'
+    n_v = 40: format O saves 20.0 vB with one chain = 2 n_v witness bytes (n_v bytes of A and n_v bytes of S), not 'n_v / 2 bytes of A and of S'
+  PASS  single-chain saving in format O is n_v / 2 vB (20 vB at n_v = 40)
+
+12 of 12 checks pass

@@ -1,0 +1,39 @@
+C1  the restore scan's tree values: targets, owner collisions, or honest calls
+    budget I  revision 5 as printed (V_F 1,236)       : 2^-23.972237 at 2^128; 2^-161.000 at Q = 1; crossover 2^139.9861; max log2(B/Q) -151.972
+    budget I  final pass: argument (a), V_F 1,237     : 2^-23.972237 at 2^128; 2^-161.000 at Q = 1; crossover 2^139.9861; max log2(B/Q) -151.972
+    budget I  every potential leaf and root a target  : 2^-2.540055 at 2^128; 2^-161.000 at Q = 1; crossover 2^129.2700; max log2(B/Q) -130.540
+    budget I  argument (b): scan as honest calls      : 2^-23.972237 at 2^128; 2^-160.839 at Q = 1; crossover 2^139.9861; max log2(B/Q) -151.972
+    budget I  B_treeown over N_T' + 2 N_A N_beta = 2^58.46 owner tree values: 2^-204.1 (over N_T' alone 2^-249.0)
+    budget II revision 5 as printed (V_F 1,236)       : 2^-15.974472 at 2^128; 2^-137.000 at Q = 1; crossover 2^135.9872; max log2(B/Q) -137.000
+    budget II final pass: argument (a), V_F 1,237     : 2^-15.974472 at 2^128; 2^-137.000 at Q = 1; crossover 2^135.9872; max log2(B/Q) -137.000
+    budget II every potential leaf and root a target  : 2^5.459945 at 2^128; 2^-137.000 at Q = 1; crossover 2^125.2700; max log2(B/Q) -122.540
+    budget II argument (b): scan as honest calls      : 2^-15.974472 at 2^128; 2^-136.839 at Q = 1; crossover 2^135.9872; max log2(B/Q) -136.839
+    budget II B_treeown over N_T' + 2 N_A N_beta = 2^66.46 owner tree values: 2^-188.1 (over N_T' alone 2^-233.0)
+  PASS  C1 argument (a): the adopted figures -23.972237 / -15.974472 do not move (B_treeown with the scan's values and V_F = 1,237 included); criterion met
+  PASS  C1 every potential tree as a target fails at budget II (as check 7B found); argument (b) meets the criterion at both budgets (-151.97 / -136.84)
+C2  argument (a) on an exact toy (one label, three births, leaf values in a space of N = 4)
+    81 policies that read only y: Pr[chosen leaf value = y] = 1/4 for every one (one value drawn at setup: 1/4); a policy that reads the slots: 37/64 = 1 - (3/4)^3; union over all potential leaves: 3/4
+  PASS  C2 with choices that read no hidden value the chosen slot has the law of one setup value (1/N exactly); the union over every potential leaf is looser, and reading the slots breaks it
+C3  recovery liveness: the delayed-path window and the last useful restore
+    brute force (P 6 to 144, small L, W, e_0): last useful h_R = e_0 P + (L - 2) P - 1 - W: True
+    Lambda 1 (L 1,023): P 6: window 42.6 days, last restore 42.5 days after birth (W = 0); P 12: window 85.2 days, last restore 85.1 days after birth (W = 0); P 36: window 255.8 days, last restore 255.2 days after birth (W = 0); P 144: window 1023.0 days, last restore 1021.0 days after birth (W = 0)
+    Lambda 4 (L 255): P 6: window 10.6 days, last restore 10.5 days after birth (W = 0); P 12: window 21.2 days, last restore 21.1 days after birth (W = 0); P 36: window 63.8 days, last restore 63.2 days after birth (W = 0); P 144: window 255.0 days, last restore 253.0 days after birth (W = 0)
+    sweep at age L P / 2 (RC8): a restore within 21.2 days (Lambda 1, P 6); 509.5 days (Lambda 1, P 144); 5.2 days (Lambda 4, P 6); 125.5 days (Lambda 4, P 144) of the loss still finds an epoch for every swept address (W = 0)
+  PASS  C3 the window table (42.6 days at Lambda 1, P 6; 10.6 days at Lambda 4, P 6) and the restore deadline (L - 2) P - 1 - W blocks after birth
+C4  Theorem F nits: V_F with the intent hash, and the order of the checksum digits
+    most significant first: worst chain steps 1230, chain 80 walks >= 11; V_F = 1230 + intent hash + digest + key commitment + 2 nodes + leaf + branch = 1237
+    least significant first: worst chain steps 1230, chain 80 walks >= 0 (a zero-length walk exists)
+    budget I : B_F(Q + 1,236) 2^-59.456893394 / 2^-185.000; B_F(Q + 1,237) 2^-59.456893394 / 2^-185.000 (Q = 2^128 / Q = 1)
+    budget II: B_F(Q + 1,236) 2^-59.456893394 / 2^-169.000; B_F(Q + 1,237) 2^-59.456893394 / 2^-169.000 (Q = 2^128 / Q = 1)
+  PASS  C4 V_F = 1,237 moves no printed digit of B_F; the leading checksum digit bound needs most-significant-first order
+C5  restore inputs: the protocol birth window and W9's duplicate check in index order
+    birth window per pcode [floor(H_0 / P), floor(H_0 / P) + 2^20) fits le24(e_0) for every P when H_0 < 94,371,840; at P = 6 it spans 119.6 years
+    toy (3 labels, 2 candidates, 1-bit salts, every creation order): restore in index order differs from a device that ran W9 in creation order in 240 of 384 cases; from a device that ran it in index order in 0
+    real size, 1,024 labels below the cap: a creation-order device and an index-order restore can differ only on a repeated 128-bit salt, probability <= C^2 2^-129 = 2^-109
+    real size, 1,048,576 labels below the cap: a creation-order device and an index-order restore can differ only on a repeated 128-bit salt, probability <= C^2 2^-129 = 2^-89
+  PASS  C5 the birth window fits the 24-bit field for any activation height below 94 million blocks; W9 in fixed index order is reproducible by a restore, in creation order it is not
+C6  the text of the three notes (final pass of revision 11 / 9 / 5)
+    missing: none; stale: none
+  PASS  C6 every check-7B fix is in the note it concerns, and none of the corrected passages remains
+
+7 of 7 checks pass

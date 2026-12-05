@@ -1,0 +1,85 @@
+1. Witness formats against a BIP-360-style root check (n_v = 40, two chains, toy L = 8)
+  ok    revision-2 witness [W, control]: a BIP-360 node hashes W as the script; root check FAILS, so the spend would be invalid (not 'accepted by old nodes')
+  ok    revision-3 witness [A, S, control]: the root check over the literal S passes
+  ok    revision-3 leaf semantics: the chain walk from (f_i, g_{i+1}) reaches the anchors F, G inside S
+  ok    an S with a changed anchor fails the root check
+  ok    a wrong chain value fails the leaf semantics (root check alone would pass)
+  ok    dedicated 40-byte program: the reconstructed S' gives the 40-byte root (leaf and branch both 40 bytes)
+
+2. Byte layouts and costs (vB = weight / 4; per input 41 vB non-witness + witness / 4)
+  ok    P2TR key path: input 57.50 vB, 1-in/2-out 154.00 vB
+    carrier transaction 407.0 vB (from vault_fix_costs.py); registration allowance per record = 10 vB (40-byte commitment at witness weight) + carrier / batch: batch 1: 417.00, batch 20: 30.35, batch 100: 14.07, batch 2000: 10.20
+  n_v = 32:  A = 69 B (f, g, le24 h_r, le16 ord), S = 68 B (F, G, le24 e_0, pcode), W = 73 B; single chain A = 37, S = 36, W = 41; ladder +6 B = +1.5 vB
+    construction                                            witness   input    +reg  1in2out  vs 154  rounded
+    Ordinary P2MR, two chains                                   174   84.50   98.57   195.07  +26.7%   195.07
+    Ordinary P2MR, single chain                                 110   68.50   82.57   179.07  +16.3%   179.07
+    Dedicated reconstruction, 32-byte root, two chains          109   68.25   82.32   178.82  +16.1%   179.07
+    Dedicated reconstruction, 32-byte root, single chain         77   60.25   74.32   170.82  +10.9%   171.07
+    Dedicated reconstruction, 40-byte tree, two chains          117   70.25   84.32   196.82  +27.8%   197.07
+    Dedicated reconstruction, 40-byte tree, single chain         85   62.25   76.32   188.82  +22.6%   189.07
+  n_v = 40:  A = 85 B (f, g, le24 h_r, le16 ord), S = 84 B (F, G, le24 e_0, pcode), W = 89 B; single chain A = 45, S = 44, W = 49; ladder +6 B = +1.5 vB
+    construction                                            witness   input    +reg  1in2out  vs 154  rounded
+    Ordinary P2MR, two chains                                   206   92.50  106.57   203.07  +31.9%   203.07
+    Ordinary P2MR, single chain                                 126   72.50   86.57   183.07  +18.9%   183.07
+    Dedicated reconstruction, 32-byte root, two chains          125   72.25   86.32   182.82  +18.7%   183.07
+    Dedicated reconstruction, 32-byte root, single chain         85   62.25   76.32   172.82  +12.2%   173.07
+    Dedicated reconstruction, 40-byte tree, two chains          133   74.25   88.32   200.82  +30.4%   201.07
+    Dedicated reconstruction, 40-byte tree, single chain         93   64.25   78.32   190.82  +23.9%   191.07
+  ok    every row of the review's cost table (n_v = 40) reproduced to 0.01 vB
+  ok    n_v 32 -> 40 inside ordinary P2MR: +8.0 vB two chains, +4.0 vB single chain
+  ok    revision 2's 72.25 vB (n_v = 40, two chains) is the dedicated 32-byte-root row, not a BIP-360 spend (which costs 92.50)
+
+2b. Worst-case validation work per block (4,000,000 weight units of hash-path inputs; S_max = 1,024 chain steps + about 4 other hashes per input)
+    n_v = 32, Ordinary P2MR, two chains                           : 11,834 inputs,  12.2 M SHA-256 compressions
+    n_v = 32, Dedicated reconstruction, 32-byte root, two chains  : 14,652 inputs,  15.1 M SHA-256 compressions
+    n_v = 32, Dedicated reconstruction, 40-byte tree, two chains  : 14,234 inputs,  14.6 M SHA-256 compressions
+    n_v = 40, Ordinary P2MR, two chains                           : 10,810 inputs,  11.1 M Keccak-f permutations
+    n_v = 40, Dedicated reconstruction, 32-byte root, two chains  : 13,840 inputs,  14.2 M Keccak-f permutations
+    n_v = 40, Dedicated reconstruction, 40-byte tree, two chains  : 13,468 inputs,  13.8 M Keccak-f permutations
+
+3. Tree width: crossover Q* of 8 (Q+1)^2 N_T 2^-b (log2 Q* = (b - log2 N_T - 3) / 2) and the generic multi-target search, about sqrt(2^b / N_T) queries
+    N_T = 2^32:  b = 256: bound 2^ 110.5, search 2^ 112.0 | b = 296: bound 2^ 130.5, search 2^ 132.0 | b = 320: bound 2^ 142.5, search 2^ 144.0 | b = 384: bound 2^ 174.5, search 2^ 176.0
+    N_T = 2^36:  b = 256: bound 2^ 108.5, search 2^ 110.0 | b = 296: bound 2^ 128.5, search 2^ 130.0 | b = 320: bound 2^ 140.5, search 2^ 142.0 | b = 384: bound 2^ 172.5, search 2^ 174.0
+    N_T = 2^44:  b = 256: bound 2^ 104.5, search 2^ 106.0 | b = 296: bound 2^ 124.5, search 2^ 126.0 | b = 320: bound 2^ 136.5, search 2^ 138.0 | b = 384: bound 2^ 168.5, search 2^ 170.0
+  ok    N_T = 2^32: 256 bits 2^110.5, 296 bits 2^130.5, 320 bits 2^142.5, 384 bits 2^174.5 (review's figures)
+  ok    smallest width with bound crossover >= 128 at N_T = 2^32: b >= 291 bits (37 bytes); at N_T = 2^44: b >= 303 bits (38 bytes); 40 bytes holds up to N_T = 2^61
+  ok    SegWit witness programs are 2 to 40 bytes: a 48-byte program (revision 2's suggestion) cannot be encoded
+
+4. Classical bound of Theorem 1, revision 3 (log2 of each term)
+    eps_cl = m (q_s + 2 q_F + q_k + 64 q_c) 2^-n + 64 q_c N_e 2^-320 + q_T N_T' 2^-b + N_T'^2 2^-(b+1)
+             + (q_I + N_I)^2 2^-513 + N_A^3 2^-257 + (N_A K)^2 2^-(n+1),  m = 2, K = 2L + Lambda L + 3 <= 3072
+  ok    N_e = 144 x 6,553 = 943,632 (2^19.85); K = 3072
+  ok    revision 2's population (N_A = 2^40 addresses, N_T = 2^32 tree nodes) is inconsistent: each address has at least 3 tree nodes (leaf, B, root), so N_T >= 2^41.58
+  budget I  (N_A = 2^32, N_T' = 2^36, N_I = 2^40)
+    n = 256, tree 256, q = 2^64: hiding -184.9 records -230.2 tree -156.0 intents -385.0 salt -161.0 owner-coll -169.8 | E2 own -161.0 total -156.0
+    n = 256, tree 256, q = 2^128: hiding -120.9 records -166.2 tree  -92.0 intents -257.0 salt -161.0 owner-coll -169.8 | E2 own -120.9 total  -92.0
+    n = 320, tree 256, q = 2^64: hiding -248.9 records -230.2 tree -156.0 intents -385.0 salt -161.0 owner-coll -233.8 | E2 own -161.0 total -156.0
+    n = 320, tree 256, q = 2^128: hiding -184.9 records -166.2 tree  -92.0 intents -257.0 salt -161.0 owner-coll -233.8 | E2 own -161.0 total  -92.0
+    n = 320, tree 320, q = 2^64: hiding -248.9 records -230.2 tree -220.0 intents -385.0 salt -161.0 owner-coll -233.8 | E2 own -161.0 total -161.0
+    n = 320, tree 320, q = 2^128: hiding -184.9 records -166.2 tree -156.0 intents -257.0 salt -161.0 owner-coll -233.8 | E2 own -161.0 total -156.0
+  budget II (N_A = 2^40, N_T' = 2^44, N_I = 2^44)
+    n = 256, tree 256, q = 2^64: hiding -184.9 records -230.2 tree -148.0 intents -385.0 salt -137.0 owner-coll -153.8 | E2 own -137.0 total -137.0
+    n = 256, tree 256, q = 2^128: hiding -120.9 records -166.2 tree  -84.0 intents -257.0 salt -137.0 owner-coll -153.8 | E2 own -120.9 total  -84.0
+    n = 320, tree 256, q = 2^64: hiding -248.9 records -230.2 tree -148.0 intents -385.0 salt -137.0 owner-coll -217.8 | E2 own -137.0 total -137.0
+    n = 320, tree 256, q = 2^128: hiding -184.9 records -166.2 tree  -84.0 intents -257.0 salt -137.0 owner-coll -217.8 | E2 own -137.0 total  -84.0
+    n = 320, tree 320, q = 2^64: hiding -248.9 records -230.2 tree -212.0 intents -385.0 salt -137.0 owner-coll -217.8 | E2 own -137.0 total -137.0
+    n = 320, tree 320, q = 2^128: hiding -184.9 records -166.2 tree -148.0 intents -257.0 salt -137.0 owner-coll -217.8 | E2 own -137.0 total -137.0
+  ok    owner-owner intent term N_I^2 2^-513 at N_I = 2^44: 2^-425 (nonzero, negligible)
+  ok    owner tree term N_T'^2 2^-257 at N_T' = 2^36: 2^-185; at 2^44: 2^-169 (review: about 2^-193 at its count)
+  ok    salt residual N_A^3 2^-257: 2^-161 at N_A = 2^32, 2^-137 at N_A = 2^40 (review: about 2^-137)
+  ok    at N_A = 2^40 the salt residual 2^-137 exceeds revision 2's 'E2 total at Q = 2^64' of 2^-163.1
+
+5. Theorem 2: release deadline (P, tier M, inclusion bound C, release tip t_rel)
+    spend valid at heights [(e+1)P + M, (e+2)P - 1] (V4); W2 allows t_rel in [(e+1)P + M - 1, (e+2)P - 2];
+    L2: a transaction broadcast at tip t that stays valid on (t, t + C] is in the chain by t + C;
+    adversary: omits the spend from every block unless L2 forces it.
+  ok    COUNTEREXAMPLE (review item 3): P = 6, M = 3, C = 3, release at t = 6e + 10 = 70: revision 2's hypotheses hold (C <= P - M, W2 tip) and the spend expires
+  ok    same parameters, earliest release t = (e+1)P + M - 1 = 6e + 8: confirms
+  ok    80,946 cases: confirms under the adversary iff t_rel + C <= (e+2)P - 1; 0 mismatches
+  ok    revision 2's Theorem 2 (C <= P - M, any W2 tip) fails in 33,403 of those cases
+  ok    at the earliest release the deadline is exactly C <= P - M
+
+6. Groups: CP(max M) and an earlier lower-tier release at a member address (review item 7)
+  ok    P = 12, member tier 3, group max tier 6: a fork at height 131 (depth 4) is Fork for the earlier tier-3 release and is allowed by CP(6)
+
+ALL CHECKS PASS

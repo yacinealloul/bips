@@ -1,0 +1,35 @@
+R1  rule R3 after a disconnect: re-evaluation on the active branch, two successive reorganisations
+    1848 first reorganisations over 11 (P, M_T) pairs, records at both ends of the epoch, spends at both window edges, the record or the funding output dropped or kept
+    re-evaluations that differ from the per-branch verdict of a block at the next height: 0
+    attempts not eligible on the first new branch (expired or missing input or record): 1254
+    second reorganisations that make the spend eligible again: 22902 (after a missing record or funding output: 2310; after an expiry: 20592)
+    re-inclusions outside [(e+1)P + M_T, (e+2)P - 1]: 0
+    after an expiry, a later epoch registered and released at the earliest W2 tip, then the old spend included in a new block: 13932 runs, in Fork for the later release (difference at a height <= (e'+1)P - 1): 13932
+  PASS  R1 an eviction is not final: later branches restore eligibility (record, funding or window), so revision 12's 'an evicted spend is dead' is false; re-evaluation equals the per-branch verdict; no inclusion leaves the window
+  PASS  R1 after an expiry and a later epoch's release, every inclusion of the old spend in a new block is Fork for that release
+R2  ledger wording: the direction of the inclusion, TV, AVT and the uniform common prefix (exhaustive toy)
+    tip 10 (P 4, M_T 1, e 1): Pr[Fork] = 109/256, Pr[CPF] + Pr[not AV] + Pr[not CB] = 27/32; Pr[Fork or not TV] = 267/512 <= Pr[CPF] + Pr[not AVT] + Pr[not CB] = 31/32
+    120 runs over W2's tips: Fork inside (CPF or not AV or not CB) on every run: True
+    reverse direction: CB failure without Fork in 10 runs; CPF without Fork in 8 runs
+    TV false with AV, CB, no CPF and no Fork in 3 runs (a valid body published before the release, judged after it)
+    AVT implies AV and TV: True; not AV implies Fork: True; the three union bounds hold: True
+  PASS  R2 Fork is contained in the listed failures (the direction the union bound needs), the reverse fails, TV is a separate premise, and both the separate and the combined (AVT) charges bound Fork or not TV
+    common prefix over 1950 two-release cases: uniform CP(min M_T) implies per-tier CP(M_T) in 1950 of 1950; per-tier holds and uniform fails in 95
+  PASS  R2 a uniform CP(min M_T) suffices (it implies every per-tier premise) and is strictly stronger on some runs, so 'or equivalently' was wrong
+R3  BAD(iii) as intent authorization at acceptance; R4  Theorem F's freshness games as stated
+    3030 event sequences (up to 5 events, two intents, owner's or other signature bytes)
+    BAD(iii) at acceptance equals Forge^acc on 3030 of 3030; accepted spends with an already signed intent and other signature bytes: 2212, each outside both events and with the owner's transaction outside the witness: True
+    Signed(leaf, t) monotone on every sequence: True; {t* <= t} decided by the prefix up to t: True
+  PASS  R3 BAD(iii) (intent authorization at acceptance) is exactly Forge^acc; a second signature over a signed intent is neither and moves the coin as signed
+    budget I : B_F(Q + 1,237) = 2^-185.000000 at Q = 1, 2^-59.456893394 at Q = 2^128, max log2(B/Q) -185.000000
+    budget II: B_F(Q + 1,237) = 2^-169.000000 at Q = 1, 2^-59.456893394 at Q = 2^128, max log2(B/Q) -169.000000
+  PASS  R4 Signed(leaf, t) is monotone, the first fresh acceptance is a stopping time of the classical transcript, and with Q a deterministic cap plus 1,237 terminal calls the figures are 2^-185 / 2^-169 and 2^-59.456893394
+R5  recovery scope: necessary age condition, RC8's half window only under its age invariant
+    window L P and RC8 restore margin L P / 2 - 2 P - 1 - W at W = 0 (days): Lambda 1, P 6: 42.6 / 21.2; Lambda 1, P 144: 1023.0 / 509.5; Lambda 4, P 6: 10.6 / 5.2; Lambda 4, P 144: 255.0 / 125.5
+    toy (L in 8..12, P in 2..4, W in 0..1): every coin meeting the invariant keeps an epoch for a restore within the margin: True; late deposits with no epoch left within the margin: 252; reorganised sweeps with no epoch left within the margin: 252
+  PASS  R5 margins 42.6 / 21.2 days (Lambda 1, P 6) and 10.6 / 5.2 days (Lambda 4, P 6) recomputed; RC8's half window holds under its age invariant and fails for late deposits and reorganised sweeps
+R6  the text of the notes
+    missing: none; stale: none
+  PASS  R6 every round-12 item handled here is in the note it concerns, and none of the corrected passages remains
+
+8 of 8 checks pass

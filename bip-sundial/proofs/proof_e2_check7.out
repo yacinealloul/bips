@@ -1,0 +1,48 @@
+C1  Theorem 1-Q' (AC, one chain, D40) and the Lemma W composition, recomputed from the printed formulas
+    budget I : Theorem 1-Q' 2^-24.529242 at 2^128; composed 2^-23.973593; max log2(B/Q) -151.974; convex True
+    budget II: Theorem 1-Q' 2^-16.530315 at 2^128; composed 2^-15.974477; max log2(B/Q) -137.000; convex True
+  PASS  C1 printed figures reproduce: -24.529242 / -16.530315 and composed -23.973593 / -15.974477
+C2  Birth binding: four ways of charging the restore scan (one chain, D40, composed with Lemma W, Theorem F)
+    budget I  a: printed + Spoof outside                : 1-Q' level 2^-24.497071; composed 2^-23.947031; max log2(B/Q) -151.947
+    budget I  b: coupling, leaf mass 2 N_A              : 1-Q' level 2^-24.355130; composed 2^-23.829230; max log2(B/Q) -151.829
+    budget I  c: re-count as written                    : 1-Q' level 2^-24.527598; composed 2^-23.972237; max log2(B/Q) -151.972
+    budget I  d: re-count, tree targets + 2 N_A N_beta  : 1-Q' level 2^-2.540356; composed 2^-2.540055; max log2(B/Q) -130.540
+    budget II a: printed + Spoof outside                : 1-Q' level 2^-16.498120; composed 2^-15.947898; max log2(B/Q) -137.000
+    budget II b: coupling, leaf mass 2 N_A              : 1-Q' level 2^-16.356140; composed 2^-15.830072; max log2(B/Q) -137.000
+    budget II c: re-count as written                    : 1-Q' level 2^-16.530308; composed 2^-15.974472; max log2(B/Q) -137.000
+    budget II d: re-count, tree targets + 2 N_A N_beta  : 1-Q' level 2^5.459644; composed 2^5.459945; max log2(B/Q) -122.540
+  PASS  C2 routes (a) and (c) reproduce the E2E figures -23.947031 / -15.947898 and -23.972237 / -15.974472
+  PASS  C2 'no printed digit moves' is false for every valid route: (a) moves the composed headline by > 0.02 bit
+  PASS  C2 (d): counting the potential pairs' tree values as targets, budget II fails the per-query criterion (max log2(B/Q) > -128), budget I keeps it with little margin
+  PASS  C2 routes (a) and (b) meet the criterion at both budgets; (a) is the tighter
+C3  Theorem RC: Pr[Spoof] <= (sqrt(N_X N_A N_beta 2^-320) + 2 Q sqrt(N_A 2^-320))^2
+    budget I : 2^-222.54 at Q = 1, 2^-30.000 at 2^128, max log2(S/Q) -158.000; with the joint-run mass 2 N_A: 2^-29.000 at 2^128
+    budget II: 2^-214.54 at Q = 1, 2^-22.000 at 2^128, max log2(S/Q) -150.000; with the joint-run mass 2 N_A: 2^-21.000 at 2^128
+  PASS  C3 Spoof figures reproduce (2^-222.54 / 2^-214.54 at Q = 1, 2^-30 / 2^-22 at 2^128); criterion met
+C4  Theorem F: extraction chain k = 80, worst case, V_F, B_F(Q + V_F)
+    leading checksum digit over every message: max 4, so chain 80's walk is >= 11 steps; all-15 message: csum 0, chain 80 walks 15; worst chain steps 1230
+    terminal verification calls: 1230 chain + digest + key commitment + 2 nodes + leaf + branch = 1236; with the intent hash I = SH(SE2/intent, T, 64) that the verifier also evaluates: 1237
+    budget I , V_F = 1236: 2^-59.456893394 at 2^128, 2^-185.00 at Q = 1, max log2(B_F/Q) -185.00, convex on grid True
+    budget I , V_F = 1237: 2^-59.456893394 at 2^128, 2^-185.00 at Q = 1, max log2(B_F/Q) -185.00, convex on grid True
+    budget II, V_F = 1236: 2^-59.456893394 at 2^128, 2^-169.00 at Q = 1, max log2(B_F/Q) -169.00, convex on grid True
+    budget II, V_F = 1237: 2^-59.456893394 at 2^128, 2^-169.00 at Q = 1, max log2(B_F/Q) -169.00, convex on grid True
+  PASS  C4 checksum lead <= 4, worst 1,230 steps, V_F = 1,236 (1,237 with the intent hash), B_F(Q + V_F) unchanged at nine decimals
+C5  The round-10 reviewer's counterexamples
+    F-L policy: hit 3/32 (3/(2N) = 3/32); max form: guess 31/256, adaptive hit 23/128 vs 1/8, sum 63/256
+    v2: real 2^-289.00, withdrawn form 2^-315.00, restated v2 2^-284.00
+  PASS  C5 3/(2N), 23/128 > 1/8 with 63/256 >= 23/128, and real 2^-289 above the withdrawn form, below the restated v2
+C6  Restore cost under birth binding
+    births per label-year over 22 pcodes, one variant: 47450; Keccak-f ~48.7 M; 49 s at 10^6/s; 100 labels x 5 years 6.76 h
+  PASS  C6 47,450 births per label-year, about 48.7 M Keccak-f, 6.8 h for 100 labels over 5 years
+C7  RC7: W1' and NV(W) keep every pre-restore record and release below e_R
+    3656571 cases, 0 with a pre-restore record at or above e_R; without W1' a record for epoch 102 (= e_R) can be computed at tip 0
+  PASS  C7 W1' and NV(W) give pre-restore epochs < e_R on the grid; without W1' they do not
+C8  Recovery under birth binding (real SHAKE256, chain length 24): attacks built from public fields
+    label-only: scan binds [(90, 1, 1)]; g_3 of A from the restored release: True
+    birth-bound: 7 programs from public fields, bound: []; with the genuine A and B funded the scan binds [(0, [(100, 1, 1)]), (1, [(95, 2, 1)])]; birth 90's chain never reaches A's anchor: True
+  PASS  C8 label-only scan adopts A' and leaks g_3 of A; under RC0 no program built from public fields is bound, the genuine ones are, uniquely
+C9  Fork, revisions 9 / 10 / 11, one checked header, exhaustive toy
+    3456 runs: Fork9 only 112, Fork10 only 504; Fork10 and not Fork11 32 (each with an invalid body published first), Fork11 and not Fork10 0; under AV and CB 432 runs, Fork11 != header divergence in 0
+  PASS  C9 neither of revisions 9 and 10 contains the other; Fork11 is inside Fork10; under AV and CB Fork11 is exactly a header divergence
+
+12 of 12 checks pass

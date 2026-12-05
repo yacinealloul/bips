@@ -1,0 +1,57 @@
+F1  revision 4's G': two calls at X_z, before and after the owner creates X_K (review item 4)
+    Pr[a0 != a2] = 3/16 = 2^-2 (1 - 2^-2);  Pr[K = z | a0 != a2] = 1
+  PASS  in revision 4's G' a changed answer at X_z reveals K = z: Fact G (independence) is false
+  PASS  every such run has B_hit (the leak is inside B_hit, as the review notes: no missing probability)
+  PASS  the mismatch probability is 2^-n (1 - 2^-l) = 3/16
+F2  revision 5's G_det with the programming-overlap rule (review item 4, repair)
+  PASS  G_det: the hidden key is uniform given (a0, c, a2), for every first query z0 and every second query z2 (so for every adaptive strategy of this shape)
+    strategy 'repeat z0': Pr[flag] = 1/4 (two calls, bound 2 x 2^-2); views differ without a flag in 0 of 4096 assignments
+    strategy 'query the key whose table value equals c': Pr[flag] = 7/16 (two calls, bound 2 x 2^-2); views differ without a flag in 0 of 4096 assignments
+    strategy 'query 1 if a0 = c else 2': Pr[flag] = 1/2 (two calls, bound 2 x 2^-2); views differ without a flag in 0 of 4096 assignments
+  PASS  real and G_det give the same view on every assignment without a flag; Pr[flag] <= (calls) x 2^-n
+  PASS  in G_det the reviewer's two calls at X_z always agree (no mismatch to observe)
+    real experiment: Pr[K = z | c = a0] = 4/7 (prior 1/4); the leak lives on the flagged branch, paid by B_hit at the owner's creation time
+  PASS  the real experiment's leak through the overlap is confined to the flagged branch (z = K)
+F3  repetition and aliasing of owner evaluations (review item 5)
+  PASS  repetition, revision 4's change (2): real and G' differ in 12 of 16 assignments with no flag (B_hit and B_coll do not occur)
+  PASS  repetition, memoised labels: 0 differences
+  PASS  aliasing: real and G_det differ only when K1 = K2 (B_coll), Pr[B_coll] = 1/4 = 2^-n
+F4  salt distribution and the residual criterion (review item 8)
+    N_A = 2^32: N_A^3 2^-257 = 2^-161;  naive union over N_T' = 2^36 candidates: N_T'^3 2^-257 = 2^-149
+    N_A = 2^40: N_A^3 2^-257 = 2^-137;  naive union over N_T' = 2^44 candidates: N_T'^3 2^-257 = 2^-125
+  PASS  budget II: per-address term 2^-137 meets the 2^-128 residual criterion; the naive candidate count gives 2^-125, which does not
+    policy SG   : Pr[three addresses share a salt] = 0.02260; bound C(N_A, 3) 2^-2s = 0.03088 (N_A = 24, s = 8); candidates per run 48.1
+    policy grind: Pr[three addresses share a salt] = 0.99725; bound C(N_A, 3) 2^-2s = 0.03088 (N_A = 24, s = 8); candidates per run 383.8
+    naive union over the SG candidates (48.1 per run): 0.2639
+  PASS  SG: the triple rate stays within the per-address bound (sampling slack 2x), and no wallet repeats a salt
+  PASS  grinding the root (a rule that reads it) multiplies the triple rate far beyond the bound (the reason SG forbids it)
+F5  Theorem 2, L5 split: nLockTime negative test (review item 6)
+    108 (epoch, nLockTime) cases with L1 to L4 and L5b holding: tx* never valid in its window in 28; L5a fails in every case where tx* is not guaranteed (36)
+  PASS  revision 4's 'without L5' conclusion (tx* confirms or an input is consumed) is false for an nLockTime beyond the window
+  PASS  revision 5: every case where L1 to L4 and L5b hold but tx* is not guaranteed violates L5a
+F6  Theorem 2: the deadline on the inclusion chain (review item 7)
+    2,548,882 (P, tier, C, t_rel, h_b) cases: revision 4's condition wrong in 184,585, revision 5's in 0; signer-lag variant claims a case that fails in 0
+  PASS  revision 4's deadline on the signer's tip is wrong when the inclusion chain is ahead
+  PASS  revision 5's deadline max(h_b, (e+1)P + M - 1) + C <= (e+2)P - 1 matches the truth (0 mismatches)
+  PASS  with a stated lag h_b <= t_rel + Delta, t_rel + Delta + C <= (e+2)P - 1 is sufficient (0 failures)
+    stale tip: P = 6, M = 3, C = 3, e = 0: valid heights 9..11; signer tip 8 (t_rel + C = 11 <= 11), inclusion chain at 20
+  PASS  stale-tip case: revision 4's L3 holds, the spend is never valid after h_b, revision 5's L3 fails
+F7  headline cost with its caption; classical bound recomputed
+    D40 single chain, n_v = 40: input 64.25 vB, transaction 176.75 vB (rounds to 177), registration 14.07 vB; total 190.82 vB (+23.9 % over P2TR 154.00), 191.07 vB after rounding (+24.1 %)
+  PASS  190.82 vB, +23.9 %; 191.07 vB (+24.1 %) after whole-vB rounding of the spend transaction
+    N_A = 2^32, n = 256, b = 256, q = 2^64: E2's own  -161.0, total  -156.0
+    N_A = 2^32, n = 256, b = 256, q = 2^128: E2's own  -120.9, total   -92.0
+    N_A = 2^32, n = 320, b = 256, q = 2^64: E2's own  -161.0, total  -156.0
+    N_A = 2^32, n = 320, b = 256, q = 2^128: E2's own  -161.0, total   -92.0
+    N_A = 2^32, n = 320, b = 320, q = 2^64: E2's own  -161.0, total  -161.0
+    N_A = 2^32, n = 320, b = 320, q = 2^128: E2's own  -161.0, total  -156.0
+    N_A = 2^40, n = 256, b = 256, q = 2^64: E2's own  -137.0, total  -137.0
+    N_A = 2^40, n = 256, b = 256, q = 2^128: E2's own  -120.9, total   -84.0
+    N_A = 2^40, n = 320, b = 256, q = 2^64: E2's own  -137.0, total  -137.0
+    N_A = 2^40, n = 320, b = 256, q = 2^128: E2's own  -137.0, total   -84.0
+    N_A = 2^40, n = 320, b = 320, q = 2^64: E2's own  -137.0, total  -137.0
+    N_A = 2^40, n = 320, b = 320, q = 2^128: E2's own  -137.0, total  -137.0
+  PASS  eps_cl table of section 4.3 reproduced (revision 5 changes the proof, not the terms)
+
+21 of 21 checks pass
+ALL CHECKS PASS

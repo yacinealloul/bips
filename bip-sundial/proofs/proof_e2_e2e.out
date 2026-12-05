@@ -1,0 +1,89 @@
+E1  Theorem 1-Q / 1-Q' recomputed (D40, n_v = 40, Adv_fb excluded)
+    SP 2 chains budget I : crossover 2^140.4993, bound at 2^128 2^-24.9986
+    SP 2 chains budget II: crossover 2^136.5000, bound at 2^128 2^-17.0000
+    AC 2 chains budget I : crossover 2^140.4980, bound at 2^128 2^-24.9959
+    AC 2 chains budget II: crossover 2^136.4999, bound at 2^128 2^-16.9998
+    AC 1 chain  budget I : crossover 2^140.2646, bound at 2^128 2^-24.5292
+    AC 1 chain  budget II: crossover 2^136.2652, bound at 2^128 2^-16.5303
+  PASS  the six D40 rows equal the published table to four decimals (the single-chain AC row is the one used below)
+E2  Lemma W composition with the single-chain D40 bound (AC), B_comb = (sqrt(B_E2) + 2Q sqrt(eps_seed))^2 + delta
+    s = 256, N_W = 2^32 (budget I ), untweaked: at 2^128 2^34.0000; crossover 2^111.0000; max log2(B/Q) -94.000 -> NOT met
+    s = 256, N_W = 2^32 (budget I ), tweak 16 B: at 2^128 2^2.0003; crossover 2^126.9999; max log2(B/Q) -126.000 -> NOT met
+    s = 256, N_W = 2^40 (budget II), untweaked: at 2^128 2^42.0000; crossover 2^107.0000; max log2(B/Q) -86.000 -> NOT met
+    s = 256, N_W = 2^40 (budget II), tweak 16 B: at 2^128 2^2.0047; crossover 2^126.9977; max log2(B/Q) -125.995 -> NOT met
+    s = 320, N_W = 2^32 (budget I ), untweaked: at 2^128 2^-24.1256; crossover 2^140.0628; max log2(B/Q) -152.126 -> met
+    s = 320, N_W = 2^32 (budget I ), tweak 16 B: at 2^128 2^-24.5292; crossover 2^140.2646; max log2(B/Q) -152.529 -> met
+    s = 320, N_W = 2^40 (budget II), untweaked: at 2^128 2^-16.1265; crossover 2^136.0632; max log2(B/Q) -137.000 -> met
+    s = 320, N_W = 2^40 (budget II), tweak 16 B: at 2^128 2^-16.5303; crossover 2^136.2652; max log2(B/Q) -137.000 -> met
+  PASS  s = 320 untweaked: log2 B_comb(2^128) = -24.13 (N_W = 2^32) and -16.13 (N_W = 2^40), the published illustration, to 0.01
+  PASS  log2(B_comb/Q) is convex in log2 Q on every row (second differences on a 1/2 grid), so endpoints decide
+  PASS  s = 320: per-query criterion met at both budgets, tweaked or not
+  PASS  s = 256: not met at either budget, even with a 16-byte public tweak (seed term alone is 4 at 2^128)
+E3  seed criterion and the seed term alone
+    s = 256, N_W = 2^32: sqrt(2^s / N_W) = 2^112; displayed seed term reaches one at 2^111; value at 2^128: 2^34
+    s = 256, N_W = 2^40: sqrt(2^s / N_W) = 2^108; displayed seed term reaches one at 2^107; value at 2^128: 2^42
+    s = 320, N_W = 2^32: sqrt(2^s / N_W) = 2^144; displayed seed term reaches one at 2^143; value at 2^128: 2^-30
+    s = 320, N_W = 2^40: sqrt(2^s / N_W) = 2^140; displayed seed term reaches one at 2^139; value at 2^128: 2^-22
+    N_W = 2^32: seed term alone meets the per-query criterion iff s >= 290; margin at s = 320: 30 bits
+    N_W = 2^40: seed term alone meets the per-query criterion iff s >= 298; margin at s = 320: 22 bits
+  PASS  seed criterion s >= 258 + log2 N_W (298 at 2^40 wallets; 320 leaves 22 bits)
+    with a 16-byte tweak at s = 256 the seed term at 2^128 is 2^2.0000 (> 1): a tweak alone does not rescue 256 bits
+  PASS  tweaked 256-bit seed term exceeds one at Q = 2^128
+E4  classical counterpart and premise R
+    s = 256, N_W = 2^32: q N_W 2^-s + N_W^2 2^-(s+1) at q = 2^128: 2^-96.00
+    s = 256, N_W = 2^40: q N_W 2^-s + N_W^2 2^-(s+1) at q = 2^128: 2^-88.00
+    s = 320, N_W = 2^32: q N_W 2^-s + N_W^2 2^-(s+1) at q = 2^128: 2^-160.00
+    s = 320, N_W = 2^40: q N_W 2^-s + N_W^2 2^-(s+1) at q = 2^128: 2^-152.00
+    premise R, budget I: equal candidate root inputs <= N_T'^2 2^-257 = 2^-185.0; a classical non-owner call evaluating a candidate root input first: <= N_T' 2^-256 = 2^-220.0 per call
+    premise R, budget II: equal candidate root inputs <= N_T'^2 2^-257 = 2^-169.0; a classical non-owner call evaluating a candidate root input first: <= N_T' 2^-256 = 2^-212.0 per call
+  PASS  premise R failure terms are below 2^-128 (constant) and 2^-128 per call at budget II
+E5  backup encodings QW1-32 (v1: 4-bit version, 320-bit root, 28-bit checksum) and QW1-44 (v2: + 128-bit tweak, 32-bit checksum)
+  PASS  bit budgets: 4 + 320 + 28 = 352 = 32 x 11 and 4 + 320 + 128 + 32 = 484 = 44 x 11
+  PASS  neither 32 nor 44 words is a BIP-39 length (12, 15, 18, 21, 24), so a BIP-39 tool rejects both
+  PASS  600 random roots round-trip through both encodings (real SHAKE256)
+    sample of 90583 single-word substitutions and adjacent swaps: 0 undetected (expected about 3.4e-04; a hash checksum gives no guarantee, only 2^-28 / 2^-32 per error)
+  PASS  no undetected error in the sample
+E6  derivation framing and domain separation
+  PASS  framings byte(len(d)) || d are pairwise distinct and prefix-free over every domain used
+    QW1/e2addr : input 77 bytes (label 9 bytes), one Keccak-f: True
+    QW1/fbpub  : input 80 bytes (label 13 bytes), one Keccak-f: True
+    QW1/fbsk   : input 82 bytes (label 16 bytes), one Keccak-f: True
+    QW1/mldsa  : input 80 bytes (label 13 bytes), one Keccak-f: True
+    QW1/backup : input 68 bytes (label 0 bytes), one Keccak-f: True
+  PASS  every derivation input fits one SHAKE256 block (<= 135 bytes) and has a fixed length per domain
+  PASS  no derivation input has ML-DSA KeyGen_internal's 34-byte SHAKE256 input length
+    test vector: R = 00..27, v1, account 0, c 0, idx 0 -> t_alpha = bce5f2e97f8248c15c04af4a065f77fc2b2cc78daa68a780907c256204185d3dfb4587fc0734f15a
+E7  fallback leaves
+    ML-DSA stock keygen, N_pk = 2^0 exposed keys: 8 (Q+1)^2 N_pk 2^-256 reaches one at 2^126.5; at 2^128: 2^3
+    ML-DSA stock keygen, N_pk = 2^20 exposed keys: 8 (Q+1)^2 N_pk 2^-256 reaches one at 2^116.5; at 2^128: 2^23
+    ML-DSA stock keygen, N_pk = 2^32 exposed keys: 8 (Q+1)^2 N_pk 2^-256 reaches one at 2^110.5; at 2^128: 2^35
+    ML-DSA stock keygen, N_pk = 2^40 exposed keys: 8 (Q+1)^2 N_pk 2^-256 reaches one at 2^106.5; at 2^128: 2^43
+  PASS  stock ML-DSA keygen misses the per-query criterion even for one exposed key (8 > 1 at 2^128)
+    ML-DSA with 40-byte keygen seed, N_pk = 2^32: crossover 2^142.5
+    ML-DSA with 40-byte keygen seed, N_pk = 2^40: crossover 2^138.5
+    WOTS+ n = 40, w =  16, h = 0: len1 80, len2 3, len 83; signature 3320 B; input 900.75 vB; 1-in/2-out (D40 outputs) 1013.25 vB; verification <= 1274 Keccak-f (chain input 86 B)
+    WOTS+ n = 40, w =  16, h = 2: len1 80, len2 3, len 83; signature 3401 B; input 921.00 vB; 1-in/2-out (D40 outputs) 1033.50 vB; verification <= 1276 Keccak-f (chain input 86 B)
+  PASS  w = 16: checksum fits len2 digits (1200 < 16^3)
+    WOTS+ n = 40, w = 256, h = 0: len1 40, len2 2, len 42; signature 1680 B; input 490.75 vB; 1-in/2-out (D40 outputs) 603.25 vB; verification <= 10727 Keccak-f (chain input 86 B)
+    WOTS+ n = 40, w = 256, h = 2: len1 40, len2 2, len 42; signature 1761 B; input 511.00 vB; 1-in/2-out (D40 outputs) 623.50 vB; verification <= 10729 Keccak-f (chain input 86 B)
+  PASS  w = 256: checksum fits len2 digits (10200 < 256^2)
+  PASS  recommended w = 16, h = 2: 83 chains, 921.00 vB per input, 1,033.50 vB for 1 input and 2 D40 outputs
+  PASS  w = 256, h = 2 alternative: 511.00 vB per input, 623.50 vB per payment
+  PASS  w = 16 verification stays near the E2 hash path's own worst case (S_max = 1,024 steps): under 1,300 Keccak-f
+    ML-DSA-87 leaf (project figure 1,864.5 vB) widened to 40-byte commitment and node: about 1868.5 vB per input
+    sketched Adv_fb (24 (Q+1)^2 2^-320 + N_fb^2 2^-257), N_fb = 2^36: at 2^128 2^-59.42; at Q = 1 2^-185.00
+    sketched Adv_fb (24 (Q+1)^2 2^-320 + N_fb^2 2^-257), N_fb = 2^44: at 2^128 2^-59.42; at Q = 1 2^-169.00
+  PASS  sketched fallback term meets the per-query criterion at budget II (endpoints; the term is log-convex)
+E8  ledger: Nakamoto catch-up estimate at depth z = M_T + 1 (an estimate in his model, not a bound)
+    attacker share 0.10: M_T =   3: 2^   -8.2; M_T =   6: 2^  -13.9; M_T =  20: 2^  -40.5; M_T =  50: 2^  -97.1; M_T = 100: 2^ -191.6
+    attacker share 0.25: M_T =   3: 2^   -3.0; M_T =   6: 2^   -5.0; M_T =  20: 2^  -13.8; M_T =  50: 2^  -32.6; M_T = 100: 2^  -63.8
+    attacker share 0.30: M_T =   3: 2^   -2.1; M_T =   6: 2^   -3.3; M_T =  20: 2^   -9.1; M_T =  50: 2^  -21.1; M_T = 100: 2^  -41.0
+  PASS  no wait tier reaches 2^-128 against a 25 % attacker in this estimate
+    256-bit block-content binding, N = 2^16 tree nodes as targets: 8 (Q+1)^2 N 2^-256 reaches one at 2^118.5
+    256-bit block-content binding, N = 2^24 tree nodes as targets: 8 (Q+1)^2 N 2^-256 reaches one at 2^114.5
+  PASS  Bitcoin's 256-bit content binding misses the per-query criterion with 2^16 target nodes
+E9  end to end, hash components only (E2 single chain AC + Lemma W at s = 320 + sketched WOTS+ fallback)
+    budget I : at 2^128 2^-24.1256; crossover 2^140.0628; max log2(B/Q) -152.126
+    budget II: at 2^128 2^-16.1265; crossover 2^136.0632; max log2(B/Q) -137.000
+  PASS  per-query criterion met for the hash components at both budgets (Fork, eclipse, content binding excluded)
+25 of 25 checks pass

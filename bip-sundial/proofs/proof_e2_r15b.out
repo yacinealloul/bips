@@ -1,0 +1,25 @@
+    toy ledger of proof_e2_r15.py: 247,360 runs, 742,080 (run, final chain) pairs; LP0 on 67,960 runs, LP on 7,844
+G1  strict publication before tau in body*
+    strict body*: runs in LP0 with body* != P_rho: 0; pairs in LP0 with Fork != Fork_P: 0
+    non-strict body* (published at or before tau_1): runs in LP0 with body* != P_rho: 32,608 (in LP: 0); pairs in LP0 with Fork != Fork_P: 24,352 (in LP: 0)
+    example: a0(pub N, valid 0, verdict N); b0(pub 0, valid 1, verdict 0); a1(pub N, valid a0/b0 00, verdict a0/b0 N/N); b1(pub 2, valid a0/b0 01, verdict a0/b0 N/N)
+      strict body* = ('b0', None), P_rho = ('b0', None), non-strict body* = ('b0', 'b1'); C_inf = ('b0', 'b1'): Fork True, Fork_P True, non-strict Fork False
+  PASS  G1 with the strict reading Fork_P = Fork on every LP0 pair; with the non-strict reading Lemma FP fails on some LP0 pairs (none of them in LP on this toy)
+G2  Theorem 2 without L5b: what L4 gives
+    pairs in LP0 with not Fork and Fork_P: 0; pairs outside LP0 with not Fork and Fork_P: 62,752
+  PASS  G2 on LP0, no Fork gives no Fork_P on every pair; off LP0 it does not, so the conclusion needs LP0
+G3  content binding: the generic binding bound alone, and added to the composed hash bound
+    binding term alone, N = 2^16: last certified integer Q = 2^109 - 3
+    binding term alone, N = 2^24: last certified integer Q = 2^101 - 3
+    budget I : B_comb + binding meets Q 2^-128 up to Q* = 2^(109 - 1.6720e-13); last integer Q_int = 2^109 - 2^66.027763; Q_int + 1 fails: True; Q = 1 meets it: True; sum log-convex on the grid: True
+    budget II: B_comb + binding meets Q 2^-128 up to Q* = 2^(109 - 4.2738e-11); last integer Q_int = 2^109 - 2^74.025528; Q_int + 1 fails: True; Q = 1 meets it: True; sum log-convex on the grid: True
+  PASS  G3 binding term alone: last integer 2^109 - 3 (2^101 - 3); with B_comb added: Q* = 2^(109 - 1.672e-13) (I), 2^(109 - 4.274e-11) (II), last integer about 2^66.03 (I) and 2^74.03 (II) below 2^109; an interval from 1
+G4  text
+    missing: none
+    stale: none
+    PROOF-E2.md: claims of human review: none
+    PROOF-E2-QROM.md: claims of human review: none
+    PROOF-E2-E2E.md: claims of human review: none
+  PASS  G4 the check-11 answers are in the notes, the replaced sentences are gone, and no note claims human review
+
+4 of 4 checks pass

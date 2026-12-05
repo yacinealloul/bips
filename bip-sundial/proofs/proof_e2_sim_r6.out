@@ -1,0 +1,49 @@
+S1. One release, abandoned owner records before and after, every fork depth (n_v = 32)
+  PASS  two-chain, n_v = 32: 453 cases, 249 thefts, 0 mismatches with 'theft iff F <= (e+1)P - 1'
+  PASS  single-chain variant, n_v = 32: 453 cases, 249 thefts, 0 mismatches with 'theft iff F <= (e+1)P - 1'
+S2. Two releases at one address (withheld first attempt, re-registration), abandoned record between (n_v = 32)
+  PASS  two-chain, n_v = 32: 221 cases, 165 thefts, 0 mismatches with 'theft iff F <= (e2+1)P - 1'
+  PASS  single-chain variant, n_v = 32: 221 cases, 165 thefts, 0 mismatches with 'theft iff F <= (e2+1)P - 1'
+S1. One release, abandoned owner records before and after, every fork depth (n_v = 40)
+  PASS  two-chain, n_v = 40: 453 cases, 249 thefts, 0 mismatches with 'theft iff F <= (e+1)P - 1'
+  PASS  single-chain variant, n_v = 40: 453 cases, 249 thefts, 0 mismatches with 'theft iff F <= (e+1)P - 1'
+S2. Two releases at one address (withheld first attempt, re-registration), abandoned record between (n_v = 40)
+  PASS  two-chain, n_v = 40: 221 cases, 165 thefts, 0 mismatches with 'theft iff F <= (e2+1)P - 1'
+  PASS  single-chain variant, n_v = 40: 221 cases, 165 thefts, 0 mismatches with 'theft iff F <= (e2+1)P - 1'
+S3. Necessity of the one-epoch window (D = 1): D = 2, no reorg at all (R = 0)
+  PASS  single chain, D = 2: a later release revives an abandoned record (theft, R = 0)
+  PASS  two chains, D = 2, one release: the abandoned record stays dead
+  PASS  two chains, D = 2, an earlier and a later release: revived (so D = 1 is needed)
+S4. Necessity of sealing: release while the record's epoch is open
+  PASS  withholding host steals with R = 0 (two-chain and single-chain)
+S5. Address reuse, coins of different value sharing an epoch key
+  PASS  per-coin wait (A: 1, B: 3): B stolen with a fork of depth 2 (below B's own M + 1 = 4)
+  PASS  address tier M_T = 3: B needs depth 4 = M_T + 1
+S6. Copies, epoch boundary, ladder
+  PASS  owner witness against the copy in epoch e+1 is rejected
+  PASS  a copy inside epoch e carries the same intent (valid, harmless)
+  PASS  record keyed for e but mined in e+1: no key of any epoch or level opens it
+  PASS  release at level 0 does not give level 1
+  PASS  owner's level-1 release spends at level 1
+  PASS  from level 1 anyone can build level 0 (lower fee only)
+S7. Pointer
+  PASS  relative pointer (E2-P): valid at 1 height; absolute pointer: 124 heights (the whole window, P = 144, M = 20)
+S8. Liveness under censorship and withholding
+  PASS  30 (release tip t, extra delay C) pairs: confirms iff t + 1 + C <= (e+2)P - 1; 0 mismatches; at the earliest release: extra delay <= P - M - 1 = 2
+  PASS  a withheld release gives no key for any later epoch
+  PASS  re-registration in a later epoch spends
+S9. Groups (V7): same P with mixed tiers; mixed P rejected
+  PASS  256 cases: the group spend is valid exactly from (e+1)P + max M_T to (e+2)P - 1, and theft of each coin is possible iff the fork reaches the released epoch; 0 mismatches
+  PASS  a group with members of different P (3 and 4) is rejected at every height
+S10. Late release (revision 3, negative test for revision 2's Theorem 2)
+  PASS  release at the latest W2 tip 28: valid only at heights [29]; omitted there, the spend never becomes valid again (expired): revision 2's Theorem 2 fails with C = 3 <= P - M
+  PASS  release at the earliest tip: valid at every one of the C = 3 following heights (L2 applies)
+S11. nLockTime beyond the window (revision 5, negative test for revision 4's Theorem 2 without L5)
+  PASS  nLockTime 29: hash-path rules hold at every height of the window, no input is consumed, and the transaction is valid at no height: revision 4's conclusion without L5 fails
+  PASS  control, nLockTime 0: valid at every one of the C = 3 heights after the earliest release
+S12. Stale signer tip (revision 5, negative test for revision 4's L3 on the signer's tip)
+  PASS  signer tip 8 meets revision 4's L3 (True); the final chain is at 20 when the spend is broadcast; valid heights above 20: []; revision 5's L3 holds: False
+  PASS  control: broadcast while the inclusion chain is at 8, valid at heights [9, 10, 11]
+
+32 of 32 checks pass
+ALL CHECKS PASS

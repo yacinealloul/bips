@@ -1,0 +1,43 @@
+H1  Theorem 1-Q' (AC, one chain, D40), Lemma BB re-count, composition (Lemma W v1, s = k_in = 320, delta_R)
+    budget I  printed : 1-Q' 2^-24.529242; composed 2^-23.973593; crossover composed 2^139.9868; max log2(B/Q) -151.974; at Q = 1 2^-161.000
+    budget I  recount : 1-Q' 2^-24.527598; composed 2^-23.972237; crossover composed 2^139.9861; max log2(B/Q) -151.972; at Q = 1 2^-161.000
+    budget II printed : 1-Q' 2^-16.530315; composed 2^-15.974477; crossover composed 2^135.9872; max log2(B/Q) -137.000; at Q = 1 2^-137.000
+    budget II recount : 1-Q' 2^-16.530308; composed 2^-15.974472; crossover composed 2^135.9872; max log2(B/Q) -137.000; at Q = 1 2^-137.000
+  PASS  H1 the printed figures and Lemma BB's re-count reproduce to six decimals; criterion met
+H2  charging the restore scan: tree evaluations of the 2 N_A N_beta potential (label, birth) pairs
+    budget I  re-count as written (scan trees not targets)  : composed 2^-23.972237 at 2^128, at Q = 1 2^-161.000, max log2(B/Q) -151.972
+    budget I  every potential leaf and root a tree target   : composed 2^-2.540055 at 2^128, at Q = 1 2^-161.000, max log2(B/Q) -130.540
+    budget I  scan tree calls counted as honest calls in Q  : composed 2^-23.972237 at 2^128, at Q = 1 2^-160.839, max log2(B/Q) -151.972
+    budget I  printed bound + Pr[Spoof] outside the root    : composed 2^-23.947031, max log2(B/Q) -151.947
+    budget II re-count as written (scan trees not targets)  : composed 2^-15.974472 at 2^128, at Q = 1 2^-137.000, max log2(B/Q) -137.000
+    budget II every potential leaf and root a tree target   : composed 2^5.459945 at 2^128, at Q = 1 2^-137.000, max log2(B/Q) -122.540
+    budget II scan tree calls counted as honest calls in Q  : composed 2^-15.974472 at 2^128, at Q = 1 2^-136.839, max log2(B/Q) -136.839
+    budget II printed bound + Pr[Spoof] outside the root    : composed 2^-15.947898, max log2(B/Q) -137.000
+  PASS  H2 counting every potential pair's tree values as targets fails the criterion at budget II
+  PASS  H2 counting the scan's tree evaluations as honest calls (the Lemma S' way) meets it at both budgets
+H3  Theorem RC: Pr[Spoof] <= (sqrt(N_X N_A N_beta 2^-320) + 2 Q sqrt(N_A 2^-320))^2
+    budget I : Q = 1 2^-222.541; Q = 2^128 2^-30.000; max log2(S/Q) -158.000
+    budget II: Q = 1 2^-214.541; Q = 2^128 2^-22.000; max log2(S/Q) -150.000
+  PASS  H3 Spoof figures reproduce; criterion met
+H4  Theorem F: checksum, terminal verification, B_F(Q + V_F)
+    checksum <= 1200 = 0x4b0; leading digit <= 4; chain 80 walks >= 11; worst chain steps 1230; V_F = 1236 (+1 = 1237 if the verifier's intent hash I = SH(SE2/intent, T) is counted)
+    budget I  V 1236: 2^-59.456893394 at 2^128, Q = 1 2^-185.000, max log2(B_F/Q) -185.000, convex in log Q on the grid True
+    budget I  V 1237: 2^-59.456893394 at 2^128, Q = 1 2^-185.000, max log2(B_F/Q) -185.000, convex in log Q on the grid True
+    budget II V 1236: 2^-59.456893394 at 2^128, Q = 1 2^-169.000, max log2(B_F/Q) -169.000, convex in log Q on the grid True
+    budget II V 1237: 2^-59.456893394 at 2^128, Q = 1 2^-169.000, max log2(B_F/Q) -169.000, convex in log Q on the grid True
+  PASS  H4 leading checksum digit <= 4, worst 1,230 steps, V_F = 1,236, B_F(Q + V_F) as printed, criterion met
+H5  RC7: W1' (record for epoch e only once the view reaches epoch e - 1), NV(W), e_R = floor((h_R+W)/P) + 2
+    1,435,880 cases: violations with + 2: 0; with + 1 instead: 269174
+  PASS  H5 e_R exceeds every pre-restore record and release epoch under W1' and NV(W); + 1 would not
+H6  recovery with real SHAKE256 at full chain length (1,023 steps, single chain, D40)
+    (bindings printed as {label idx: [(e_0, pcode)]})
+    label-only : 9 attacker programs, 440 births x 2 labels scanned; bound {7: [(90, 0), (100, 1), (100, 2), (100, 3)]}; recognised: ["A' (G, e_0 90)", 'G, e_0 100, pcode 1', 'G, e_0 100, pcode 2', 'G, e_0 100, pcode 3']; with A funded too: {7: [(90, 0), (100, 0), (100, 1), (100, 2), (100, 3)]}
+    birth-bound: 9 attacker programs, 440 births x 2 labels scanned; bound {}; recognised: []; with A funded too: {7: [(100, 0)]}
+    round-10 replay, birth-bound: restored scan with only A' on chain binds nothing; the owner's own birth-90 chain ends in A's anchor: False; its g_12 iterated to position 3 equals A's g_3: False
+  PASS  H6 label-only derivation recognises the e_0 and pcode variants built from public G (the round-10 attack class)
+  PASS  H6 under RC0 no program built from public fields or released chain values is recognised, and the genuine A is bound to its issued birth only
+H7  round-10 counterexamples, exact
+    F-L policy hit 3/32 (3/(2N) = 3/32); max-form toy: guess 31/256, adaptive 23/128 vs 1/8, sum 63/256; v2: real 2^-289.00, withdrawn form 2^-314.53, restated 2^-284.00
+  PASS  H7 3/(2N), 23/128 > 1/8 <= sum form, and real 2^-289 between the withdrawn and the restated v2
+
+9 of 9 checks pass

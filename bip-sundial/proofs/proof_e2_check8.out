@@ -1,0 +1,70 @@
+K1  Theorem RC, charged Spoof bound (E2E 5.5 (ii))
+    budget I : not Good' -182.081841290, B_salt -161.000000000, B_treeown+ -204.081136262, union -222.540568381
+    budget I : Q = 1 -160.999999350, Q = 2^128 -30.000000000, max log2(Pr/Q) -158.000000000, convex True, excess over 2^-30 at 2^128 = 2^-95.27
+    budget I : printed 'about 2^-161.0' at Q = 1 vs exact -160.999999350 (exact is ABOVE the printed exponent by 6.50e-07); printed max -158.0 vs exact -158.000000000
+    budget II: not Good' -166.081841290, B_salt -137.000000000, B_treeown+ -188.081136262, union -214.540568381
+    budget II: Q = 1 -136.999999997, Q = 2^128 -22.000000000, max log2(Pr/Q) -136.999999997, convex True, excess over 2^-22 at 2^128 = 2^-95.27
+    budget II: printed 'about 2^-137.0' at Q = 1 vs exact -136.999999997 (exact is ABOVE the printed exponent by 2.54e-09); printed max -137.0 vs exact -136.999999997
+  PASS  K1 the RC terms and figures reproduce independently; at Q = 1 the bound is 2^-160.999999 (I) and 2^-136.99999999 (II): slightly ABOVE the printed 2^-161 / 2^-137, so 'about' is right and '2^-161.00' as a bound (E2E 3.3) rounds the wrong way, by < 2e-6 bit
+K2  Lemma BB (E2E 5.6) and the composed bound
+    budget I : printed Theorem 1-Q' at 2^128 -24.529241860
+    budget I : BB      Q=1 -160.999999350  2^128 -24.527598014  max -152.527598014  convex True
+    budget I : BB+Adv  Q=1 -160.999999264  2^128 -24.527598014  max -152.527598014  convex True
+    budget I : composed Q=1 -160.999999178  2^128 -23.972236621  max -151.972236621  convex True
+    budget I : +2 N_A targets only -23.852313304; +2 N_A in targets and owner birthday -23.852313304
+    budget I : honest fallback BB 2^128 -2.540355742 max -130.540355742; composed 2^128 -2.540055405 max -130.540055405 (the authors' G5 'fallback route' row is the composed one)
+    budget II: printed Theorem 1-Q' at 2^128 -16.530314629
+    budget II: BB      Q=1 -136.999999997  2^128 -16.530308199  max -136.999999997  convex True
+    budget II: BB+Adv  Q=1 -136.999999997  2^128 -16.530308199  max -136.999999997  convex True
+    budget II: composed Q=1 -136.999999997  2^128 -15.974472112  max -136.999999997  convex True
+    budget II: +2 N_A targets only -15.854335193; +2 N_A in targets and owner birthday -15.854335193
+    budget II: honest fallback BB 2^128 5.459644258 max -122.540355742; composed 2^128 5.459944595 max -122.540055405 (the authors' G5 'fallback route' row is the composed one)
+  PASS  K2 Lemma BB -24.527598 / -16.530308, composed -23.972237 / -15.974472, TB sensitivity -23.852313 / -15.854335 (the authors add 2 N_A to the owner birthday term too, harmless), honest fallback met at I only (-130.54 / -122.54): all reproduce
+K3  E2E 3.3 row 'same, Spoof added outside the square root instead' (still listed as a valid route)
+    budget I : with revision 5's projected Spoof: 2^128 -23.947031224, max -151.947031224
+    budget I : with revision 6's charged Spoof  : 2^128 -23.947031224, max -151.947031224, Q=1 -159.999999586
+    budget II: with revision 5's projected Spoof: 2^128 -15.947898217, max -136.999999999
+    budget II: with revision 6's charged Spoof  : 2^128 -15.947898217, max -135.999999998, Q=1 -135.999999998
+  PASS  K3 the route's 2^128 digits do not move, but with the charged Spoof its max log2(B/Q) at budget II is -136.0, not the -137.000 printed in E2E 3.3 (still met); the row is stale and 5.6 says the route is not used
+K4  Lemma DP on an exact toy: 3 births, leaf values in [3], branch answers in [2], adaptive pre-issuance
+    queries, a post-issuance query under the 'at least one unheld slot' rule, leaf collisions allowed
+    policies tried 630: pool law = masked law for 630
+    negative control: a mask that depends on which birth holds which value differs from the pool law: True
+  PASS  K4 Lemma DP: the pool run has exactly the masked run's law for every policy tried (adaptive queries, post-issuance masked query, collisions); a non-symmetric mask breaks it, so the toy has power
+K5  sizes and masses quoted in 5.5 and 5.6
+    N_beta                 2^25.4594
+    m N_beta               2^26.4594
+    2 m N_beta             2^27.4594
+    record 64 m L N_pv     2^22.4580
+    2 N_A N_beta (I)       2^58.4594
+    J (I)                  2^69.4591
+    eps_S'^BB (I)          2^-288.0000
+    2 N_A N_beta (II)      2^66.4594
+    J (II)                 2^77.4591
+    eps_S'^BB (II)         2^-280.0000
+    TB: N_T' = 16 N_A at both budgets, so sum over labels of (candidates + 2) <= N_T' iff mean candidates <= 14
+    classical reference (I): q (N_T' + 2 N_A N_beta) 2^-320 at q = 2^128 = 2^-133.54 (if every potential leaf and root were a classical tree target)
+    classical reference (II): q (N_T' + 2 N_A N_beta) 2^-320 at q = 2^128 = 2^-125.54 (if every potential leaf and root were a classical tree target)
+  PASS  K5 2 m N_beta = 2^27.46 < N_A; eps_S'^BB = 2^-288 / 2^-280; the printed masses 2^-292.5, 2^-293.5, 2^-297.5 are upper bounds; TB arithmetic right
+K6  Theorem F
+    budget I : B_F(Q + V_F): Q=1 -185.000000000, 2^128 -59.456893394, max -185.000000000, convex True
+    budget II: B_F(Q + V_F): Q=1 -169.000000000, 2^128 -59.456893394, max -169.000000000, convex True
+    Forge^end inside Forge^acc on every sequence: True; runs in Forge^acc only: 442, each an acceptance before the owner signs that intent: True
+  PASS  K6 B_F(Q + V_F) = 2^-59.456893 at 2^128, 2^-185 / 2^-169 at Q = 1, convex; Forge^end is inside Forge^acc and the difference is exactly accept-then-sign
+K7  Lemma K after one release (brute force, Lambda <= 4, L <= 6)
+  PASS  K7 two chains: one release exposes only its own epoch at levels <= j0 (K(b) holds); single chain: every earlier epoch at every level as well (K(b) fails, as revision 12 now says)
+K8  main note 1.8 examples
+    window for P = 6, M_T = 3, e = 10: [69, 71]; slack W = P - M_T - C: P 6 -> 0, P 12 -> 6, P 36 -> 30
+  PASS  K8 the window edges and the slack examples of R5 are right
+K9  text (read-only)
+    present  E2E 3.3 calls the BCP routes 'valid'
+    present  E2E 3.3 prints -151.947 / -137.000 for the Spoof-outside route
+    present  E2E 5.6 says PROOF-E2.md still quotes the old Spoof figure
+    present  E2E 7 verdict credits 'Lemma D per label' with closing a gap
+    present  QROM 9.7 truncated sentence 'unmasks exactly\nvalues it exposes'
+    present  main note row: BCP route 'proved in draft' with old composed digits
+    present  E2E 3.3 'At Q = 1 the bound is 2^-161.00'
+    present  tree step names only (d) and (f) for the validator's branch input
+  PASS  K9 text probes ran (findings 2, 4, 5 and 6 of PROOF-E2-CHECK8.md cite the passages marked present)
+
+9 of 9 checks pass
