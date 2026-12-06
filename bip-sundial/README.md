@@ -2,6 +2,7 @@
 
 Auxiliary files of the draft BIP `bip-sundial.md` (Sundial, P2SD). Everything here is MIT licensed, like the BIP.
 
+- `Sundial-Litepaper.pdf`: a five-page summary of the proposal for readers who will not read the BIP first.
 - `diagram/`: the protocol in one picture, on the worked example's heights (`sundial.png`, `sundial.svg`, and
   `sundial.excalidraw` to open and edit at excalidraw.com).
 - `ref/`: reference code (`sundial_ref.py`), the deterministic vector generator (`make_vectors.py`), the vectors
